@@ -820,14 +820,12 @@ public:
 	}
 #endif
 
-	template <UTF::Endian endian = UTF::Endian::NATIVE>
-	String::UTF16 toUTF16() const {
-		return Convert::to<String::UTF16>(m_Container, endian);
+	String::UTF16 toUTF16(const UTF::Endian inEndian = UTF::Endian::NATIVE) const {
+		return Convert::to<String::UTF16>(m_Container, inEndian);
 	}
 
-	template <UTF::Endian endian = UTF::Endian::NATIVE>
-	String::UTF32 toUTF32() const {
-		return Convert::to<String::UTF32>(m_Container, endian);
+	String::UTF32 toUTF32(const UTF::Endian inEndian = UTF::Endian::NATIVE) const {
+		return Convert::to<String::UTF32>(m_Container, inEndian);
 	}
 
 	std::filesystem::path toPath() const {

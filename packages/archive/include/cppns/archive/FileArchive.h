@@ -401,16 +401,16 @@ public:
 
 		switch (inArchive.mFileFormat) {
 		case File::Format::UTF16LE:
-			inArchive.write_Impl<String::UTF16>(str.toUTF16<UTF::Endian::LITTLE>());
+			inArchive.write_Impl<String::UTF16>(str.toUTF16(UTF::Endian::LITTLE));
 			break;
 		case File::Format::UTF16BE:
-			inArchive.write_Impl<String::UTF16>(str.toUTF16<UTF::Endian::BIG>());
+			inArchive.write_Impl<String::UTF16>(str.toUTF16(UTF::Endian::BIG));
 			break;
 		case File::Format::UTF32LE:
-			inArchive.write_Impl<String::UTF32>(str.toUTF32<UTF::Endian::LITTLE>());
+			inArchive.write_Impl<String::UTF32>(str.toUTF32(UTF::Endian::LITTLE));
 			break;
 		case File::Format::UTF32BE:
-			inArchive.write_Impl<String::UTF32>(str.toUTF32<UTF::Endian::BIG>());
+			inArchive.write_Impl<String::UTF32>(str.toUTF32(UTF::Endian::BIG));
 			break;
 		default:
 			inArchive.write_Impl<String::Generic>(str);

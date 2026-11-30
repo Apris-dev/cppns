@@ -4,6 +4,16 @@
 #include "cppns/archive/HashArchive.h"
 #include "cppns/archive/PathArchive.h"
 
+// TODO: Streams indicate where input/output goes
+// Archives process output and route it to the streams
+// CPathArchive path(".");
+// path / "file.dat";
+// Either:
+//  CStream::File fileStream{path};
+//  CArchive archive{};
+// Or:
+//  TArchive<CStream::File> archive{path};
+
 cppns_main() {
 
     // Print our working directory
