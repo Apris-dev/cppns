@@ -335,7 +335,7 @@ template <File::OpenType TOpenType, File::LineEnding TLineEnding = File::LineEnd
 #else
 template <File::OpenType TOpenType, File::LineEnding TLineEnding = File::LineEnding::LF, File::Format TFormat = File::Format::UTF8>
 #endif
-class CStringFileArchive : public CBaseFileArchive<TOpenType>, public CSArchive {
+class CStringFileArchive : public CBaseFileArchive<TOpenType> {
 
 public:
 
@@ -365,6 +365,59 @@ public:
 				return Super::template getLines_Impl<String::Generic>();
 			}
 		}
+	}
+
+	template <typename TType>
+	requires Convert::is_convertible_v<TType, CString>
+	friend CStringFileArchive& operator>>(CStringFileArchive& inArchive, TType& inValue) {
+		CString str;
+
+		switch (inArchive.mFileFormat) {
+		case File::Format::UTF16LE:
+			inArchive.read_Impl<String::UTF16, UTF::Endian::LITTLE>(str);
+			break;
+		case File::Format::UTF16BE:
+			inArchive.read_Impl<String::UTF16, UTF::Endian::BIG>(str);
+			break;
+		case File::Format::UTF32LE:
+			inArchive.read_Impl<String::UTF32, UTF::Endian::LITTLE>(str);
+			break;
+		case File::Format::UTF32BE:
+			inArchive.read_Impl<String::UTF32, UTF::Endian::BIG>(str);
+			break;
+		default:
+			inArchive.read_Impl<String::Generic>(str);
+			break;
+		}
+
+		inValue = Convert::to<TType>(str);
+		return inArchive;
+	}
+
+	template <typename TType>
+	requires Convert::is_convertible_v<CString, TType>
+	friend CStringFileArchive& operator<<(CStringFileArchive& inArchive, const TType& inValue) {
+		const CString str = inArchive.isEmpty() ? Convert::to<CString>(inValue) : File::getLineEndingString(inArchive.lineEndings) + Convert::to<CString>(inValue);
+
+		switch (inArchive.mFileFormat) {
+		case File::Format::UTF16LE:
+			inArchive.write_Impl<String::UTF16>(str.toUTF16<UTF::Endian::LITTLE>());
+			break;
+		case File::Format::UTF16BE:
+			inArchive.write_Impl<String::UTF16>(str.toUTF16<UTF::Endian::BIG>());
+			break;
+		case File::Format::UTF32LE:
+			inArchive.write_Impl<String::UTF32>(str.toUTF32<UTF::Endian::LITTLE>());
+			break;
+		case File::Format::UTF32BE:
+			inArchive.write_Impl<String::UTF32>(str.toUTF32<UTF::Endian::BIG>());
+			break;
+		default:
+			inArchive.write_Impl<String::Generic>(str);
+			break;
+		}
+
+		return inArchive;
 	}
 
 protected:
@@ -444,48 +497,6 @@ protected:
 			return TVector<unsigned char>{ 0x00, 0x00, 0xFE, 0xFF };
 		default:
 			return TVector<unsigned char>{};
-		}
-	}
-
-	virtual void read(CString& outValue) override {
-		switch (mFileFormat) {
-		case File::Format::UTF16LE:
-			read_Impl<String::UTF16, UTF::Endian::LITTLE>(outValue);
-			break;
-		case File::Format::UTF16BE:
-			read_Impl<String::UTF16, UTF::Endian::BIG>(outValue);
-			break;
-		case File::Format::UTF32LE:
-			read_Impl<String::UTF32, UTF::Endian::LITTLE>(outValue);
-			break;
-		case File::Format::UTF32BE:
-			read_Impl<String::UTF32, UTF::Endian::BIG>(outValue);
-			break;
-		default:
-			read_Impl<String::Generic>(outValue);
-			break;
-		}
-	}
-
-	virtual void write(const CString& inValue) override {
-		const CString str = Super::isEmpty() ? inValue : File::getLineEndingString(Super::lineEndings) + inValue;
-
-		switch (mFileFormat) {
-		case File::Format::UTF16LE:
-			write_Impl<String::UTF16>(str.toUTF16<UTF::Endian::LITTLE>());
-			break;
-		case File::Format::UTF16BE:
-			write_Impl<String::UTF16>(str.toUTF16<UTF::Endian::BIG>());
-			break;
-		case File::Format::UTF32LE:
-			write_Impl<String::UTF32>(str.toUTF32<UTF::Endian::LITTLE>());
-			break;
-		case File::Format::UTF32BE:
-			write_Impl<String::UTF32>(str.toUTF32<UTF::Endian::BIG>());
-			break;
-		default:
-			write_Impl<String::Generic>(str);
-			break;
 		}
 	}
 

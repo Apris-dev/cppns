@@ -3,3 +3,4 @@ add_interface_package(cppns-conversions
 )
 
 link_package(INTERFACE cppns-util)
+link_package(INTERFACE cppns-container)

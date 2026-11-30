@@ -2,6 +2,11 @@
 
 #include <type_traits>
 #include <initializer_list>
+#include <string>
+
+#ifdef USING_CPPNS_CONVERSIONS
+#include "cppns/conversions/Conversion.h"
+#endif
 
 #ifdef USING_CPPNS_ARCHIVE
 #include "cppns/archive/Archive.h"
@@ -18,14 +23,27 @@ namespace sstl {
 template <class TType>
 using TInitializerList = std::initializer_list<TType>;
 
+#ifdef USING_CPPNS_CONVERSIONS
+namespace Convert {
+    template <class TType>
+    requires Convert::is_convertible_v<std::string, TType>
+    constexpr std::string convert(const TInitializerList<TType>& list, Tag<std::string>) {
+        std::string str;
+        for (const auto& obj : list)
+            str.append(Convert::to<std::string>(obj));
+        return str;
+    }
+}
+#endif
+
 #ifdef USING_CPPNS_ARCHIVE
 // Initializer lists cannot be written to, but can be read from
-template <typename TType>
+/*template <typename TType>
 CSArchive& operator<<(CSArchive& inArchive, const TInitializerList<TType>& list) {
     for (const auto& obj : list)
         inArchive << obj;
     return inArchive;
-}
+}*/
 
 // Initializer lists cannot be written to, but can be read from
 template <typename TType>

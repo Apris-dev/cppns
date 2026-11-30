@@ -57,14 +57,14 @@ namespace Error::Path {
  */
 
 // Builds a path and guarantees that the path does exist, unless the trailing component is a file (in which it may or may not exist)
-class CPathArchive : public CSArchive {
+class CPathArchive {
 
 public:
 
     CPathArchive() = default;
 
     CPathArchive(const CString& initialPath) {
-        CPathArchive::write(initialPath);
+        *this / initialPath;
     }
 
     // Always uses '/', on every platform
@@ -152,49 +152,33 @@ public:
         return out;
     }
 
-    operator CString() const {
-        return get();
-    }
+    template <typename TType>
+    requires Convert::is_convertible_v<CString, TType>
+    friend CPathArchive& operator/(CPathArchive& inArchive, const TType& inValue) {
+        const CString str = Convert::to<CString>(inValue);
 
-    operator std::string() const {
-        return get();
-    }
-
-protected:
-
-    // Takes the last component off the path and gives it back
-    virtual void read(CString& outValue) override {
-        outValue = top();
-        previous();
-    }
-
-    // Appends 'inValue' to the path, creating directories as needed.
-    // Throws Error::Path::PathNotCreatable if a file is in the way or a directory can't be created.
-    // Throws Error::Path::PermissionDenied if this process may not create entries in the parent directory.
-    // On failure the stored path is unchanged (directories created before the failure stay, like mkdir -p).
-    virtual void write(const CString& inValue) override {
         // If in value is empty, we don't need to write anything
-        if (inValue.isEmpty())
-            return;
+        if (str.isEmpty())
+            return inArchive;
 
         // Replace windows separators with the standard separator
-        String::UTF8 in = inValue.toUTF8();
+        String::UTF8 in = str.toUTF8();
         std::ranges::replace(in, u8'\\', u8'/');
 
         // Resolves path without touching the disk
-        const fsPath target = getResolvedPath(in);
+        const fsPath target = inArchive.getResolvedPath(in);
 
         // dir is guaranteed to be all directories and should also be guaranteed to exist
         const fsPath dir = target.parent_path();
 
-        // The filename, only guarnteed to be a directory if it has a trailing separator '/'
+        // The filename, only guaranteed to be a directory if it has a trailing separator '/'
         const fsPath name = target.filename();
 
         // Walk from the root and add components
         fsPath built = dir.root_path();
         for (const auto& part : dir.relative_path()) {
             const fsPath real = match(built, part);
-            // If the real case doesnt exist keep the caller's spelling
+            // If the real case doesn't exist keep the caller's spelling
             built /= real.empty() ? part : real;
             ensureDirectory(built);
         }
@@ -202,7 +186,7 @@ protected:
         // Add the filename
         if (!name.empty()) {
             const fsPath real = match(built, name);
-            // If the real case doesnt exist keep the caller's spelling
+            // If the real case doesn't exist keep the caller's spelling
             built /= real.empty() ? name : real;
         }
 
@@ -211,7 +195,16 @@ protected:
         if (name.empty() || std::filesystem::is_directory(built, ec))
             built /= "";
 
-        m_Path = built;
+        inArchive.m_Path = built;
+        return inArchive;
+    }
+
+    operator CString() const {
+        return get();
+    }
+
+    operator std::string() const {
+        return get();
     }
 
 private:

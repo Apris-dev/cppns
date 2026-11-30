@@ -44,11 +44,11 @@ cppns_main() {
     {
         CString fullPath = path.get();
         CString current0 = path.top();
-        path << "..";
+        path / "..";
         CString current1 = path.top();
-        path << "..";
-        path << current1;
-        path << current0;
+        path / "..";
+        path / current1;
+        path / current0;
 
         std::cout << (std::string)fullPath << std::endl;
         std::cout << (std::string)path.get() << std::endl;
@@ -64,7 +64,7 @@ cppns_main() {
     }
     std::cout << std::endl;
 
-    path << "input.dat";
+    path / "input.dat";
 
     std::cout << (std::string)path.get() << std::endl;
     std::cout << (std::string)path.getFilename() << std::endl;
@@ -143,7 +143,7 @@ cppns_main() {
 
     path.previous();
 
-    path << "input2.dat";
+    path / "input2.dat";
 
     std::cout << (std::string)path.get() << std::endl;
     std::cout << (std::string)path.getFilename() << std::endl;
@@ -203,7 +203,7 @@ cppns_main() {
 
     path.previous();
 
-    path << "input3.dat";
+    path / "input3.dat";
 
     std::cout << (std::string)path.get() << std::endl;
     std::cout << (std::string)path.getFilename() << std::endl;
@@ -263,7 +263,7 @@ cppns_main() {
 
     path.previous();
 
-    path << "input4.dat";
+    path / "input4.dat";
 
     std::cout << (std::string)path.get() << std::endl;
     std::cout << (std::string)path.getFilename() << std::endl;
@@ -323,7 +323,7 @@ cppns_main() {
 
     path.previous();
 
-    path << "input5.dat";
+    path / "input5.dat";
 
     std::cout << (std::string)path.get() << std::endl;
     std::cout << (std::string)path.getFilename() << std::endl;
@@ -383,7 +383,7 @@ cppns_main() {
 
     path.previous();
 
-    path << "input6.dat";
+    path / "input6.dat";
 
     std::cout << (std::string)path.get() << std::endl;
     std::cout << (std::string)path.getFilename() << std::endl;
