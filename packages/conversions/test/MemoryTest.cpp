@@ -7,7 +7,7 @@
 #define MEMORY_TEST(x, val) \
     { \
         x v = static_cast<x>(val); \
-        auto [data, size] = Memory::marshal(v); \
+        auto [data, size] = Memory::get(v); \
         assert(size == sizeof(x)); \
         assert(data == static_cast<const void*>(&v)); \
         assert(*static_cast<const x*>(data) == v); \
@@ -16,7 +16,7 @@
 #define MEMORY_STR_TEST(x, val) \
     { \
         x str = val; \
-        auto [data, size] = Memory::marshal(str); \
+        auto [data, size] = Memory::get(str); \
         assert(size == str.size() * sizeof(x::value_type)); \
         assert(data == static_cast<const void*>(str.data())); \
         assert(std::memcmp(data, str.data(), size) == 0); \
@@ -25,28 +25,38 @@
 #define MEMORY_ARRAY_TEST(x, val) \
     { \
         x str[] = val; \
-        auto [data, size] = Memory::marshal(str); \
+        auto [data, size] = Memory::get(str); \
         assert(size == sizeof(str) - sizeof(x)); \
         assert(data == static_cast<const void*>(str)); \
         assert(std::memcmp(data, str, size) == 0); \
     }
 
-namespace {
-    enum class MemoryTestEnum : int {
-        VALUE = 42
-    };
+enum class MemoryTestEnum : int {
+    VALUE = 42
+};
 
-    struct Object {
-        int i = 42;
-        float f = 3.14f;
-        std::string s = "test";
-    };
+struct Object {
+    int i = 42;
+    float f = 3.14f;
+    std::string s = "test";
+};
 
-    constexpr Memory::View breakdown(const Object& inObject) {
-        Memory::View view;
+struct OtrObject {
+    Object obj;
+};
+
+namespace Memory {
+    static constexpr View marshal(const Object& inObject, Tag<View>) {
+        View view;
         view << inObject.i;
         view << inObject.f;
         view << inObject.s;
+        return view;
+    }
+
+    static constexpr View marshal(const OtrObject& inObject, Tag<View>) {
+        View view;
+        view << inObject.obj;
         return view;
     }
 }
@@ -86,7 +96,7 @@ cppns_main() {
 
     {
         auto e = MemoryTestEnum::VALUE;
-        auto [data, size] = Memory::marshal(e);
+        auto [data, size] = Memory::get(e);
         assert(size == sizeof(int));
         assert(data == static_cast<const void*>(&e));
         assert(*static_cast<const int*>(data) == static_cast<int>(MemoryTestEnum::VALUE));
