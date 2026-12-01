@@ -217,7 +217,7 @@ noexcept {
 		return fst.get() != snd.get();
 	}
 
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
 	friend CIArchive& operator>>(CIArchive& inArchive, TWeak& inValue) {
 		if (auto ptr = inValue.m_ptr.lock()) {
 			inArchive >> *inValue.get();
@@ -257,7 +257,7 @@ struct TUnfurled<TWeak<TType>> {
 	constexpr static auto get = &TWeak<TType>::get;
 };
 
-#ifndef USING_CPPNS_ARCHIVE
+#ifndef USING_CPPNS_IO
 template<typename TType>
 struct std::hash<TWeak<TType>> {
 	size_t operator()(const TWeak<TType>& obj) const noexcept {

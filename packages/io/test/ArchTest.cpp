@@ -1,8 +1,8 @@
 #include <iostream>
 
-#include "cppns/archive/FileArchive.h"
-#include "cppns/archive/HashArchive.h"
-#include "cppns/archive/PathArchive.h"
+#include "cppns/io/archive/FileArchive.h"
+#include "cppns/io/archive/HashArchive.h"
+#include "cppns/io/archive/PathArchive.h"
 
 // TODO: Streams indicate where input/output goes
 // Archives process output and route it to the streams

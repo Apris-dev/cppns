@@ -5,8 +5,8 @@
 #include "Utils.h"
 #include "cppns/util/InitializerList.h"
 
-#ifdef USING_CPPNS_ARCHIVE
-#include "cppns/archive/HashArchive.h"
+#ifdef USING_CPPNS_IO
+#include "cppns/io/archive/HashArchive.h"
 #endif
 
 template <typename TKeyType, typename TValueType>

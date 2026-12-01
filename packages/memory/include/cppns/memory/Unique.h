@@ -225,7 +225,7 @@ struct TUnique {
 		return snd != fst;
 	}
 
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
 	friend CIArchive& operator>>(CIArchive& inArchive, TUnique& inValue) {
 		inArchive >> *inValue.get();
 		return inArchive;
@@ -272,7 +272,7 @@ struct TUnfurled<TUnique<TType>> {
 	}
 };
 
-#ifndef USING_CPPNS_ARCHIVE
+#ifndef USING_CPPNS_IO
 template<typename TType>
 struct std::hash<TUnique<TType>> {
 	size_t operator()(const TUnique<TType>& obj) const noexcept {

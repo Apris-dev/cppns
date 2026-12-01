@@ -171,7 +171,7 @@ noexcept {
 		return snd != fst;
 	}
 
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
 	friend CIArchive& operator>>(CIArchive& inArchive, TFrail& inValue) {
 		inArchive >> inValue.m_ptr;
 		return inArchive;
@@ -216,7 +216,7 @@ TFrail(TShared<TType>) -> TFrail<typename sstl::EnforceConvertible<TType>::Type>
 template <typename TType>
 TFrail(TWeak<TType>) -> TFrail<typename sstl::EnforceConvertible<TType>::Type>;
 
-#ifndef USING_CPPNS_ARCHIVE
+#ifndef USING_CPPNS_IO
 template<typename TType>
 struct std::hash<TFrail<TType>> {
 	size_t operator()(const TFrail<TType>& obj) const noexcept {

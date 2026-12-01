@@ -1,10 +1,8 @@
 #pragma once
 
 #include <codecvt>
-#include "cppns/util/fast_float.h"
 
 #include "cppns/string/String.h"
-#include "cppns/util/Pair.h"
 
 class CIArchive {
 
@@ -53,56 +51,6 @@ public:
 		}
 		return inArchive;
 	}
-
-	template <typename TContainerType>
-	friend CIArchive& operator>>(CIArchive& inArchive, TSequenceContainer<TContainerType>& inValue) {
-		using TType = TSequenceContainer<TContainerType>::TType;
-
-		size_t size;
-		inArchive >> size;
-		inValue.resize(size, [&](size_t) {
-			TType obj;
-			inArchive >> obj;
-			return obj;
-		});
-		return inArchive;
-	}
-
-	template <typename TContainerType>
-	friend CIArchive& operator>>(CIArchive& inArchive, TAssociativeContainer<TContainerType>& inValue) {
-		using TKeyType = TAssociativeContainer<TContainerType>::TKeyType;
-		using TValueType = TAssociativeContainer<TContainerType>::TValueType;
-
-		size_t size;
-		inArchive >> size;
-		inValue.resize(size, [&] {
-			TPair<TKeyType, TValueType> pair;
-			inArchive >> pair;
-			return pair;
-		});
-		return inArchive;
-	}
-
-	template <typename TContainerType>
-	friend CIArchive& operator>>(CIArchive& inArchive, TSelfAssociativeContainer<TContainerType>& inValue) {
-		using TType = TSelfAssociativeContainer<TContainerType>::TType;
-
-		size_t size;
-		inArchive >> size;
-		inValue.resize(size, [&] {
-			TType obj;
-			inArchive >> obj;
-			return obj;
-		});
-		return inArchive;
-	}
-
-	template <typename TKeyType, typename TValueType>
-	friend CIArchive& operator>>(CIArchive& inArchive, TPair<TKeyType, TValueType>& pair) {
-		inArchive >> pair.first();
-		inArchive >> pair.second();
-		return inArchive;
-	}
 };
 
 class COArchive {
@@ -149,40 +97,6 @@ public:
 		inArchive.write(inValue.data(), sizeof(CString::TType), inValue.getSize());
 		constexpr static char terminator = '\0';
 		inArchive.write(&terminator, sizeof(terminator));
-		return inArchive;
-	}
-
-	template <typename TContainerType>
-	friend COArchive& operator<<(COArchive& inArchive, const TSequenceContainer<TContainerType>& inValue) {
-		inArchive << inValue.getSize();
-		for (const auto& obj : inValue) {
-			inArchive << obj;
-		}
-		return inArchive;
-	}
-
-	template <typename TContainerType>
-	friend COArchive& operator<<(COArchive& inArchive, const TAssociativeContainer<TContainerType>& inValue) {
-		inArchive << inValue.getSize();
-		for (const auto& pair : inValue) {
-			inArchive << pair;
-		}
-		return inArchive;
-	}
-
-	template <typename TContainerType>
-	friend COArchive& operator<<(COArchive& inArchive, const TSelfAssociativeContainer<TContainerType>& inValue) {
-		inArchive << inValue.getSize();
-		for (const auto& obj : inValue) {
-			inArchive << obj;
-		}
-		return inArchive;
-	}
-
-	template <typename TKeyType, typename TValueType>
-	friend COArchive& operator<<(COArchive& inArchive, const TPair<TKeyType, TValueType>& pair) {
-		inArchive << pair.first();
-		inArchive << pair.second();
 		return inArchive;
 	}
 };

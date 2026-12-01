@@ -256,7 +256,7 @@ struct TShared {
 		return snd != fst;
 	}
 
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
 	friend CIArchive& operator>>(CIArchive& inArchive, TShared& inValue) {
 		inArchive >> *inValue.get();
 		return inArchive;
@@ -304,7 +304,7 @@ struct TUnfurled<TShared<TType>> {
 	}
 };
 
-#ifndef USING_CPPNS_ARCHIVE
+#ifndef USING_CPPNS_IO
 template<typename TType>
 struct std::hash<TShared<TType>> {
 	size_t operator()(const TShared<TType>& obj) const noexcept {

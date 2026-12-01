@@ -8,8 +8,8 @@
 #include "cppns/conversions/Conversion.h"
 #endif
 
-#ifdef USING_CPPNS_ARCHIVE
-#include "cppns/archive/Archive.h"
+#ifdef USING_CPPNS_IO
+#include "cppns/io/archive/Archive.h"
 #endif
 
 namespace sstl {
@@ -36,7 +36,7 @@ namespace Convert {
 }
 #endif
 
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
 // Initializer lists cannot be written to, but can be read from
 /*template <typename TType>
 CSArchive& operator<<(CSArchive& inArchive, const TInitializerList<TType>& list) {

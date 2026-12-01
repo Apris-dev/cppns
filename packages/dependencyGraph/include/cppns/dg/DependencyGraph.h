@@ -6,8 +6,8 @@
 #include <unordered_set>
 #include <queue>
 
-#ifdef USING_CPPNS_ARCHIVE
-#include "cppns/archive/HashArchive.h"
+#ifdef USING_CPPNS_IO
+#include "cppns/io/archive/HashArchive.h"
 #endif
 
 #ifdef USING_CPPNS_CONTAINER
@@ -77,7 +77,7 @@ struct TRWDependencyGraph : TDependencyGraph<TType, TTopologicalSorter> {
     using TDependencyGraph<TType, TTopologicalSorter>::sorter;
 
     void addRead(size_t node, const TDependencyType& dependency) {
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
         CHashArchive archive;
         archive << dependency;
         dependencies[node].emplace_back(Access{archive.get(), Access::READ});
@@ -88,7 +88,7 @@ struct TRWDependencyGraph : TDependencyGraph<TType, TTopologicalSorter> {
     }
 
     void addWrite(size_t node, const TDependencyType& dependency) {
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
         CHashArchive archive;
         archive << dependency;
         dependencies[node].emplace_back(Access{archive.get(), Access::WRITE});

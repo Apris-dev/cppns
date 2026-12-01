@@ -2,8 +2,8 @@
 
 #include <type_traits>
 
-#ifdef USING_CPPNS_ARCHIVE
-#include "cppns/archive/Archive.h"
+#ifdef USING_CPPNS_IO
+#include "cppns/io/archive/Archive.h"
 #endif
 
 namespace sstl {

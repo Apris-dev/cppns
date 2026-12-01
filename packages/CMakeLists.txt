@@ -5,7 +5,7 @@ set(PACKAGES
         conversions
         memory
         container
-        archive
+        io
         dependencyGraph
 )
 

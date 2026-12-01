@@ -28,7 +28,7 @@ enum class MapEnum : uint8_t {
 	NINE
 };
 
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
 inline COArchive& operator<<(COArchive& inArchive, const MapEnum& obj) {
 	inArchive << (size_t)obj;
 	return inArchive;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ForwardList.h"
+#include "cppns/util/Pair.h"
 
 // Generic span, unlike std::span this type supports all container types as input
 // Including maps and sets (Maps will be pairs)

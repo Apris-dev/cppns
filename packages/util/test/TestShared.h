@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#ifdef USING_CPPNS_ARCHIVE
-#include "cppns/archive/Archive.h"
+#ifdef USING_CPPNS_IO
+#include "cppns/io/archive/Archive.h"
 #endif
 
 
@@ -19,7 +19,7 @@ struct Abstract {
         return fst.id == snd.id;
     }
 
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
     friend COArchive& operator<<(COArchive& inArchive, const Abstract& obj) {
         inArchive << obj.id;
         return inArchive;
@@ -29,7 +29,7 @@ struct Abstract {
     int id = 0;
 };
 
-#ifndef USING_CPPNS_ARCHIVE
+#ifndef USING_CPPNS_IO
 template<>
 struct std::hash<Abstract> {
     size_t operator()(const Abstract& s) const noexcept {
@@ -54,7 +54,7 @@ struct Parent : Abstract{
         return fst.id == snd.id;
     }
 
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
     friend COArchive& operator<<(COArchive& inArchive, const Parent& obj) {
         inArchive << obj.id;
         return inArchive;
@@ -62,7 +62,7 @@ struct Parent : Abstract{
 #endif
 };
 
-#ifndef USING_CPPNS_ARCHIVE
+#ifndef USING_CPPNS_IO
 template<>
 struct std::hash<Parent> {
     size_t operator()(const Parent& s) const noexcept {
@@ -90,7 +90,7 @@ struct SObject : Parent {
         return fst.id == snd.id;
     }
 
-#ifdef USING_CPPNS_ARCHIVE
+#ifdef USING_CPPNS_IO
     friend COArchive& operator<<(COArchive& inArchive, const SObject& obj) {
         inArchive << obj.id;
         return inArchive;
@@ -98,7 +98,7 @@ struct SObject : Parent {
 #endif
 };
 
-#ifndef USING_CPPNS_ARCHIVE
+#ifndef USING_CPPNS_IO
 template<>
 struct std::hash<SObject> {
     size_t operator()(const Parent& s) const noexcept {
