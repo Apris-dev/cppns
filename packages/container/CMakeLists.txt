@@ -37,3 +37,4 @@
 )
 
 link_package(INTERFACE cppns-util)
+link_package(INTERFACE cppns-io-core)

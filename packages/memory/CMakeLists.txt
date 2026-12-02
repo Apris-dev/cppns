@@ -9,6 +9,7 @@ add_interface_package(cppns-memory
 )
 
 link_package(INTERFACE cppns-util)
+link_package(INTERFACE cppns-io-core)
 
 # Automatically call init on a type when created
 package_option(MEMORY_INIT "Enable the auto init ability" On)

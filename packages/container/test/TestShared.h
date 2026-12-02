@@ -1,9 +1,6 @@
 ﻿#pragma once
 
-#ifdef USING_CPPNS_IO
-#include "cppns/io/archive/Archive.h"
-#endif
-
+#include "cppns/io/core/Archive.h"
 
 struct Abstract {
     Abstract() = default;
@@ -27,12 +24,10 @@ struct Abstract {
         return fst.id == snd;
     }
 
-#ifdef USING_CPPNS_IO
     friend COArchive& operator<<(COArchive& inArchive, const Abstract& obj) {
         inArchive << obj.id;
         return inArchive;
     }
-#endif
 
     int id = 0;
 };
@@ -70,12 +65,10 @@ struct Parent : Abstract{
         return fst.id == snd;
     }
 
-#ifdef USING_CPPNS_IO
     friend COArchive& operator<<(COArchive& inArchive, const Parent& obj) {
         inArchive << obj.id;
         return inArchive;
     }
-#endif
 };
 
 #ifndef USING_CPPNS_IO
@@ -114,12 +107,10 @@ struct SObject : Parent {
         return fst.id == snd;
     }
 
-#ifdef USING_CPPNS_IO
     friend COArchive& operator<<(COArchive& inArchive, const SObject& obj) {
         inArchive << obj.id;
         return inArchive;
     }
-#endif
 };
 
 #ifndef USING_CPPNS_IO

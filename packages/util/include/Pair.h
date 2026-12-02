@@ -3,8 +3,8 @@
 #include <type_traits>
 #include <utility>
 
-#ifdef USING_CPPNS_IO
-	#include "cppns/io/archive/Archive.h"
+#ifdef USING_CPPNS_IO_CORE
+	#include "cppns/io/core/Archive.h"
 #endif
 
 #if !USING_MSVC
@@ -149,7 +149,7 @@ struct TPair {
 	auto& object() { return _pair.second; }
 	const auto& object() const { return _pair.second; }
 
-#ifdef USING_CPPNS_IO
+#ifdef USING_CPPNS_IO_CORE
 	friend CIArchive& operator>>(CIArchive& inArchive, TPair& pair) {
     	inArchive >> pair.first();
     	inArchive >> pair.second();

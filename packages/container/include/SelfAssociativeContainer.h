@@ -2,9 +2,7 @@
 
 #include "Container.h"
 
-#ifdef USING_CPPNS_IO
-	#include "cppns/io/archive/Archive.h"
-#endif
+#include "cppns/io/core/Archive.h"
 
 template <typename TContainerType, typename TItrType>
 requires (TContainerTraits<TContainerType>::ContainerType == EContainerType::SELF_ASSOCIATIVE)
@@ -211,7 +209,6 @@ struct TSelfAssociativeContainer : SContainer {
 		derived(*this).append(otr);
 	}
 
-#ifdef USING_CPPNS_IO
 	friend CIArchive& operator>>(CIArchive& inArchive, TSelfAssociativeContainer& inValue) {
 		size_t size;
 		inArchive >> size;
@@ -230,6 +227,5 @@ struct TSelfAssociativeContainer : SContainer {
 		}
 		return inArchive;
 	}
-#endif
 
 };

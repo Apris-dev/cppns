@@ -1,14 +1,10 @@
 #pragma once
 
-#include <bit>
-
 #include "cppns/container/SequenceContainer.h"
 #include "cppns/conversions/Conversion.h"
 #include "cppns/util/ErrorHandling.h"
 
-#ifdef USING_CPPNS_IO
-	#include "cppns/io/archive/Archive.h"
-#endif
+#include "cppns/io/core/Archive.h"
 
 namespace String {
 	using Generic = std::string;
@@ -810,7 +806,6 @@ public:
 		return fst.m_Container <=> snd;
 	}
 
-#ifdef USING_CPPNS_IO
 	friend CIArchive& operator>>(CIArchive& inArchive, CString& inValue) {
 		std::string str;
 		inArchive >> str;
@@ -822,7 +817,6 @@ public:
 		inArchive << std::string(inValue);
 		return inArchive;
 	}
-#endif
 
 protected:
 	TSubcontainerType<> m_Container;

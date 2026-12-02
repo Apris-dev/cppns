@@ -171,7 +171,6 @@ noexcept {
 		return snd != fst;
 	}
 
-#ifdef USING_CPPNS_IO
 	friend CIArchive& operator>>(CIArchive& inArchive, TFrail& inValue) {
 		inArchive >> inValue.m_ptr;
 		return inArchive;
@@ -181,7 +180,6 @@ noexcept {
 		inArchive << inValue.m_ptr;
 		return inArchive;
 	}
-#endif
 
 private:
 

@@ -217,7 +217,6 @@ noexcept {
 		return fst.get() != snd.get();
 	}
 
-#ifdef USING_CPPNS_IO
 	friend CIArchive& operator>>(CIArchive& inArchive, TWeak& inValue) {
 		if (auto ptr = inValue.m_ptr.lock()) {
 			inArchive >> *inValue.get();
@@ -231,7 +230,6 @@ noexcept {
 		}
 		return inArchive;
 	}
-#endif
 
 private:
 

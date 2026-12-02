@@ -186,6 +186,9 @@ function(_generate_forwarding_includes TARGET_NAME)
 
     # Make the forwarding includes directory for this directory
     set(CURRENT_FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/${CURRENT_SCOPE_PROJECT}/${RELATIVE_DIR}")
+
+    # Remove and recreate forwarding headers, ensures that invalid headers do not stay there and cause errors
+    file(REMOVE_RECURSE ${CURRENT_FORWARDING_INCLUDE_DIR})
     file(MAKE_DIRECTORY ${CURRENT_FORWARDING_INCLUDE_DIR})
 
     # Write the forwarding includes to the generated directory

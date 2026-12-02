@@ -225,7 +225,6 @@ struct TUnique {
 		return snd != fst;
 	}
 
-#ifdef USING_CPPNS_IO
 	friend CIArchive& operator>>(CIArchive& inArchive, TUnique& inValue) {
 		inArchive >> *inValue.get();
 		return inArchive;
@@ -235,7 +234,6 @@ struct TUnique {
 		inArchive << *inValue.get();
 		return inArchive;
 	}
-#endif
 
 private:
 	template <typename>

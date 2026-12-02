@@ -2,9 +2,7 @@
 
 #include <type_traits>
 
-#ifdef USING_CPPNS_IO
-#include "cppns/io/archive/Archive.h"
-#endif
+#include "cppns/io/core/Archive.h"
 
 namespace sstl {
 #ifndef MEMORY_INIT
