@@ -186,24 +186,40 @@ function(_generate_forwarding_includes TARGET_NAME)
 
     # Make the forwarding includes directory for this directory
     set(CURRENT_FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/${CURRENT_SCOPE_PROJECT}/${RELATIVE_DIR}")
-
-    # Remove and recreate forwarding headers, ensures that invalid headers do not stay there and cause errors
-    file(REMOVE_RECURSE ${CURRENT_FORWARDING_INCLUDE_DIR})
     file(MAKE_DIRECTORY ${CURRENT_FORWARDING_INCLUDE_DIR})
 
-    # Write the forwarding includes to the generated directory
+    # Track which forwarding headers should exist after this call, so stale ones (renamed/removed sources) can be pruned
+    set(EXPECTED_HEADER_DIRS "")
+
+    # Write the forwarding includes to the generated directory, only touching a header's mtime if its content changed
     foreach(HEADER_ACTUAL_DIR ${ARGN})
         # Remove certain tags from the directory
         set(HEADER_DIR ${HEADER_ACTUAL_DIR})
         string(REGEX REPLACE "include/" "" HEADER_DIR "${HEADER_DIR}")
         string(REGEX REPLACE "src/" "" HEADER_DIR "${HEADER_DIR}")
 
-        # Write the direct filename in the generated directory
+        list(APPEND EXPECTED_HEADER_DIRS "${HEADER_DIR}")
+
         # The header should also have the direct location from where this package is defined
-        file(WRITE
-                "${CURRENT_FORWARDING_INCLUDE_DIR}/${HEADER_DIR}"
-                "#include \"${CMAKE_CURRENT_SOURCE_DIR}/${HEADER_ACTUAL_DIR}\""
-        )
+        set(FORWARDING_HEADER "${CURRENT_FORWARDING_INCLUDE_DIR}/${HEADER_DIR}")
+        get_filename_component(FORWARDING_HEADER_DIR "${FORWARDING_HEADER}" DIRECTORY)
+        file(MAKE_DIRECTORY "${FORWARDING_HEADER_DIR}")
+
+        set(TEMP_FORWARDING_HEADER "${CMAKE_CURRENT_BINARY_DIR}/forwarding_include.tmp")
+        file(WRITE "${TEMP_FORWARDING_HEADER}" "#include \"${CMAKE_CURRENT_SOURCE_DIR}/${HEADER_ACTUAL_DIR}\"")
+        file(COPY_FILE "${TEMP_FORWARDING_HEADER}" "${FORWARDING_HEADER}" ONLY_IF_DIFFERENT)
+    endforeach()
+
+    # Remove any previously generated forwarding headers that no longer correspond to a current source/header
+    file(GLOB_RECURSE EXISTING_FORWARDING_HEADERS
+            LIST_DIRECTORIES false
+            RELATIVE "${CURRENT_FORWARDING_INCLUDE_DIR}"
+            "${CURRENT_FORWARDING_INCLUDE_DIR}/*"
+    )
+    foreach(EXISTING_HEADER ${EXISTING_FORWARDING_HEADERS})
+        if (NOT EXISTING_HEADER IN_LIST EXPECTED_HEADER_DIRS)
+            file(REMOVE "${CURRENT_FORWARDING_INCLUDE_DIR}/${EXISTING_HEADER}")
+        endif ()
     endforeach()
 endfunction()
 
