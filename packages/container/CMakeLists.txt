@@ -1,39 +1,39 @@
 ﻿add_interface_package(cppns-container
         # Base Classes
-        include/cppns/container/Container.h
-        include/cppns/container/SequenceContainer.h
-        include/cppns/container/AssociativeContainer.h
-        include/cppns/container/SelfAssociativeContainer.h
+        include/Container.h
+        include/SequenceContainer.h
+        include/AssociativeContainer.h
+        include/SelfAssociativeContainer.h
 
         # Sequence Containers
-        include/cppns/container/Vector.h
-        include/cppns/container/Deque.h
-        include/cppns/container/List.h
-        include/cppns/container/ForwardList.h
-        include/cppns/container/Array.h
+        include/Vector.h
+        include/Deque.h
+        include/List.h
+        include/ForwardList.h
+        include/Array.h
 
         # Sorted Sequence Containers
-        include/cppns/container/MinHeap.h
-        include/cppns/container/MaxHeap.h
+        include/MinHeap.h
+        include/MaxHeap.h
 
         # Container Adaptors
-        include/cppns/container/Queue.h
-        include/cppns/container/Stack.h
+        include/Queue.h
+        include/Stack.h
 
         # Associative Containers
-        include/cppns/container/Set.h
-        include/cppns/container/MultiSet.h
-        include/cppns/container/Map.h
-        include/cppns/container/MultiMap.h
+        include/Set.h
+        include/MultiSet.h
+        include/Map.h
+        include/MultiMap.h
 
         # Sorted Associative Containers
-        include/cppns/container/PrioritySet.h
-        include/cppns/container/PriorityMultiSet.h
-        include/cppns/container/PriorityMap.h
-        include/cppns/container/PriorityMultiMap.h
+        include/PrioritySet.h
+        include/PriorityMultiSet.h
+        include/PriorityMap.h
+        include/PriorityMultiMap.h
 
         # Generic
-        include/cppns/container/Span.h
+        include/Span.h
 )
 
 link_package(INTERFACE cppns-util)

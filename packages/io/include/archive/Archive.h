@@ -2,8 +2,6 @@
 
 #include <codecvt>
 
-#include "cppns/string/String.h"
-
 class CIArchive {
 
 protected:
@@ -43,9 +41,9 @@ public:
 		return inArchive;
 	}
 
-	friend CIArchive& operator>>(CIArchive& inArchive, CString& inValue) {
+	friend CIArchive& operator>>(CIArchive& inArchive, std::string& inValue) {
 		inValue.clear();
-		CString::TType c;
+		std::string::value_type c;
 		while (inArchive.read(&c, sizeof(c)) != 0 && c != '\0') {
 			inValue += c;
 		}
@@ -89,12 +87,12 @@ public:
 	}
 
 	friend COArchive& operator<<(COArchive& inArchive, const char* inValue) {
-		inArchive << CString(inValue);
+		inArchive << std::string(inValue);
 		return inArchive;
 	}
-	
-	friend COArchive& operator<<(COArchive& inArchive, const CString& inValue) {
-		inArchive.write(inValue.data(), sizeof(CString::TType), inValue.getSize());
+
+	friend COArchive& operator<<(COArchive& inArchive, const std::string& inValue) {
+		inArchive.write(inValue.data(), sizeof(std::string::value_type), inValue.size());
 		constexpr static char terminator = '\0';
 		inArchive.write(&terminator, sizeof(terminator));
 		return inArchive;

@@ -1,10 +1,10 @@
 add_interface_package(cppns-util
-        include/cppns/util/fast_float.h
+        include/fast_float.h
 
-        include/cppns/util/ErrorHandling.h
-        include/cppns/util/Comparison.h
-        include/cppns/util/InitializerList.h
-        include/cppns/util/Pair.h
-        include/cppns/util/Threading.h
-        include/cppns/util/UTF.h
+        include/ErrorHandling.h
+        include/Comparison.h
+        include/InitializerList.h
+        include/Pair.h
+        include/Threading.h
+        include/UTF.h
 )

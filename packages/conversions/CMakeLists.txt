@@ -1,5 +1,6 @@
 add_interface_package(cppns-conversions
-        include/cppns/conversions/Conversion.h
+        include/Conversion.h
+        include/MemoryView.h
 )
 
 link_package(INTERFACE cppns-util)

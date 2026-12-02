@@ -10,6 +10,8 @@ else ()
     option(USE_BOOTSTRAPPER "" ON)
 endif ()
 
+option(USE_FORWARDING_INCLUDES "" ON)
+
 function(define_project
         PROJECT_NAME
         CXX_VERSION
@@ -40,6 +42,10 @@ function(define_project
 
     # Set the project of the current scope
     set(CURRENT_SCOPE_PROJECT ${PROJECT_NAME} PARENT_SCOPE)
+    
+    if(USE_FORWARDING_INCLUDES)
+        message(STATUS "cppns: Forwarding Includes are ENABLED on project ${TARGET_NAME}")
+    endif()
 endfunction()
 
 function(_ensure_project_scope)
@@ -163,6 +169,41 @@ macro (_set_target_defaults TARGET_NAME)
     endif ()
 endmacro()
 
+function(_generate_forwarding_includes TARGET_NAME)
+    # Dont generate forwarding includes if
+    if (NOT USE_FORWARDING_INCLUDES)
+        return()
+    endif ()
+
+    # Get the current directory relative to the packages directory
+    file(RELATIVE_PATH RELATIVE_DIR
+            "${PACKAGE_SCOPE_DIR}"
+            "${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+
+    # Set the target's forwarding include dir to the overall directory
+    set_target_properties(${TARGET_NAME} PROPERTIES FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+
+    # Make the forwarding includes directory for this directory
+    set(CURRENT_FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/${CURRENT_SCOPE_PROJECT}/${RELATIVE_DIR}")
+    file(MAKE_DIRECTORY ${CURRENT_FORWARDING_INCLUDE_DIR})
+
+    # Write the forwarding includes to the generated directory
+    foreach(HEADER_ACTUAL_DIR ${ARGN})
+        # Remove certain tags from the directory
+        set(HEADER_DIR ${HEADER_ACTUAL_DIR})
+        string(REGEX REPLACE "include/" "" HEADER_DIR "${HEADER_DIR}")
+        string(REGEX REPLACE "src/" "" HEADER_DIR "${HEADER_DIR}")
+
+        # Write the direct filename in the generated directory
+        # The header should also have the direct location from where this package is defined
+        file(WRITE
+                "${CURRENT_FORWARDING_INCLUDE_DIR}/${HEADER_DIR}"
+                "#include \"${CMAKE_CURRENT_SOURCE_DIR}/${HEADER_ACTUAL_DIR}\""
+        )
+    endforeach()
+endfunction()
+
 # Function for creating packages
 macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
     _ensure_project_scope("Package ${TARGET_NAME} was not created in the scope of a project!")
@@ -173,6 +214,9 @@ macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
     add_library(${TARGET_NAME} ${LIBRARY_TYPE}
             ${ARGN}
     )
+
+    # Generate forwarding includes, this allows headers to have a different include directory than what the filesystem shows
+    _generate_forwarding_includes(${TARGET_NAME} ${ARGN})
 
     # This tells other libraries that this target has been linked downstream to enable cross-package compatibility without hard requirements
     string(REPLACE "-" "_" MACRO_NAME ${TARGET_NAME})
@@ -194,37 +238,65 @@ function(add_interface_package TARGET_NAME)
     _add_package_impl(${TARGET_NAME} INTERFACE ${ARGN})
 
     # Include Headers for this package
-    target_include_directories(${TARGET_NAME}
-        INTERFACE
-            "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-            "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
-    )
+    if (USE_FORWARDING_INCLUDES)
+        get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${TARGET_NAME} FORWARDING_INCLUDE_DIR)
+
+        target_include_directories(${TARGET_NAME}
+            INTERFACE
+                "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
+        )
+    else ()
+        target_include_directories(${TARGET_NAME}
+            INTERFACE
+                "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+        )
+    endif ()
 endfunction()
 
 function(add_static_package TARGET_NAME)
     _add_package_impl(${TARGET_NAME} STATIC ${ARGN})
 
     # Include Headers for this package
-    target_include_directories(${TARGET_NAME}
-        PUBLIC
-            "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-            "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
-        PRIVATE
-            "${CMAKE_CURRENT_SOURCE_DIR}/src"
-    )
+    if (USE_FORWARDING_INCLUDES)
+        get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${TARGET_NAME} FORWARDING_INCLUDE_DIR)
+
+        target_include_directories(${TARGET_NAME}
+            PUBLIC
+                "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
+            PRIVATE
+                "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        )
+    else ()
+        target_include_directories(${TARGET_NAME}
+            PUBLIC
+                "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+            PRIVATE
+                "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        )
+    endif ()
 endfunction()
 
 function(add_shared_package TARGET_NAME)
     _add_package_impl(${TARGET_NAME} SHARED ${ARGN})
 
     # Include Headers for this package
-    target_include_directories(${TARGET_NAME}
-        PUBLIC
-            "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-            "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
-        PRIVATE
-            "${CMAKE_CURRENT_SOURCE_DIR}/src"
-    )
+    if (USE_FORWARDING_INCLUDES)
+        get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${TARGET_NAME} FORWARDING_INCLUDE_DIR)
+
+        target_include_directories(${TARGET_NAME}
+            PUBLIC
+                "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
+            PRIVATE
+                "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        )
+    else ()
+        target_include_directories(${TARGET_NAME}
+            PUBLIC
+                "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+            PRIVATE
+                "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        )
+    endif ()
 endfunction()
 
 function(add_project_precompiled_package)

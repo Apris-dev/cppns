@@ -4,7 +4,7 @@
 #include <chrono>
 #include <memory>
 
-#include "cppns/dg/DependencyGraph.h"
+#include "cppns/dependencyGraph/DependencyGraph.h"
 #include "cppns/memory/Memory.h"
 #include "cppns/container/Map.h"
 #include "cppns/container/Vector.h"

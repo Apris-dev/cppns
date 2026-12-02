@@ -2,6 +2,10 @@
 
 #include "Container.h"
 
+#ifdef USING_CPPNS_IO
+	#include "cppns/io/archive/Archive.h"
+#endif
+
 template <typename TContainerType, typename TItrType>
 requires (TContainerTraits<TContainerType>::ContainerType == EContainerType::SELF_ASSOCIATIVE)
 struct TVirtualIterator<TContainerType, TItrType> {
@@ -206,5 +210,26 @@ struct TSelfAssociativeContainer : SContainer {
 	void append(const TSelfAssociativeContainer<TOtherContainerType>& otr) {
 		derived(*this).append(otr);
 	}
+
+#ifdef USING_CPPNS_IO
+	friend CIArchive& operator>>(CIArchive& inArchive, TSelfAssociativeContainer& inValue) {
+		size_t size;
+		inArchive >> size;
+		inValue.resize(size, [&] {
+			TType obj;
+			inArchive >> obj;
+			return obj;
+		});
+		return inArchive;
+	}
+
+	friend COArchive& operator<<(COArchive& inArchive, const TSelfAssociativeContainer& inValue) {
+		inArchive << inValue.getSize();
+		for (const auto& obj : inValue) {
+			inArchive << obj;
+		}
+		return inArchive;
+	}
+#endif
 
 };

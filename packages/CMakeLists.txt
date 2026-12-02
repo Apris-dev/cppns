@@ -1,3 +1,5 @@
+set(PACKAGE_SCOPE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+
 set(PACKAGES
         cppns
         util

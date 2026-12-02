@@ -2,6 +2,10 @@
 
 #include "Container.h"
 
+#ifdef USING_CPPNS_IO
+	#include "cppns/io/archive/Archive.h"
+#endif
+
 template <typename TContainerType, typename TItrType>
 requires (TContainerTraits<TContainerType>::ContainerType == EContainerType::SEQUENCE)
 struct TVirtualIterator<TContainerType, TItrType> {
@@ -378,5 +382,26 @@ struct TSequenceContainer : SContainer {
 			func(i, get(i));
 		}
 	}
+
+#ifdef USING_CPPNS_IO
+	friend CIArchive& operator>>(CIArchive& inArchive, TSequenceContainer& inValue) {
+		size_t size;
+		inArchive >> size;
+		inValue.resize(size, [&](size_t) {
+			TType obj;
+			inArchive >> obj;
+			return obj;
+		});
+		return inArchive;
+	}
+
+	friend COArchive& operator<<(COArchive& inArchive, const TSequenceContainer& inValue) {
+		inArchive << inValue.getSize();
+		for (const auto& obj : inValue) {
+			inArchive << obj;
+		}
+		return inArchive;
+	}
+#endif
 
 };

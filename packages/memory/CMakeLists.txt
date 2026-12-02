@@ -1,7 +1,11 @@
 add_interface_package(cppns-memory
-        include/cppns/memory/Memory.h
-        include/cppns/memory/Shared.h
-        include/cppns/memory/Unique.h
+        include/Common.h
+        include/Memory.h
+        include/Frail.h
+        include/Weak.h
+        include/Shared.h
+        include/SharedFrom.h
+        include/Unique.h
 )
 
 link_package(INTERFACE cppns-util)

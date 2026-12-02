@@ -5,9 +5,10 @@
 #include <system_error>
 #include <unordered_map>
 
-#include "Archive.h"
 #include "cppns/container/Array.h"
 #include "cppns/container/Vector.h"
+
+#include "cppns/string/String.h"
 
 #if USING_WINDOWS
     #include <windows.h>

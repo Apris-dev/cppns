@@ -6,6 +6,10 @@
 #include "cppns/conversions/Conversion.h"
 #include "cppns/util/ErrorHandling.h"
 
+#ifdef USING_CPPNS_IO
+	#include "cppns/io/archive/Archive.h"
+#endif
+
 namespace String {
 	using Generic = std::string;
 	using GenericView = std::string_view;
@@ -805,6 +809,20 @@ public:
 	friend constexpr_20 std::strong_ordering operator<=>(const CString& fst, const TType* snd) noexcept {
 		return fst.m_Container <=> snd;
 	}
+
+#ifdef USING_CPPNS_IO
+	friend CIArchive& operator>>(CIArchive& inArchive, CString& inValue) {
+		std::string str;
+		inArchive >> str;
+		inValue = str;
+		return inArchive;
+	}
+
+	friend COArchive& operator<<(COArchive& inArchive, const CString& inValue) {
+		inArchive << std::string(inValue);
+		return inArchive;
+	}
+#endif
 
 protected:
 	TSubcontainerType<> m_Container;
