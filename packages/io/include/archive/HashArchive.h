@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstring>
 #include <limits>
+#include <type_traits>
 
 #ifdef __cpp_lib_bitops
 #include <bit>
@@ -25,7 +27,7 @@ public:
 protected:
     
     virtual size_t write(const void* inValue, const size_t inElementSize, const size_t inCount) override {
-        auto bytes = static_cast<const uint8_t*>(inValue);
+        auto bytes = static_cast<const uint8*>(inValue);
 
         size_t total = inElementSize * inCount;
 

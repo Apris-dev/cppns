@@ -206,7 +206,7 @@ function(_generate_forwarding_includes TARGET_NAME)
         file(MAKE_DIRECTORY "${FORWARDING_HEADER_DIR}")
 
         set(TEMP_FORWARDING_HEADER "${CMAKE_CURRENT_BINARY_DIR}/forwarding_include.tmp")
-        file(WRITE "${TEMP_FORWARDING_HEADER}" "#include \"${CMAKE_CURRENT_SOURCE_DIR}/${HEADER_ACTUAL_DIR}\"")
+        file(WRITE "${TEMP_FORWARDING_HEADER}" "#include \"${RELATIVE_DIR}/${HEADER_ACTUAL_DIR}\"")
         file(COPY_FILE "${TEMP_FORWARDING_HEADER}" "${FORWARDING_HEADER}" ONLY_IF_DIFFERENT)
     endforeach()
 
@@ -262,6 +262,7 @@ function(add_interface_package TARGET_NAME)
 
         target_include_directories(${TARGET_NAME}
             INTERFACE
+                "$<BUILD_INTERFACE:${PACKAGE_SCOPE_DIR}>"
                 "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
         )
     else ()
@@ -281,6 +282,7 @@ function(add_static_package TARGET_NAME)
 
         target_include_directories(${TARGET_NAME}
             PUBLIC
+                "$<BUILD_INTERFACE:${PACKAGE_SCOPE_DIR}>"
                 "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
             PRIVATE
                 "${CMAKE_CURRENT_SOURCE_DIR}/src"
@@ -304,6 +306,7 @@ function(add_shared_package TARGET_NAME)
 
         target_include_directories(${TARGET_NAME}
             PUBLIC
+                "$<BUILD_INTERFACE:${PACKAGE_SCOPE_DIR}>"
                 "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
             PRIVATE
                 "${CMAKE_CURRENT_SOURCE_DIR}/src"
