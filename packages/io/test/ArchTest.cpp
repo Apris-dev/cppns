@@ -10,7 +10,7 @@
 // path / "file.dat";
 // Either:
 //  CStream::File fileStream{path};
-//  CArchive archive{};
+//  CArchive archive{fileStream}; / archive.open(fileStream);
 // Or:
 //  TArchive<CStream::File> archive{path};
 
