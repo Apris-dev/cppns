@@ -20,7 +20,17 @@ struct Abstract {
     }
 
 #ifdef USING_CPPNS_IO
-    friend COArchive& operator<<(COArchive& inArchive, const Abstract& obj) {
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const Abstract& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CStringWriter& operator<<(CStringWriter& inArchive, const Abstract& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CTextWriter& operator<<(CTextWriter& inArchive, const Abstract& obj) {
         inArchive << obj.id;
         return inArchive;
     }
@@ -55,7 +65,17 @@ struct Parent : Abstract{
     }
 
 #ifdef USING_CPPNS_IO
-    friend COArchive& operator<<(COArchive& inArchive, const Parent& obj) {
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const Parent& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CStringWriter& operator<<(CStringWriter& inArchive, const Parent& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CTextWriter& operator<<(CTextWriter& inArchive, const Parent& obj) {
         inArchive << obj.id;
         return inArchive;
     }
@@ -91,7 +111,17 @@ struct SObject : Parent {
     }
 
 #ifdef USING_CPPNS_IO
-    friend COArchive& operator<<(COArchive& inArchive, const SObject& obj) {
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const SObject& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CStringWriter& operator<<(CStringWriter& inArchive, const SObject& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CTextWriter& operator<<(CTextWriter& inArchive, const SObject& obj) {
         inArchive << obj.id;
         return inArchive;
     }

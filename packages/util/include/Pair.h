@@ -4,7 +4,9 @@
 #include <utility>
 
 #ifdef USING_CPPNS_IO_CORE
-	#include "cppns/io/core/Archive.h"
+	#include "cppns/io/core/BinaryArchive.h"
+	#include "cppns/io/core/StringArchive.h"
+	#include "cppns/io/core/TextArchive.h"
 #endif
 
 #if !USING_MSVC
@@ -150,15 +152,39 @@ struct TPair {
 	const auto& object() const { return _pair.second; }
 
 #ifdef USING_CPPNS_IO_CORE
-	friend CIArchive& operator>>(CIArchive& inArchive, TPair& pair) {
-    	inArchive >> pair.first();
-    	inArchive >> pair.second();
+	friend CBinaryReader& operator>>(CBinaryReader& inArchive, TPair& inValue) {
+    	inArchive >> inValue.first();
+    	inArchive >> inValue.second();
     	return inArchive;
     }
 
-	friend COArchive& operator<<(COArchive& inArchive, const TPair& pair) {
-    	inArchive << pair.first();
-    	inArchive << pair.second();
+	friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TPair& inValue) {
+    	inArchive << inValue.first();
+    	inArchive << inValue.second();
+    	return inArchive;
+    }
+
+	friend CStringReader& operator>>(CStringReader& inArchive, TPair& inValue) {
+    	inArchive >> inValue.first();
+    	inArchive >> inValue.second();
+    	return inArchive;
+    }
+
+	friend CStringWriter& operator<<(CStringWriter& inArchive, const TPair& inValue) {
+    	inArchive << inValue.first();
+    	inArchive << inValue.second();
+    	return inArchive;
+    }
+
+	friend CTextReader& operator>>(CTextReader& inArchive, TPair& inValue) {
+    	inArchive >> inValue.first();
+    	inArchive >> inValue.second();
+    	return inArchive;
+    }
+
+	friend CTextWriter& operator<<(CTextWriter& inArchive, const TPair& inValue) {
+    	inArchive << inValue.first();
+    	inArchive << inValue.second();
     	return inArchive;
     }
 #endif

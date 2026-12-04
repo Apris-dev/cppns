@@ -40,19 +40,19 @@ struct TVector : TSequenceContainer<TVector<TType>> {
 	[[nodiscard]] const TType* data() const { return m_Container.data(); }
 
 	[[nodiscard]] TType& top() {
-		return m_Container.front();
+		return m_Container.back();
 	}
 
 	[[nodiscard]] const TType& top() const {
-		return m_Container.front();
+		return m_Container.back();
 	}
 
 	[[nodiscard]] TType& bottom() {
-		return m_Container.back();
+		return m_Container.front();
 	}
 
 	[[nodiscard]] const TType& bottom() const {
-		return m_Container.back();
+		return m_Container.front();
 	}
 
 	[[nodiscard]] typename Super::Iterator begin() noexcept {

@@ -8,79 +8,89 @@
 #include <bit>
 #endif
 
-#include "cppns/io/core/Archive.h"
+#include "cppns/io/core/Store.h"
+#include "cppns/io/core/BinaryArchive.h"
 
-class CHashArchive : public COArchive {
+namespace Hash {
 
+    class Sink : public CSink {
+
+    public:
+
+        [[nodiscard]] size_t get() const { return hash; }
+
+        void operator+=(const size_t inHash) {
+    #ifdef __cpp_lib_bitops
+            hash = std::rotl(hash, std::numeric_limits<size_t>::digits / 3) ^ distribute(inHash);
+    #else
+            hash = rotl(hash, std::numeric_limits<size_t>::digits / 3) ^ distribute(inHash);
+    #endif
+        }
+
+        virtual size_t write(const void* inValue, size_t inBytes) override {
+            auto bytes = static_cast<const uint8*>(inValue);
+
+            while (inBytes >= sizeof(size_t)) {
+                size_t chunk;
+                memcpy(&chunk, bytes, sizeof(size_t));
+
+                *this += chunk;
+
+                bytes += sizeof(size_t);
+                inBytes -= sizeof(size_t);
+            }
+
+            if (inBytes > 0) {
+                size_t remainder = 0;
+                memcpy(&remainder, bytes, inBytes);
+                *this += remainder;
+            }
+
+            // Return the total number of bytes written to hash
+            return inBytes;
+        }
+
+    private:
+
+        /*
+         * Thanks to Wolfgang Brehm on Stack Overflow for this hashing implementation
+         */
+
+        template<typename TType>
+        constexpr static TType xorshift(const TType& n, int i) noexcept {
+            return n ^ (n >> i);
+        }
+
+        // a hash function with another name as to not confuse with std::hash
+        constexpr static size_t distribute(const size_t& n) noexcept {
+            // Limit to 32 bit if using a 32 bit machine
+    #if USING_64_BIT
+            return 17316035218449499591ull * xorshift(0x5555555555555555ull * xorshift(n,32),32);
+    #else
+            return 3423571495ul * xorshift(0x55555555ul * xorshift(n,16),16);
+    #endif
+        }
+
+    #ifndef __cpp_lib_bitops
+        template <typename TType>
+	    requires std::is_unsigned_v<TType>
+        constexpr static TType rotl(const TType& n, const int rotation) noexcept {
+            const TType m = (std::numeric_limits<TType>::digits - 1);
+            const TType c = rotation & m;
+            return (n << c) | (n >> ((TType(0) - c) & m));
+        }
+    #endif
+
+        size_t hash = 0;
+
+    };
+}
+
+class CHashWriter : Hash::Sink, public CBinaryWriter {
 public:
 
-    [[nodiscard]] size_t get() const { return hash; }
+    // Expose get
+    using Sink::get;
 
-    void operator+=(const size_t inHash) {
-#ifdef __cpp_lib_bitops
-        hash = std::rotl(hash, std::numeric_limits<size_t>::digits / 3) ^ distribute(inHash);
-#else
-        hash = rotl(hash, std::numeric_limits<size_t>::digits / 3) ^ distribute(inHash);
-#endif
-    }
-
-protected:
-    
-    virtual size_t write(const void* inValue, const size_t inElementSize, const size_t inCount) override {
-        auto bytes = static_cast<const uint8*>(inValue);
-
-        size_t total = inElementSize * inCount;
-
-        while (total >= sizeof(size_t)) {
-            size_t chunk;
-            memcpy(&chunk, bytes, sizeof(size_t));
-
-            *this += chunk;
-
-            bytes += sizeof(size_t);
-            total -= sizeof(size_t);
-        }
-
-        if (total > 0) {
-            size_t remainder = 0;
-            memcpy(&remainder, bytes, total);
-            *this += remainder;
-        }
-
-        // Return the total number of bytes written to hash
-        return total;
-    }
-
-private:
-
-    /*
-     * Thanks to Wolfgang Brehm on Stack Overflow for this hashing implementation
-     */
-
-    template<typename TType>
-    constexpr TType xorshift(const TType& n, int i) noexcept {
-        return n ^ (n >> i);
-    }
-
-    // a hash function with another name as to not confuse with std::hash
-    constexpr size_t distribute(const size_t& n) noexcept {
-        // Limit to 32 bit if using a 32 bit machine
-#if USING_64_BIT
-        return 17316035218449499591ull * xorshift(0x5555555555555555ull * xorshift(n,32),32);
-#else
-        return 3423571495ul * xorshift(0x55555555ul * xorshift(n,16),16);
-#endif
-    }
-
-#ifndef __cpp_lib_bitops
-    template <typename TType>
-	requires std::is_unsigned_v<TType>
-    constexpr TType rotl(const TType& n, const int rotation) noexcept {
-        const TType m = (std::numeric_limits<TType>::digits - 1);
-        const TType c = rotation & m;
-        return (n << c) | (n >> ((TType(0) - c) & m));
-    }
-#endif
-
-    size_t hash = 0;
+    explicit CHashWriter() : CBinaryWriter(static_cast<Sink&>(*this)) {}
 };

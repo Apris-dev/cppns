@@ -3,6 +3,10 @@
 #include <memory>
 #include "Common.h"
 
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
+
 template <typename TType>
 struct TUnique {
 
@@ -225,12 +229,32 @@ struct TUnique {
 		return snd != fst;
 	}
 
-	friend CIArchive& operator>>(CIArchive& inArchive, TUnique& inValue) {
+	friend CBinaryReader& operator>>(CBinaryReader& inArchive, TUnique& inValue) {
 		inArchive >> *inValue.get();
 		return inArchive;
 	}
 
-	friend COArchive& operator<<(COArchive& inArchive, const TUnique& inValue) {
+	friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TUnique& inValue) {
+		inArchive << *inValue.get();
+		return inArchive;
+	}
+
+	friend CStringReader& operator>>(CStringReader& inArchive, TUnique& inValue) {
+		inArchive >> *inValue.get();
+		return inArchive;
+	}
+
+	friend CStringWriter& operator<<(CStringWriter& inArchive, const TUnique& inValue) {
+		inArchive << *inValue.get();
+		return inArchive;
+	}
+
+	friend CTextReader& operator>>(CTextReader& inArchive, TUnique& inValue) {
+		inArchive >> *inValue.get();
+		return inArchive;
+	}
+
+	friend CTextWriter& operator<<(CTextWriter& inArchive, const TUnique& inValue) {
 		inArchive << *inValue.get();
 		return inArchive;
 	}

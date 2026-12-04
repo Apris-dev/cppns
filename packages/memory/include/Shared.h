@@ -3,6 +3,10 @@
 #include <memory>
 #include "Common.h"
 
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
+
 template <typename>
 struct TWeak;
 
@@ -256,17 +260,35 @@ struct TShared {
 		return snd != fst;
 	}
 
-#ifdef USING_CPPNS_IO
-	friend CIArchive& operator>>(CIArchive& inArchive, TShared& inValue) {
+	friend CBinaryReader& operator>>(CBinaryReader& inArchive, TShared& inValue) {
 		inArchive >> *inValue.get();
 		return inArchive;
 	}
 
-	friend COArchive& operator<<(COArchive& inArchive, const TShared& inValue) {
+	friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TShared& inValue) {
 		inArchive << *inValue.get();
 		return inArchive;
 	}
-#endif
+
+	friend CStringReader& operator>>(CStringReader& inArchive, TShared& inValue) {
+		inArchive >> *inValue.get();
+		return inArchive;
+	}
+
+	friend CStringWriter& operator<<(CStringWriter& inArchive, const TShared& inValue) {
+		inArchive << *inValue.get();
+		return inArchive;
+	}
+
+	friend CTextReader& operator>>(CTextReader& inArchive, TShared& inValue) {
+		inArchive >> *inValue.get();
+		return inArchive;
+	}
+
+	friend CTextWriter& operator<<(CTextWriter& inArchive, const TShared& inValue) {
+		inArchive << *inValue.get();
+		return inArchive;
+	}
 
 private:
 

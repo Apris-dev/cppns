@@ -5,6 +5,10 @@
 #include "cppns/memory/Weak.h"
 #include "cppns/memory/Unique.h"
 
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
+
 template <typename TType>
 struct TFrail {
 
@@ -171,15 +175,35 @@ noexcept {
 		return snd != fst;
 	}
 
-	friend CIArchive& operator>>(CIArchive& inArchive, TFrail& inValue) {
-		inArchive >> inValue.m_ptr;
-		return inArchive;
-	}
+	friend CBinaryReader& operator>>(CBinaryReader& inArchive, TFrail& inValue) {
+	inArchive >> inValue.m_ptr;
+	return inArchive;
+}
 
-	friend COArchive& operator<<(COArchive& inArchive, const TFrail& inValue) {
-		inArchive << inValue.m_ptr;
-		return inArchive;
-	}
+	friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TFrail& inValue) {
+	inArchive << inValue.m_ptr;
+	return inArchive;
+}
+
+	friend CStringReader& operator>>(CStringReader& inArchive, TFrail& inValue) {
+	inArchive >> inValue.m_ptr;
+	return inArchive;
+}
+
+	friend CStringWriter& operator<<(CStringWriter& inArchive, const TFrail& inValue) {
+	inArchive << inValue.m_ptr;
+	return inArchive;
+}
+
+	friend CTextReader& operator>>(CTextReader& inArchive, TFrail& inValue) {
+	inArchive >> inValue.m_ptr;
+	return inArchive;
+}
+
+	friend CTextWriter& operator<<(CTextWriter& inArchive, const TFrail& inValue) {
+	inArchive << inValue.m_ptr;
+	return inArchive;
+}
 
 private:
 

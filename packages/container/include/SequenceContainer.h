@@ -2,7 +2,9 @@
 
 #include "Container.h"
 
-#include "cppns/io/core/Archive.h"
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
 
 template <typename TContainerType, typename TItrType>
 requires (TContainerTraits<TContainerType>::ContainerType == EContainerType::SEQUENCE)
@@ -381,10 +383,10 @@ struct TSequenceContainer : SContainer {
 		}
 	}
 
-	friend CIArchive& operator>>(CIArchive& inArchive, TSequenceContainer& inValue) {
+	friend CBinaryReader& operator>>(CBinaryReader& inArchive, TSequenceContainer& inValue) {
 		size_t size;
 		inArchive >> size;
-		inValue.resize(size, [&](size_t) {
+		inValue.resize(size, [&] {
 			TType obj;
 			inArchive >> obj;
 			return obj;
@@ -392,7 +394,45 @@ struct TSequenceContainer : SContainer {
 		return inArchive;
 	}
 
-	friend COArchive& operator<<(COArchive& inArchive, const TSequenceContainer& inValue) {
+	friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TSequenceContainer& inValue) {
+		inArchive << inValue.getSize();
+		for (const auto& obj : inValue) {
+			inArchive << obj;
+		}
+		return inArchive;
+	}
+
+	friend CStringReader& operator>>(CStringReader& inArchive, TSequenceContainer& inValue) {
+		size_t size;
+		inArchive >> size;
+		inValue.resize(size, [&] {
+			TType obj;
+			inArchive >> obj;
+			return obj;
+		});
+		return inArchive;
+	}
+
+	friend CStringWriter& operator<<(CStringWriter& inArchive, const TSequenceContainer& inValue) {
+		inArchive << inValue.getSize();
+		for (const auto& obj : inValue) {
+			inArchive << obj;
+		}
+		return inArchive;
+	}
+
+	friend CTextReader& operator>>(CTextReader& inArchive, TSequenceContainer& inValue) {
+		size_t size;
+		inArchive >> size;
+		inValue.resize(size, [&] {
+			TType obj;
+			inArchive >> obj;
+			return obj;
+		});
+		return inArchive;
+	}
+
+	friend CTextWriter& operator<<(CTextWriter& inArchive, const TSequenceContainer& inValue) {
 		inArchive << inValue.getSize();
 		for (const auto& obj : inValue) {
 			inArchive << obj;

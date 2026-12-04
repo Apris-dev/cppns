@@ -1,6 +1,8 @@
 ﻿#pragma once
 
-#include "cppns/io/core/Archive.h"
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
 
 struct Abstract {
     Abstract() = default;
@@ -24,7 +26,17 @@ struct Abstract {
         return fst.id == snd;
     }
 
-    friend COArchive& operator<<(COArchive& inArchive, const Abstract& obj) {
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const Abstract& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CStringWriter& operator<<(CStringWriter& inArchive, const Abstract& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CTextWriter& operator<<(CTextWriter& inArchive, const Abstract& obj) {
         inArchive << obj.id;
         return inArchive;
     }
@@ -65,7 +77,17 @@ struct Parent : Abstract{
         return fst.id == snd;
     }
 
-    friend COArchive& operator<<(COArchive& inArchive, const Parent& obj) {
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const Parent& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CStringWriter& operator<<(CStringWriter& inArchive, const Parent& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CTextWriter& operator<<(CTextWriter& inArchive, const Parent& obj) {
         inArchive << obj.id;
         return inArchive;
     }
@@ -107,7 +129,17 @@ struct SObject : Parent {
         return fst.id == snd;
     }
 
-    friend COArchive& operator<<(COArchive& inArchive, const SObject& obj) {
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const SObject& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CStringWriter& operator<<(CStringWriter& inArchive, const SObject& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CTextWriter& operator<<(CTextWriter& inArchive, const SObject& obj) {
         inArchive << obj.id;
         return inArchive;
     }

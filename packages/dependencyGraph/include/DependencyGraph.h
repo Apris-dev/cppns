@@ -78,9 +78,9 @@ struct TRWDependencyGraph : TDependencyGraph<TType, TTopologicalSorter> {
 
     void addRead(size_t node, const TDependencyType& dependency) {
 #ifdef USING_CPPNS_IO
-        CHashArchive archive;
-        archive << dependency;
-        dependencies[node].emplace_back(Access{archive.get(), Access::READ});
+        CHashWriter writer;
+        writer << dependency;
+        dependencies[node].emplace_back(Access{writer.get(), Access::READ});
 #else
         std::hash<TDependencyType> hashValue;
         dependencies[node].emplace_back(Access{hashValue(dependency), Access::READ});
@@ -89,9 +89,9 @@ struct TRWDependencyGraph : TDependencyGraph<TType, TTopologicalSorter> {
 
     void addWrite(size_t node, const TDependencyType& dependency) {
 #ifdef USING_CPPNS_IO
-        CHashArchive archive;
-        archive << dependency;
-        dependencies[node].emplace_back(Access{archive.get(), Access::WRITE});
+        CHashWriter writer;
+        writer << dependency;
+        dependencies[node].emplace_back(Access{writer.get(), Access::WRITE});
 #else
         std::hash<TDependencyType> hashValue;
         dependencies[node].emplace_back(Access{hashValue(dependency), Access::WRITE});

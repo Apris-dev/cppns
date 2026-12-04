@@ -1,10 +1,10 @@
 #pragma once
 
-#include "cppns/container/SequenceContainer.h"
-#include "cppns/conversions/Conversion.h"
-#include "cppns/util/ErrorHandling.h"
+#include <functional>
+#include <string>
 
-#include "cppns/io/core/Archive.h"
+#include "Comparison.h"
+#include "ErrorHandling.h"
 
 namespace String {
 	using Generic = std::string;
@@ -27,52 +27,49 @@ namespace Error::String {
 	CREATE_ERROR_TYPE(NonUCS4Character, "Added Non-UCS4 Character Exception", "Tried to Add Non-UCS4 character to CString!", Error::Runtime);
 }
 
-template <>
-struct TContainerTraits<struct CString> {
-	template<typename TType = void>
-	using SubcontainerType = std::string;
-	using SubcontainerTypeView = std::string_view;
-	using Type = SubcontainerType<>::value_type;
-	using Iterator = SubcontainerType<>::iterator;
-	using ReverseIterator = SubcontainerType<>::reverse_iterator;
-	using ConstIterator = SubcontainerType<>::const_iterator;
-	using ConstReverseIterator = SubcontainerType<>::const_reverse_iterator;
-	constexpr static auto ContainerType = EContainerType::SEQUENCE;
-	constexpr static bool bIsContiguousMemory = true;
-	constexpr static bool bIsLimitedAccess = false;
-	constexpr static bool bIsForwardOnly = false;
-	constexpr static bool bIsLimitedSize = false;
-};
+#ifdef __cpp_lib_ranges
+#define STR_FIND_IF(c, func, ...) std::ranges::find_if(c, func)
+#define STR_DISTANCE_IF(c, func, ...) std::ranges::distance(c.begin(), STR_FIND_IF(c, func, __VA_ARGS__))
+#define STR_SORT(c) std::ranges::sort(c)
+#else
+#define STR_FIND_IF(c, func, ...) std::find_if(c.begin(), c.end(), func)
+#define STR_DISTANCE_IF(c, func, ...) std::distance(c.begin(), STR_FIND_IF(c, func, __VA_ARGS__))
+#define STR_SORT(c) std::sort(c.begin(), c.end())
+#endif
+
+#if USING_CXX23
+#define STR_CONTAINS(c, x) c.contains(x)
+#else
+#define STR_CONTAINS(c, x) c.find(x) != npos
+#endif
+
+#define STR_CONTAINS_IF(c, func, ...) STR_FIND_IF(c, func, __VA_ARGS__) != c.end()
 
 // Provides Weak UTF8 guarantee
 // Non-UTF8 can still be added through direct data access like data() or get()
 // But is unlikely to actually happen
-struct CString : TSequenceContainer<CString> {
-protected:
+struct CString {
 
-	friend struct SContainer;
+	using TType = char;
+	using Iterator = std::string::iterator;
+	using ReverseIterator = std::string::reverse_iterator;
+	using ConstIterator = std::string::const_iterator;
+	using ConstReverseIterator = std::string::const_reverse_iterator;
 
-	auto& getSubcontainer() { return m_Container; }
-	const auto& getSubcontainer() const { return m_Container; }
-
-public:
-
-	using Super = TSequenceContainer;
-	using TSubcontainerTypeView = Traits::SubcontainerTypeView;
-	constexpr static auto npos = Traits::SubcontainerType<>::npos;
+	constexpr static auto npos = std::string::npos;
 
 	constexpr_20 CString() = default;
 
 	// Conversion Constructor
 	template <typename... TArgs>
-	requires Convert::is_convertible_v<TSubcontainerType<>, TArgs...>
-	constexpr_20 CString(TArgs... inType): m_Container(Convert::to<TSubcontainerType<>>(std::forward<TArgs>(inType)...)) {
+	requires Convert::is_convertible_v<std::string, TArgs...>
+	constexpr_20 CString(TArgs... inType): m_Container(Convert::to<std::string>(std::forward<TArgs>(inType)...)) {
 		UTF::removeInvalidUTF8(m_Container);
 	}
 
-	constexpr_20 CString(const TSubcontainerType<>& otr): CString(TSubcontainerTypeView(otr)) {}
+	constexpr_20 CString(const std::string& otr): CString(std::string_view(otr)) {}
 
-	constexpr_20 CString(const TSubcontainerTypeView otr): m_Container(otr) {
+	constexpr_20 CString(const std::string_view otr): m_Container(otr) {
 		UTF::removeInvalidUTF8(m_Container);
 	}
 
@@ -148,12 +145,6 @@ public:
 		return index < getSize();
 	}
 
-#if USING_CXX23
-	#define STR_CONTAINS(c, x) c.contains(x)
-#else
-	#define STR_CONTAINS(c, x) c.find(x) != npos
-#endif
-
 	[[nodiscard]] constexpr_20 bool contains(const TType* inArray) const {
 		return STR_CONTAINS(m_Container, inArray);
 	}
@@ -185,8 +176,6 @@ public:
 	}
 #endif
 
-#undef STR_CONTAINS
-
 	[[nodiscard]] constexpr_20 bool contains(const char16& obj) const {
 		if (!UTF::isUCS2(obj))
 			return false;
@@ -200,7 +189,7 @@ public:
 	}
 
 	[[nodiscard]] bool contains(const std::function<bool(const TType&)>& inFunction) {
-		return CONTAINS_IF(m_Container, inFunction);
+		return STR_CONTAINS_IF(m_Container, inFunction);
 	}
 
 	template <typename... TOtherType>
@@ -294,7 +283,7 @@ public:
 	}
 
 	[[nodiscard]] size_t find(const std::function<bool(const TType&)>& inFunction) {
-		return DISTANCE_IF(m_Container, inFunction);
+		return STR_DISTANCE_IF(m_Container, inFunction);
 	}
 
 	template <typename... TFunc>
@@ -606,28 +595,26 @@ public:
 	}
 
 	constexpr_20 void sort() {
-		SORT(m_Container);
+		STR_SORT(m_Container);
 	}
 
 	template <typename Func>
 	constexpr_20 void sort(Func&& func) {
-		SORT_F(m_Container, std::forward<Func>(func));
+		STR_SORT_F(m_Container, std::forward<Func>(func));
 	}
 
-	template <typename TOtherContainerType>
-	constexpr_20 void transfer(TSequenceContainer<TOtherContainerType>& otr, const size_t index) {
+	constexpr_20 void transfer(CString& otr, const size_t index) {
 		// Prefer move, but copy if not available
 		auto& obj = get(index);
 		otr.push(std::move(obj));
 		popAt(index);
 	}
 
-	template <typename TOtherContainerType>
-	constexpr_20 void append(const TSequenceContainer<TOtherContainerType>& otr) {
+	constexpr_20 void append(const CString& otr) {
 #ifdef __cpp_lib_containers_ranges
-		m_Container.append_range(SContainer::getSubcontainer(otr));
+		m_Container.append_range(otr.m_Container);
 #else
-		m_Container.insert(m_Container.end(), SContainer::getSubcontainer(otr).begin(), SContainer::getSubcontainer(otr).end());
+		m_Container.insert(m_Container.end(), otr.m_Container.begin(), otr.m_Container.end());
 #endif
 		UTF::removeInvalidUTF8(m_Container);
 	}
@@ -746,7 +733,7 @@ public:
 		});
 	}
 
-	constexpr_20 operator TSubcontainerType<>() const noexcept {
+	constexpr_20 operator std::string() const noexcept {
 		return m_Container;
 	}
 
@@ -806,20 +793,8 @@ public:
 		return fst.m_Container <=> snd;
 	}
 
-	friend CIArchive& operator>>(CIArchive& inArchive, CString& inValue) {
-		std::string str;
-		inArchive >> str;
-		inValue = str;
-		return inArchive;
-	}
-
-	friend COArchive& operator<<(COArchive& inArchive, const CString& inValue) {
-		inArchive << std::string(inValue);
-		return inArchive;
-	}
-
 protected:
-	TSubcontainerType<> m_Container;
+	std::string m_Container;
 public:
 
 #ifdef __cpp_char8_t
@@ -860,3 +835,9 @@ namespace Convert {
 		return Convert::to<TType>(static_cast<std::string>(inType));
 	}
 }
+
+#undef STR_FIND_IF
+#undef STR_DISTANCE_IF
+#undef STR_SORT
+#undef STR_CONTAINS_IF
+#undef STR_CONTAINS

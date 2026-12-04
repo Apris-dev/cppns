@@ -9,7 +9,9 @@
 #endif
 
 #ifdef USING_CPPNS_IO_CORE
-#include "cppns/io/core/Archive.h"
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
 #endif
 
 namespace sstl {
@@ -38,17 +40,25 @@ namespace Convert {
 
 #ifdef USING_CPPNS_IO_CORE
 // Initializer lists cannot be written to, but can be read from
-/*template <typename TType>
-CSArchive& operator<<(CSArchive& inArchive, const TInitializerList<TType>& list) {
+template <typename TType>
+CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TInitializerList<TType>& list) {
+    inArchive << list.size();
     for (const auto& obj : list)
         inArchive << obj;
     return inArchive;
-}*/
+}
 
 // Initializer lists cannot be written to, but can be read from
 template <typename TType>
-COArchive& operator<<(COArchive& inArchive, const TInitializerList<TType>& list) {
-    inArchive << list.size();
+CStringWriter& operator<<(CStringWriter& inArchive, const TInitializerList<TType>& list) {
+    for (const auto& obj : list)
+        inArchive << obj;
+    return inArchive;
+}
+
+// Initializer lists cannot be written to, but can be read from
+template <typename TType>
+CTextWriter& operator<<(CTextWriter& inArchive, const TInitializerList<TType>& list) {
     for (const auto& obj : list)
         inArchive << obj;
     return inArchive;

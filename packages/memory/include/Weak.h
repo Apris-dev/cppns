@@ -3,6 +3,10 @@
 #include "Common.h"
 #include "Shared.h"
 
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
+
 template <typename TType>
 struct TWeak {
 
@@ -217,14 +221,42 @@ noexcept {
 		return fst.get() != snd.get();
 	}
 
-	friend CIArchive& operator>>(CIArchive& inArchive, TWeak& inValue) {
+	friend CBinaryReader& operator>>(CBinaryReader& inArchive, TWeak& inValue) {
 		if (auto ptr = inValue.m_ptr.lock()) {
 			inArchive >> *inValue.get();
 		}
 		return inArchive;
 	}
 
-	friend COArchive& operator<<(COArchive& inArchive, const TWeak& inValue) {
+	friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TWeak& inValue) {
+		if (auto ptr = inValue.m_ptr.lock()) {
+			inArchive << *inValue.get();
+		}
+		return inArchive;
+	}
+
+	friend CStringReader& operator>>(CStringReader& inArchive, TWeak& inValue) {
+		if (auto ptr = inValue.m_ptr.lock()) {
+			inArchive >> *inValue.get();
+		}
+		return inArchive;
+	}
+
+	friend CStringWriter& operator<<(CStringWriter& inArchive, const TWeak& inValue) {
+		if (auto ptr = inValue.m_ptr.lock()) {
+			inArchive << *inValue.get();
+		}
+		return inArchive;
+	}
+
+	friend CTextReader& operator>>(CTextReader& inArchive, TWeak& inValue) {
+		if (auto ptr = inValue.m_ptr.lock()) {
+			inArchive >> *inValue.get();
+		}
+		return inArchive;
+	}
+
+	friend CTextWriter& operator<<(CTextWriter& inArchive, const TWeak& inValue) {
 		if (auto ptr = inValue.m_ptr.lock()) {
 			inArchive << *inValue.get();
 		}

@@ -1,4 +1,11 @@
 add_interface_package(cppns-io-core
-        include/Archive.h
-        include/Stream.h
+        include/Cursor.h
+        include/Store.h
+
+        include/BinaryArchive.h
+        include/StringArchive.h
+        include/TextArchive.h
 )
+
+link_package(INTERFACE cppns-util)
+link_package(INTERFACE cppns-conversions)

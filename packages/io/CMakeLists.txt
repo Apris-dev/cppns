@@ -7,4 +7,4 @@ add_interface_package(cppns-io
 )
 
 link_package(INTERFACE cppns-io-core)
-link_package(INTERFACE cppns-string)
+link_package(INTERFACE cppns-container)

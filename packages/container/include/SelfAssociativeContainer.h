@@ -2,7 +2,9 @@
 
 #include "Container.h"
 
-#include "cppns/io/core/Archive.h"
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
 
 template <typename TContainerType, typename TItrType>
 requires (TContainerTraits<TContainerType>::ContainerType == EContainerType::SELF_ASSOCIATIVE)
@@ -209,7 +211,7 @@ struct TSelfAssociativeContainer : SContainer {
 		derived(*this).append(otr);
 	}
 
-	friend CIArchive& operator>>(CIArchive& inArchive, TSelfAssociativeContainer& inValue) {
+	friend CBinaryReader& operator>>(CBinaryReader& inArchive, TSelfAssociativeContainer& inValue) {
 		size_t size;
 		inArchive >> size;
 		inValue.resize(size, [&] {
@@ -220,7 +222,45 @@ struct TSelfAssociativeContainer : SContainer {
 		return inArchive;
 	}
 
-	friend COArchive& operator<<(COArchive& inArchive, const TSelfAssociativeContainer& inValue) {
+	friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TSelfAssociativeContainer& inValue) {
+		inArchive << inValue.getSize();
+		for (const auto& obj : inValue) {
+			inArchive << obj;
+		}
+		return inArchive;
+	}
+
+	friend CStringReader& operator>>(CStringReader& inArchive, TSelfAssociativeContainer& inValue) {
+		size_t size;
+		inArchive >> size;
+		inValue.resize(size, [&] {
+			TType obj;
+			inArchive >> obj;
+			return obj;
+		});
+		return inArchive;
+	}
+
+	friend CStringWriter& operator<<(CStringWriter& inArchive, const TSelfAssociativeContainer& inValue) {
+		inArchive << inValue.getSize();
+		for (const auto& obj : inValue) {
+			inArchive << obj;
+		}
+		return inArchive;
+	}
+
+	friend CTextReader& operator>>(CTextReader& inArchive, TSelfAssociativeContainer& inValue) {
+		size_t size;
+		inArchive >> size;
+		inValue.resize(size, [&] {
+			TType obj;
+			inArchive >> obj;
+			return obj;
+		});
+		return inArchive;
+	}
+
+	friend CTextWriter& operator<<(CTextWriter& inArchive, const TSelfAssociativeContainer& inValue) {
 		inArchive << inValue.getSize();
 		for (const auto& obj : inValue) {
 			inArchive << obj;

@@ -3,7 +3,6 @@ set(PACKAGE_SCOPE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(PACKAGES
         cppns
         util
-        string
         conversions
         memory
         container
@@ -28,3 +27,6 @@ if (CPPNS_TEST)
         endif ()
     endforeach ()
 endif ()
+
+# Everything is added now, so any forwarding header that wasn't written this time is stale
+prune_forwarding_includes()

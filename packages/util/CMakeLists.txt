@@ -7,4 +7,5 @@ add_interface_package(cppns-util
         include/Pair.h
         include/Threading.h
         include/UTF.h
+        include/String.h
 )

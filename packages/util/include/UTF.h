@@ -27,6 +27,27 @@ namespace UTF {
 #endif
     };
 
+	enum class Format : uint8 {
+		NONE,
+		UTF8,
+		UTF16LE,
+		UTF16BE,
+		UTF32LE,
+		UTF32BE
+	};
+
+	template <Format TFormat>
+	using AsString = decltype([] {
+		if constexpr (TFormat == Format::NONE)
+			return std::string{};
+		else if constexpr (TFormat == Format::UTF8)
+			return std::u8string{};
+		else if constexpr (TFormat == Format::UTF16LE || TFormat == Format::UTF16BE)
+			return std::u16string{};
+		else
+			return std::u32string{};
+	}());
+
     template <typename TChar>
     constexpr static TChar swapBytes(const TChar c) noexcept {
         return c;

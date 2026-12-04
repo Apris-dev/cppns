@@ -2,8 +2,6 @@
 
 #include <type_traits>
 
-#include "cppns/io/core/Archive.h"
-
 namespace sstl {
 #ifndef MEMORY_INIT
 	template <typename>

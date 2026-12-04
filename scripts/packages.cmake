@@ -10,7 +10,8 @@ else ()
     option(USE_BOOTSTRAPPER "" ON)
 endif ()
 
-option(USE_FORWARDING_INCLUDES "" ON)
+option(USE_FORWARDING_INCLUDES "Enforces a specific format for includes, ie: '{Project}/{Package}/{File}'" ON)
+option(CPPNS_VERIFY_HEADERS "Compile every package header on its own, which also gives IDEs a compile command for each one" OFF)
 
 function(define_project
         PROJECT_NAME
@@ -20,7 +21,7 @@ function(define_project
     # CXX VS C Project
 
     # Create a library using this project
-    # This library has no code and links all other packges in the project to it
+    # This library has no code and links all other packages in the project to it
     add_library(${PROJECT_NAME}-settings INTERFACE)
 
     # Set properties of project library
@@ -135,6 +136,9 @@ macro (_set_target_defaults TARGET_NAME)
             CXX_STANDARD_REQUIRED ON
     )
 
+    # Set CXX feature version
+    target_compile_features(${TARGET_NAME} INTERFACE cxx_std_${CXX_VERSION})
+
     # Add precompiled headers from project pch if exists
     if (TARGET ${CURRENT_SCOPE_PROJECT}-pch AND (NOT ${TARGET_NAME} MATCHES ${CURRENT_SCOPE_PROJECT}-pch))
         target_link_libraries(${TARGET_NAME} INTERFACE ${CURRENT_SCOPE_PROJECT}-pch)
@@ -188,39 +192,67 @@ function(_generate_forwarding_includes TARGET_NAME)
     set(CURRENT_FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/${CURRENT_SCOPE_PROJECT}/${RELATIVE_DIR}")
     file(MAKE_DIRECTORY ${CURRENT_FORWARDING_INCLUDE_DIR})
 
-    # Track which forwarding headers should exist after this call, so stale ones (renamed/removed sources) can be pruned
-    set(EXPECTED_HEADER_DIRS "")
+    # Every forwarding header this package writes, so ones that stop being written can be pruned once all packages are added
+    set(FORWARDING_INCLUDES "")
+
+    # The forwarding headers written for actual headers, so they can be verified under the names other packages include them by
+    set(FORWARDING_HEADERS "")
 
     # Write the forwarding includes to the generated directory, only touching a header's mtime if its content changed
-    foreach(HEADER_ACTUAL_DIR ${ARGN})
+    foreach(INCLUDE_DIR_ACTUAL ${ARGN})
         # Remove certain tags from the directory
-        set(HEADER_DIR ${HEADER_ACTUAL_DIR})
-        string(REGEX REPLACE "include/" "" HEADER_DIR "${HEADER_DIR}")
-        string(REGEX REPLACE "src/" "" HEADER_DIR "${HEADER_DIR}")
-
-        list(APPEND EXPECTED_HEADER_DIRS "${HEADER_DIR}")
+        set(INCLUDE_DIR ${INCLUDE_DIR_ACTUAL})
+        string(REGEX REPLACE "include/" "" INCLUDE_DIR "${INCLUDE_DIR}")
+        string(REGEX REPLACE "src/" "" INCLUDE_DIR "${INCLUDE_DIR}")
 
         # The header should also have the direct location from where this package is defined
-        set(FORWARDING_HEADER "${CURRENT_FORWARDING_INCLUDE_DIR}/${HEADER_DIR}")
-        get_filename_component(FORWARDING_HEADER_DIR "${FORWARDING_HEADER}" DIRECTORY)
-        file(MAKE_DIRECTORY "${FORWARDING_HEADER_DIR}")
+        set(FORWARDING_INCLUDE "${CURRENT_FORWARDING_INCLUDE_DIR}/${INCLUDE_DIR}")
+        list(APPEND FORWARDING_INCLUDES "${FORWARDING_INCLUDE}")
+        get_filename_component(FORWARDING_INCLUDE_DIR "${FORWARDING_INCLUDE}" DIRECTORY)
+        file(MAKE_DIRECTORY "${FORWARDING_INCLUDE_DIR}")
 
-        set(TEMP_FORWARDING_HEADER "${CMAKE_CURRENT_BINARY_DIR}/forwarding_include.tmp")
-        file(WRITE "${TEMP_FORWARDING_HEADER}" "#include \"${RELATIVE_DIR}/${HEADER_ACTUAL_DIR}\"")
-        file(COPY_FILE "${TEMP_FORWARDING_HEADER}" "${FORWARDING_HEADER}" ONLY_IF_DIFFERENT)
-    endforeach()
+        set(TEMP_FORWARDING_INCLUDE "${CMAKE_CURRENT_BINARY_DIR}/forwarding_include.tmp")
 
-    # Remove any previously generated forwarding headers that no longer correspond to a current source/header
-    file(GLOB_RECURSE EXISTING_FORWARDING_HEADERS
-            LIST_DIRECTORIES false
-            RELATIVE "${CURRENT_FORWARDING_INCLUDE_DIR}"
-            "${CURRENT_FORWARDING_INCLUDE_DIR}/*"
-    )
-    foreach(EXISTING_HEADER ${EXISTING_FORWARDING_HEADERS})
-        if (NOT EXISTING_HEADER IN_LIST EXPECTED_HEADER_DIRS)
-            file(REMOVE "${CURRENT_FORWARDING_INCLUDE_DIR}/${EXISTING_HEADER}")
+        # Relative to the forwarding header, so it resolves the same from Windows and WSL without the source tree on the include path
+        file(RELATIVE_PATH FORWARDED_PATH "${FORWARDING_INCLUDE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/${INCLUDE_DIR_ACTUAL}")
+        file(WRITE "${TEMP_FORWARDING_INCLUDE}" "#include \"${FORWARDED_PATH}\"")
+
+        file(COPY_FILE "${TEMP_FORWARDING_INCLUDE}" "${FORWARDING_INCLUDE}" ONLY_IF_DIFFERENT)
+
+        if (INCLUDE_DIR_ACTUAL MATCHES "\\.(h|hh|hpp|hxx)$")
+            list(APPEND FORWARDING_HEADERS "${FORWARDING_INCLUDE}")
         endif ()
     endforeach()
+
+    set_target_properties(${TARGET_NAME} PROPERTIES FORWARDING_HEADERS "${FORWARDING_HEADERS}")
+
+    if (FORWARDING_INCLUDES)
+        set_property(GLOBAL APPEND PROPERTY CPPNS_FORWARDING_INCLUDES_WRITTEN ${FORWARDING_INCLUDES})
+    endif ()
+endfunction()
+
+# Removes forwarding headers an earlier configure wrote that this one didn't, like ones from renamed sources or removed packages.
+function(prune_forwarding_includes)
+    if (NOT USE_FORWARDING_INCLUDES)
+        return()
+    endif ()
+
+    set(FORWARDING_MANIFEST "${CMAKE_BINARY_DIR}/forwarding-includes.txt")
+    get_property(WRITTEN_HEADERS GLOBAL PROPERTY CPPNS_FORWARDING_INCLUDES_WRITTEN)
+
+    if (EXISTS "${FORWARDING_MANIFEST}")
+        file(STRINGS "${FORWARDING_MANIFEST}" PREVIOUS_HEADERS)
+        foreach (PREVIOUS_HEADER IN LISTS PREVIOUS_HEADERS)
+            # Only ever delete from this build directory, in case the manifest was copied here from somewhere else
+            cmake_path(IS_PREFIX CMAKE_BINARY_DIR "${PREVIOUS_HEADER}" NORMALIZE IN_BUILD_DIR)
+            if (IN_BUILD_DIR AND NOT PREVIOUS_HEADER IN_LIST WRITTEN_HEADERS)
+                file(REMOVE "${PREVIOUS_HEADER}")
+            endif ()
+        endforeach ()
+    endif ()
+
+    list(JOIN WRITTEN_HEADERS "\n" MANIFEST_CONTENT)
+    file(WRITE "${FORWARDING_MANIFEST}" "${MANIFEST_CONTENT}")
 endfunction()
 
 # Function for creating packages
@@ -253,8 +285,55 @@ macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
     set(CURRENT_SCOPE_PACKAGE ${TARGET_NAME} PARENT_SCOPE)
 endmacro()
 
+# Makes cmake compile each header by itself to verify non-included headers compile
+function(_add_header_verification TARGET_NAME)
+    if (NOT CPPNS_VERIFY_HEADERS)
+        return()
+    endif ()
+
+    if (USE_FORWARDING_INCLUDES)
+        # Use the forwarding includes
+        get_target_property(HEADER_FILES ${TARGET_NAME} FORWARDING_HEADERS)
+        get_target_property(BASE_DIR ${TARGET_NAME} FORWARDING_INCLUDE_DIR)
+    else ()
+        set(BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
+        set(HEADER_FILES "")
+        foreach (HEADER IN LISTS ARGN)
+            if (HEADER MATCHES "^include/.*\\.(h|hh|hpp|hxx)$")
+                list(APPEND HEADER_FILES "${CMAKE_CURRENT_SOURCE_DIR}/${HEADER}")
+            endif ()
+        endforeach ()
+    endif ()
+
+    if (NOT HEADER_FILES)
+        return()
+    endif ()
+
+    # The project enables C as well, and CMake can't tell a .h file is C++
+    set_source_files_properties(${HEADER_FILES} PROPERTIES LANGUAGE CXX)
+
+    # INTERFACE for interface packages, PUBLIC for the rest
+    get_target_property(INCLUDE_SCOPE ${TARGET_NAME} PUBLIC_INCLUDE_SCOPE)
+    target_sources(${TARGET_NAME} ${INCLUDE_SCOPE}
+            FILE_SET HEADERS
+            BASE_DIRS "${BASE_DIR}"
+            FILES ${HEADER_FILES}
+    )
+
+    set_target_properties(${TARGET_NAME} PROPERTIES VERIFY_INTERFACE_HEADER_SETS ON)
+endfunction()
+
 function(add_interface_package TARGET_NAME)
     _add_package_impl(${TARGET_NAME} INTERFACE ${ARGN})
+
+    # Interfaces can't have private includes
+    set_target_properties(${TARGET_NAME} PROPERTIES
+            INTERFACE_INCLUDE_SCOPE "INTERFACE"
+            PUBLIC_INCLUDE_SCOPE "INTERFACE"
+            PRIVATE_INCLUDE_SCOPE "INTERFACE"
+    )
+
+    _add_header_verification(${TARGET_NAME} ${ARGN})
 
     # Include Headers for this package
     if (USE_FORWARDING_INCLUDES)
@@ -262,7 +341,6 @@ function(add_interface_package TARGET_NAME)
 
         target_include_directories(${TARGET_NAME}
             INTERFACE
-                "$<BUILD_INTERFACE:${PACKAGE_SCOPE_DIR}>"
                 "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
         )
     else ()
@@ -276,13 +354,20 @@ endfunction()
 function(add_static_package TARGET_NAME)
     _add_package_impl(${TARGET_NAME} STATIC ${ARGN})
 
+    set_target_properties(${TARGET_NAME} PROPERTIES
+            INTERFACE_INCLUDE_SCOPE "INTERFACE"
+            PUBLIC_INCLUDE_SCOPE "PUBLIC"
+            PRIVATE_INCLUDE_SCOPE "PRIVATE"
+    )
+
+    _add_header_verification(${TARGET_NAME} ${ARGN})
+
     # Include Headers for this package
     if (USE_FORWARDING_INCLUDES)
         get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${TARGET_NAME} FORWARDING_INCLUDE_DIR)
 
         target_include_directories(${TARGET_NAME}
             PUBLIC
-                "$<BUILD_INTERFACE:${PACKAGE_SCOPE_DIR}>"
                 "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
             PRIVATE
                 "${CMAKE_CURRENT_SOURCE_DIR}/src"
@@ -300,13 +385,20 @@ endfunction()
 function(add_shared_package TARGET_NAME)
     _add_package_impl(${TARGET_NAME} SHARED ${ARGN})
 
+    set_target_properties(${TARGET_NAME} PROPERTIES
+            INTERFACE_INCLUDE_SCOPE "INTERFACE"
+            PUBLIC_INCLUDE_SCOPE "PUBLIC"
+            PRIVATE_INCLUDE_SCOPE "PRIVATE"
+    )
+
+    _add_header_verification(${TARGET_NAME} ${ARGN})
+
     # Include Headers for this package
     if (USE_FORWARDING_INCLUDES)
         get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${TARGET_NAME} FORWARDING_INCLUDE_DIR)
 
         target_include_directories(${TARGET_NAME}
             PUBLIC
-                "$<BUILD_INTERFACE:${PACKAGE_SCOPE_DIR}>"
                 "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
             PRIVATE
                 "${CMAKE_CURRENT_SOURCE_DIR}/src"
@@ -399,6 +491,12 @@ function(add_package_executable TARGET_NAME)
     # Prepend to ensure that the lowest dependency is at the bottom
     set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
 
+    # On an interface link, nothing links to an executable, so an INTERFACE link would only drop the dependency from the executable itself
+    set_target_properties(${TARGET_NAME} PROPERTIES
+            PUBLIC_INCLUDE_SCOPE "PUBLIC"
+            PRIVATE_INCLUDE_SCOPE "PRIVATE"
+    )
+
     # Set the package of the current scope
     set(CURRENT_SCOPE_PACKAGE ${TARGET_NAME} PARENT_SCOPE)
 endfunction()
@@ -408,7 +506,15 @@ function(link_package LINK_LIBRARY_TYPE LINK_LIBRARY_NAME)
     _ensure_package_scope("Attempted to link package while not in the scope of a package!")
     #_ensure_is_package(${LINK_LIBRARY_NAME} "Cannot link ${CURRENT_SCOPE_PACKAGE} to ${LINK_LIBRARY_NAME}, Package ${LINK_LIBRARY_NAME} does not exist!")
 
-    target_link_libraries(${CURRENT_SCOPE_PACKAGE} ${LINK_LIBRARY_TYPE} ${LINK_LIBRARY_NAME})
+    # The supported include scopes by the package, always "INTERFACE" for interfaces
+    get_target_property(INCLUDE_SCOPE ${CURRENT_SCOPE_PACKAGE} "${LINK_LIBRARY_TYPE}_INCLUDE_SCOPE")
+
+    # Unset for link types the package doesn't support, like INTERFACE on an executable, or a misspelled type
+    if (NOT INCLUDE_SCOPE)
+        package_message(FATAL_ERROR "Cannot link ${LINK_LIBRARY_NAME} as ${LINK_LIBRARY_TYPE}, ${CURRENT_SCOPE_PACKAGE} doesn't support that link type!")
+    endif ()
+
+    target_link_libraries(${CURRENT_SCOPE_PACKAGE} ${INCLUDE_SCOPE} ${LINK_LIBRARY_NAME})
 endfunction()
 
 # Quickly adds a test for packages
@@ -417,7 +523,7 @@ function(add_package_test TEST_NAME)
 
     # Add test as executable and link to package
     _add_exec(${CURRENT_SCOPE_PACKAGE}-${TEST_NAME} ${ARGN})
-    target_link_libraries(${CURRENT_SCOPE_PACKAGE}-${TEST_NAME} ${CURRENT_SCOPE_PACKAGE})
+    target_link_libraries(${CURRENT_SCOPE_PACKAGE}-${TEST_NAME} PRIVATE ${CURRENT_SCOPE_PACKAGE})
 
     # Add CTest
     add_test(NAME ${CURRENT_SCOPE_PACKAGE}-${TEST_NAME} COMMAND ${CURRENT_SCOPE_PACKAGE}-${TEST_NAME})
@@ -431,7 +537,7 @@ function(link_package_test LIBRARY_NAME)
     _ensure_test_scope("Tried to link test to library ${LIBRARY_NAME} while not inside test scope.")
     _ensure_is_package(${LIBRARY_NAME} "Cannot link test ${CURRENT_SCOPE_TEST} to ${LIBRARY_NAME}, Package ${LIBRARY_NAME} does not exist!")
 
-    target_link_libraries(${CURRENT_SCOPE_PACKAGE}-${CURRENT_SCOPE_TEST} ${LIBRARY_NAME})
+    target_link_libraries(${CURRENT_SCOPE_PACKAGE}-${CURRENT_SCOPE_TEST} PRIVATE ${LIBRARY_NAME})
 
     # Add test directory of the target package as an include directory
     if (EXISTS "${CMAKE_SOURCE_DIR}/packages/${LIBRARY_NAME}/test")
