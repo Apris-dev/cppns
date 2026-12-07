@@ -1,5 +1,6 @@
 #pragma once
 
+#include <concepts>
 #include <functional>
 #include <string>
 
@@ -819,22 +820,19 @@ public:
 		return toUTF8();
 	}
 
+	template <std::same_as<CString> TCString, typename TType>
+	requires Convert::is_convertible_v<std::string, TType>
+	friend TCString convert(const TType& inType, Convert::Tag<TCString>) {
+		return TCString{Convert::to<std::string>(inType)};
+	}
+
+	template <std::same_as<CString> TCString, typename TType>
+	requires Convert::is_convertible_v<TType, std::string>
+	friend TType convert(const TCString& inType, Convert::Tag<TType>) {
+		return Convert::to<TType>(inType.m_Container);
+	}
+
 };
-
-// template deduction doesnt use implicit constructors
-namespace Convert {
-	template <typename TCString, typename TType>
-	requires std::is_same_v<std::remove_cvref_t<TCString>, CString> && is_convertible_v<std::string, TType>
-	TCString convert(const TType& inType, Tag<TCString>) {
-		return Convert::to<std::string>(inType);
-	}
-
-	template <typename TCString, typename TType>
-	requires std::is_same_v<std::remove_cvref_t<TCString>, CString> && is_convertible_v<TType, std::string>
-	TType convert(const TCString& inType, Tag<TType>) {
-		return Convert::to<TType>(static_cast<std::string>(inType));
-	}
-}
 
 #undef STR_FIND_IF
 #undef STR_DISTANCE_IF

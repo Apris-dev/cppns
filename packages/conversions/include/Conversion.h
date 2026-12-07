@@ -15,7 +15,7 @@ namespace Convert {
     template<typename To, typename... TArgs>
     concept is_convertible_v = (sizeof...(TArgs) == 1 && (std::is_same_v<To, TArgs> && ...)) ||
     requires(TArgs... args) {
-        convert(args..., Tag<To>{});
+        { convert(args..., Tag<To>{}) } -> std::convertible_to<To>;
     };
 
     template<typename To, typename From, typename... TFromArgs>

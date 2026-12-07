@@ -1,14 +1,7 @@
-set(CMAKE_SYSTEM_NAME Linux)
-set(CMAKE_SYSTEM_PROCESSOR i386)
+include(${CMAKE_CURRENT_LIST_DIR}/common.cmake)
 
-# Requires both gcc-i686-linux-gnu and g++-i686-linux-gnu on debian
-set(CMAKE_C_COMPILER i686-linux-gnu-gcc)
-set(CMAKE_CXX_COMPILER i686-linux-gnu-g++)
-
-set(QEMU_LD_PREFIX "/usr/i386-linux-gnu/lib")
-
-# Requires qemu-user-static on debian
-set(CMAKE_CROSSCOMPILING_EMULATOR
-        "qemu-i386-static;-L;/usr/i386-linux-gnu"
-        CACHE STRING "x86 32-bit QEMU emulator"
+# Cross-compiling requires gcc-i686-linux-gnu, g++-i686-linux-gnu and qemu-user-binfmt on debian
+cppns_toolchain(gcc i386
+        TRIPLE i686-linux-gnu
+        EMULATOR qemu-i386-static -L /usr/i386-linux-gnu
 )

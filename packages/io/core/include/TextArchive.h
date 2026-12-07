@@ -304,6 +304,7 @@ public:
 private:
 
 	template <typename TStringType, UTF::Endian Endian = UTF::Endian::NATIVE>
+	requires Convert::is_convertible_v<TStringType, CString>
 	size_t write_Impl(const CString& line, const String::GenericView inTerminator) {
 		using CharT = TStringType::value_type;
 
