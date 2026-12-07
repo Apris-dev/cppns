@@ -18,14 +18,14 @@ jobs:
           - 23
 
         platform:
-          - { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-latest, compiler: gcc }
-          - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-latest, compiler: gcc }
-          - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-latest, compiler: gcc }
-          - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-latest, compiler: gcc }
-          - { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-latest, compiler: clang }
-          - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-latest, compiler: clang }
-          - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-latest, compiler: clang }
-          - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-latest, compiler: clang }
+          - { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
+          - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
+          - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
+          - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
+          - { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-26.04, compiler: clang }
+          - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-26.04, compiler: clang }
+          - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-26.04, compiler: clang }
+          - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-26.04, compiler: clang }
           - { arch: x64, triplet: x64-osx, name: macos, os: macos-latest, compiler: clang }
           - { arch: x64, triplet: x64-windows, name: windows, os: windows-latest, compiler: msvc }
           - { arch: arm64, triplet: arm64-windows, name: windows, os: windows-latest, compiler: msvc }
@@ -37,7 +37,7 @@ jobs:
       VCPKG_DEFAULT_TRIPLET: ${{ matrix.platform.triplet }}
     steps:
       # Checkout project, including submodules
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           submodules: true
       
@@ -98,7 +98,7 @@ jobs:
           sudo tee /etc/apt/sources.list.d/armhf.sources > /dev/null << 'EOF'
           Types: deb
           URIs: http://ports.ubuntu.com/ubuntu-ports
-          Suites: noble noble-updates noble-security
+          Suites: resolute resolute-updates resolute-security
           Components: main restricted universe multiverse
           Architectures: armhf
           Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
