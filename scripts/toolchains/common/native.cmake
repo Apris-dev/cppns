@@ -1,0 +1,10 @@
+# Leaving CMAKE_SYSTEM_NAME unset keeps CMake from treating this as a cross-compile
+macro(_cppns_toolchain_native COMPILER)
+    if ("${COMPILER}" STREQUAL "gcc")
+        set(CMAKE_C_COMPILER gcc)
+        set(CMAKE_CXX_COMPILER g++)
+    else ()
+        set(CMAKE_C_COMPILER clang)
+        set(CMAKE_CXX_COMPILER clang++)
+    endif ()
+endmacro()

@@ -1,0 +1,26 @@
+# _cppns_toolchain_cross(<Linux|Windows> <gcc|clang> <arch> <triple> [<emulator command>...])
+macro(_cppns_toolchain_cross SYSTEM COMPILER TARGET_ARCH TRIPLE)
+    if ("${TRIPLE}" STREQUAL "")
+        message(FATAL_ERROR "cppns: Cross-compiling to ${TARGET_ARCH} requires a TRIPLE")
+    endif ()
+
+    set(CMAKE_SYSTEM_NAME ${SYSTEM})
+    set(CMAKE_SYSTEM_PROCESSOR ${TARGET_ARCH})
+
+    if ("${COMPILER}" STREQUAL "gcc")
+        set(CMAKE_C_COMPILER ${TRIPLE}-gcc)
+        set(CMAKE_CXX_COMPILER ${TRIPLE}-g++)
+    else ()
+        set(CMAKE_C_COMPILER clang)
+        set(CMAKE_CXX_COMPILER clang++)
+        set(CMAKE_C_COMPILER_TARGET ${TRIPLE})
+        set(CMAKE_CXX_COMPILER_TARGET ${TRIPLE})
+        set(CMAKE_C_COMPILER_EXTERNAL_TOOLCHAIN /usr)
+        set(CMAKE_CXX_COMPILER_EXTERNAL_TOOLCHAIN /usr)
+    endif ()
+
+    # packages.cmake treats a defined emulator as "emulated", so only define it when one was given
+    if (NOT "${ARGN}" STREQUAL "")
+        set(CMAKE_CROSSCOMPILING_EMULATOR "${ARGN}" CACHE STRING "Emulator for ${TARGET_ARCH}")
+    endif ()
+endmacro()

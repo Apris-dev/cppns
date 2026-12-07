@@ -1,0 +1,10 @@
+# _cppns_toolchain_mingw(<arch> <triple> [<emulator command>...])
+macro(_cppns_toolchain_mingw TARGET_ARCH TRIPLE)
+    if (CMAKE_HOST_SYSTEM_NAME STREQUAL "Windows")
+        # A MinGW install only targets one architecture, so use whichever one is on PATH
+        set(CMAKE_C_COMPILER gcc.exe)
+        set(CMAKE_CXX_COMPILER g++.exe)
+    else ()
+        _cppns_toolchain_cross(Windows gcc ${TARGET_ARCH} "${TRIPLE}" ${ARGN})
+    endif ()
+endmacro()
