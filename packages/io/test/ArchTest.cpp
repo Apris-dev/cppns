@@ -5,6 +5,8 @@
 #include "cppns/io/archive/PathArchive.h"
 #include "cppns/io/core/TextArchive.h"
 
+#include "cppns/io/archive/MemoryArchive.h"
+
 // TODO: Streams indicate where input/output goes
 // Archives process output and route it to the streams
 // CPathArchive path(".");
@@ -450,6 +452,24 @@ cppns_main() {
 
         assert(hasher.get() != 0 && hasher2.get() != 0, "Hashes should not be zero!");
         assert(hasher.get() == hasher2.get(), "Hashes should be equal!");
+    }
+
+    TVector<size_t> vector{
+      5, 50, 10
+    };
+
+    CMemoryArchive memory;
+
+    memory << vector;
+
+    TVector<size_t> returnvec;
+
+    memory >> returnvec;
+
+    while (!vector.isEmpty()) {
+        assert(vector.top() == returnvec.top());
+        vector.pop();
+        returnvec.pop();
     }
 
     return 0;

@@ -386,7 +386,7 @@ struct TSequenceContainer : SContainer {
 	friend CBinaryReader& operator>>(CBinaryReader& inArchive, TSequenceContainer& inValue) {
 		size_t size;
 		inArchive >> size;
-		inValue.resize(size, [&] {
+		inValue.resize(size, [&](size_t) {
 			TType obj;
 			inArchive >> obj;
 			return obj;
@@ -405,7 +405,7 @@ struct TSequenceContainer : SContainer {
 	friend CStringReader& operator>>(CStringReader& inArchive, TSequenceContainer& inValue) {
 		size_t size;
 		inArchive >> size;
-		inValue.resize(size, [&] {
+		inValue.resize(size, [&](size_t) {
 			TType obj;
 			inArchive >> obj;
 			return obj;
@@ -424,7 +424,7 @@ struct TSequenceContainer : SContainer {
 	friend CTextReader& operator>>(CTextReader& inArchive, TSequenceContainer& inValue) {
 		size_t size;
 		inArchive >> size;
-		inValue.resize(size, [&] {
+		inValue.resize(size, [&](size_t) {
 			TType obj;
 			inArchive >> obj;
 			return obj;
