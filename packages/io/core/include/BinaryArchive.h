@@ -4,8 +4,8 @@
 #include <type_traits>
 
 #include "Cursor.h"
-#include "cppns/conversions/Conversion.h"
-#include "cppns/util/String.h"
+#include "cppns/util/conversions/Conversion.h"
+#include "cppns/util/text/String.h"
 
 class CBinaryReader {
 

@@ -4,8 +4,11 @@
 #include <functional>
 #include <string>
 
-#include "Comparison.h"
-#include "ErrorHandling.h"
+
+#include "cppns/util/conversions/Conversion.h"
+
+#include "cppns/util/traits/Comparison.h"
+#include "cppns/util/ErrorHandling.h"
 
 namespace String {
 	using Generic = std::string;
@@ -360,6 +363,13 @@ struct CString {
 
 	[[nodiscard]] constexpr_20 const TType& get(const size_t index) const {
 		return m_Container[index];
+	}
+
+	[[nodiscard]] TType& operator[](const size_t index) {
+		return get(index);
+	}
+	[[nodiscard]] const TType& operator[](const size_t index) const {
+		return get(index);
 	}
 
 	constexpr_20 void resize(const size_t amt) {

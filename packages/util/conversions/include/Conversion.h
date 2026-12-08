@@ -3,8 +3,8 @@
 
 #include <type_traits>
 #include <string>
-#include "cppns/util/fast_float.h"
-#include "cppns/util/UTF.h"
+#include "fast_float.h"
+#include "UTF.h"
 
 #define MAKE_CONVERTER(to, from, ...) \
     constexpr to convert(from, Tag<to>) __VA_ARGS__

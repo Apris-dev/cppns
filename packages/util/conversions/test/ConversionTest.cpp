@@ -1,7 +1,7 @@
 #include <iostream>
 
-#include "cppns/conversions/Conversion.h"
-#include "cppns/util/String.h"
+#include "cppns/util/conversions/Conversion.h"
+#include "cppns/util/text/String.h"
 
 template <typename TChar>
 requires Convert::is_char_v<TChar>

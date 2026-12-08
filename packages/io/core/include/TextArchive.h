@@ -3,9 +3,8 @@
 #include <vector>
 
 #include "Cursor.h"
-#include "cppns/util/UTF.h"
-#include "cppns/util/String.h"
-#include "cppns/conversions/Conversion.h"
+#include "cppns/util/text/String.h"
+#include "cppns/util/conversions/Conversion.h"
 
 namespace Text {
 	enum class LineEnding : uint8 {

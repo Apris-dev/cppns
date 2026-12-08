@@ -4,8 +4,8 @@
 #include <string>
 
 #include "Cursor.h"
-#include "cppns/conversions/Conversion.h"
-#include "cppns/util/String.h"
+#include "cppns/util/conversions/Conversion.h"
+#include "cppns/util/text/String.h"
 
 // Every value is converted to a string and stored as UTF-8 followed by a NUL, the same way CString stores text.
 // Only text archives deal with other formats, since the format only matters to whoever opens the output

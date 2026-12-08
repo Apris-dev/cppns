@@ -53,7 +53,7 @@ jobs:
         with:
           vcpkgDirectory: '${{ runner.workspace }}/b/vcpkg'
           vcpkgGitCommitId: '${{ env.vcpkgCommitId }}'
-          vcpkgJsonGlob: '**/scripts/example_vcpkg.json'
+          vcpkgJsonGlob: '**/scripts/vcpkg/example_vcpkg.json'
 
       - name: Prints output of run-vcpkg's action
         run: echo "root='${{ steps.runvcpkg.outputs.RUNVCPKG_VCPKG_ROOT_OUT }}', triplet='${{ steps.runvcpkg.outputs.RUNVCPKG_VCPKG_DEFAULT_TRIPLET_OUT }}'"

@@ -8,7 +8,7 @@
 #include "cppns/container/Array.h"
 #include "cppns/container/Vector.h"
 
-#include "cppns/util/String.h"
+#include "cppns/util/text/String.h"
 
 #if USING_WINDOWS
     #include <windows.h>

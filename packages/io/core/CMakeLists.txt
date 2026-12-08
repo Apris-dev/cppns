@@ -8,4 +8,5 @@ add_interface_package(cppns-io-core
 )
 
 link_package(INTERFACE cppns-util)
-link_package(INTERFACE cppns-conversions)
+link_package(INTERFACE cppns-util-conversions)
+link_package(INTERFACE cppns-util-text)

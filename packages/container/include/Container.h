@@ -11,7 +11,7 @@
 #include <algorithm>
 #endif
 
-#include "cppns/util/Comparison.h"
+#include "cppns/util/traits/Comparison.h"
 
 #ifdef __cpp_lib_ranges_find_last
 #define FIND_LAST_IF(c, func, ...) std::ranges::find_last_if(c, func).begin()

@@ -5,7 +5,7 @@
 #include <string>
 
 #ifdef USING_CPPNS_CONVERSIONS
-#include "cppns/conversions/Conversion.h"
+#include "cppns/util/conversions/Conversion.h"
 #endif
 
 #ifdef USING_CPPNS_IO_CORE
