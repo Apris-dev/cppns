@@ -2,53 +2,54 @@
 #include <iostream>
 
 #include "cppns/memory/Memory.h"
+#include "cppns/io/core/Printer.h"
 
 cppns_main() {
 
     struct Releaser {
 
         ~Releaser() {
-            std::cout << "Called Releaser Destructor" << std::endl;
+            print << "Called Releaser Destructor" << EOL;
         }
 
         void release() const {
-            std::cout << "Removed Releaser" << std::endl;
+            print << "Removed Releaser" << EOL;
             delete this;
         }
     };
 
     {
         TShared<Releaser> thing = nullptr;
-        std::cout << "Created thing" << std::endl;
+        print << "Created thing" << EOL;
 
         {
             TShared<Releaser> thing2{};
-            std::cout << "Created thing 2" << std::endl;
+            print << "Created thing 2" << EOL;
             thing = thing2;
-            std::cout << "Set thing" << std::endl;
+            print << "Set thing" << EOL;
         }
-        std::cout << "'Destroyed' thing 2" << std::endl;
+        print << "'Destroyed' thing 2" << EOL;
         {
             TShared<Releaser> thing3 = thing;
-            std::cout << "Created thing 3" << std::endl;
+            print << "Created thing 3" << EOL;
         }
-        std::cout << "'Destroyed' thing 3" << std::endl;
+        print << "'Destroyed' thing 3" << EOL;
 
     }
     // Its okay that 'Removed Releaser' happens before this, because the scope ends before this does
-    std::cout << "'Destroyed' thing" << std::endl << std::endl << std::endl;
+    print << "'Destroyed' thing" << EOL << EOL << EOL;
 
     {
         TUnique<Releaser> thing = nullptr;
         {
             TUnique<Releaser> thing2{};
-            std::cout << "Created unique thing" << std::endl;
+            print << "Created unique thing" << EOL;
             thing = std::move(thing2);
-            std::cout << "Moved unique thing" << std::endl;
+            print << "Moved unique thing" << EOL;
         }
-        std::cout << "'Destroyed' unique thing 2" << std::endl;
+        print << "'Destroyed' unique thing 2" << EOL;
     }
-    std::cout << "'Destroyed' unique thing" << std::endl;
+    print << "'Destroyed' unique thing" << EOL;
 
     return 0;
 }

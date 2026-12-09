@@ -3,10 +3,12 @@
 #include "cppns/util/conversions/Conversion.h"
 #include "cppns/util/text/String.h"
 
+#include "cppns/io/core/Printer.h"
+
 template <typename TChar>
 requires Convert::is_char_v<TChar>
 static void runTest(const char* testName) {
-    std::cout << "Began " << testName << " Tests" << std::endl;
+    print << "Began " << testName << " Tests" << EOL;
 
     auto value = static_cast<TChar>('t');
 
@@ -42,7 +44,7 @@ static void runTest(const char* testName) {
 template <typename TType>
 requires Convert::is_integer_v<TType>
 static void runTest(const char* testName) {
-    std::cout << "Began " << testName << " Tests" << std::endl;
+    print << "Began " << testName << " Tests" << EOL;
 
     auto value = static_cast<TType>(5);
 
@@ -78,7 +80,7 @@ static void runTest(const char* testName) {
 template <typename TType>
 requires std::is_floating_point_v<TType>
 static void runTest(const char* testName) {
-    std::cout << "Began " << testName << " Tests" << std::endl;
+    print << "Began " << testName << " Tests" << EOL;
 
     auto value = static_cast<TType>(5.f);
 
@@ -114,7 +116,7 @@ static void runTest(const char* testName) {
 template <typename TChar>
 requires Convert::is_char_v<TChar>
 static void runStrTest(const char* testName) {
-    std::cout << "Began " << testName << " Tests" << std::endl;
+    print << "Began " << testName << " Tests" << EOL;
 
     auto numValue = Convert::to<std::basic_string<TChar>>(std::string("5"));
     auto value = Convert::to<std::basic_string<TChar>>(std::string("test"));
@@ -151,7 +153,7 @@ static void runStrTest(const char* testName) {
 template <typename TChar>
 requires Convert::is_char_v<TChar>
 static void runArrayTest(const char* testName) {
-    std::cout << "Began " << testName << " Tests" << std::endl;
+    print << "Began " << testName << " Tests" << EOL;
 
     auto numValue = Convert::to<std::basic_string<TChar>>("5");
     auto value = Convert::to<std::basic_string<TChar>>("test");
@@ -187,7 +189,7 @@ static void runArrayTest(const char* testName) {
 
 cppns_main() {
 
-    std::cout << "Began Bool Tests" << std::endl;
+    print << "Began Bool Tests" << EOL;
 
     assert(Convert::to<char>(false) == 'f');
     assert(Convert::to<unsigned char>(true) == 't');

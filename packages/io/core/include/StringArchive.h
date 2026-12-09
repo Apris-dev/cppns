@@ -19,6 +19,10 @@ public:
 
     virtual ~CStringReader() = default;
 
+    friend CStringReader& operator<<(CStringReader& inArchive, CStringReader& (*inManipulator)(CStringReader&)) {
+        return inManipulator(inArchive);
+    }
+
     template <typename TType>
     requires Convert::is_convertible_v<TType, CString>
     friend CStringReader& operator>>(CStringReader& inArchive, TType& outValue) {
@@ -50,6 +54,10 @@ public:
     explicit CStringWriter(TStream& inStream): cursor(inStream) {}
 
     virtual ~CStringWriter() = default;
+
+    friend CStringWriter& operator<<(CStringWriter& inArchive, CStringWriter& (*inManipulator)(CStringWriter&)) {
+        return inManipulator(inArchive);
+    }
 
     template <typename TType>
     requires Convert::is_convertible_v<CString, TType>

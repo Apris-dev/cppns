@@ -26,7 +26,7 @@ function(define_project
 
     if(${PROJECT_NAME_UPPER}_TEST)
         project_message(STATUS "Enabled Testing")
-        enable_testing()
+        set(CMAKE_TESTING_ENABLED ON PARENT_SCOPE)
     endif()
 
     # Create a library using this project

@@ -4,11 +4,13 @@
 #include "cppns/io/core/StringArchive.h"
 #include "cppns/io/core/TextArchive.h"
 
+#include "cppns/io/core/Printer.h"
+
 struct Abstract {
     Abstract() = default;
     Abstract(const size_t id): id(id) {}
     virtual ~Abstract() = default;
-    virtual void print() const = 0;
+    virtual void display() const = 0;
 
     friend bool operator<(const Abstract& fst, const Abstract& snd) {
         return fst.id < snd.id;
@@ -57,8 +59,8 @@ struct Parent : Abstract{
     Parent() = default;
     Parent(const size_t id): Abstract(id) {}
     virtual ~Parent() override = default;
-    virtual void print() const override {
-        std::cout << "ID: " << id << std::endl;
+    virtual void display() const override {
+        print << "ID: " << id << EOL;
     }
 
     friend bool operator<(const Parent& fst, const Parent& snd) {
@@ -109,8 +111,8 @@ struct SObject : Parent {
 
     std::string name = "None";
 
-    virtual void print() const override {
-        std::cout << "ID: " << id << " Name: " << name << std::endl;
+    virtual void display() const override {
+        print << "ID: " << id << " Name: " << name << EOL;
     }
 
     friend bool operator<(const SObject& fst, const SObject& snd) {

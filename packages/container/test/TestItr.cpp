@@ -12,22 +12,24 @@
 #include "cppns/container/Array.h"
 #include "cppns/container/Queue.h"
 
+#include "cppns/io/core/Printer.h"
+
 template <typename TContainerType>
 void func(const TSequenceContainer<TContainerType>& val) {
     for (const auto& v : val) {
-        std::cout << "Value is: " << v << std::endl;
+        print << "Value is: " << v << EOL;
     }
 }
 
 #define DO_TEST(x) \
-    std::cout << "-----" #x "-----" << std::endl << std::endl; \
+    print << "-----" #x "-----" << EOL << EOL; \
     { x<int> val; val.push(1); val.push(5); val.push(2); val.push(3); func(val); } \
-    std::cout << std::endl;
+    print << EOL;
 
 #define DO_ARRAY_TEST(x) \
-    std::cout << "-----" #x "-----" << std::endl << std::endl; \
+    print << "-----" #x "-----" << EOL << EOL; \
     { x<int, 4> val; val.push(0, 1); val.push(1, 5); val.push(2, 2); val.push(3, 3); func(val); } \
-    std::cout << std::endl;
+    print << EOL;
 
 cppns_main() {
 

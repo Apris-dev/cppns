@@ -1,5 +1,4 @@
 # The bootstrapper gives package executables the ability to dynamically load all dlls before launching
-message("CPPNS_TEST ${CPPNS_TEST}")
 if (${CPPNS_TEST})
     if (NOT CMAKE_CXX_COMPILER_ID MATCHES "MSVC" AND CMAKE_SYSTEM_NAME MATCHES "Windows")
         message(STATUS "cppns: Bootstrapper is disabled on MinGW by default when testing.")

@@ -7,6 +7,7 @@ if (${USE_BOOTSTRAPPER})
         )
 
         link_package(PUBLIC cppns-util)
+        link_package(PUBLIC cppns-io-core)
     endblock()
 
     # TestLib block

@@ -1,15 +1,15 @@
 ﻿#pragma once
 
-#ifdef USING_CPPNS_IO
-#include "cppns/io/archive/Archive.h"
-#endif
-
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
+#include "cppns/io/core/Printer.h"
 
 struct Abstract {
     Abstract() = default;
     Abstract(const size_t id): id(id) {}
     virtual ~Abstract() = default;
-    virtual void print() const = 0;
+    virtual void display() const = 0;
 
     friend bool operator<(const Abstract& fst, const Abstract& snd) {
         return fst.id < snd.id;
@@ -19,7 +19,6 @@ struct Abstract {
         return fst.id == snd.id;
     }
 
-#ifdef USING_CPPNS_IO
     friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const Abstract& obj) {
         inArchive << obj.id;
         return inArchive;
@@ -34,26 +33,16 @@ struct Abstract {
         inArchive << obj.id;
         return inArchive;
     }
-#endif
 
     int id = 0;
 };
-
-#ifndef USING_CPPNS_IO
-template<>
-struct std::hash<Abstract> {
-    size_t operator()(const Abstract& s) const noexcept {
-        return s.id;
-    }
-};
-#endif
 
 struct Parent : Abstract{
     Parent() = default;
     Parent(const size_t id): Abstract(id) {}
     virtual ~Parent() override = default;
-    virtual void print() const override {
-        std::cout << "ID: " << id << std::endl;
+    virtual void display() const override {
+        print << "ID: " << id << EOL;
     }
 
     friend bool operator<(const Parent& fst, const Parent& snd) {
@@ -64,7 +53,6 @@ struct Parent : Abstract{
         return fst.id == snd.id;
     }
 
-#ifdef USING_CPPNS_IO
     friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const Parent& obj) {
         inArchive << obj.id;
         return inArchive;
@@ -79,17 +67,7 @@ struct Parent : Abstract{
         inArchive << obj.id;
         return inArchive;
     }
-#endif
 };
-
-#ifndef USING_CPPNS_IO
-template<>
-struct std::hash<Parent> {
-    size_t operator()(const Parent& s) const noexcept {
-        return s.id;
-    }
-};
-#endif
 
 struct SObject : Parent {
 
@@ -98,8 +76,8 @@ struct SObject : Parent {
 
     std::string name = "None";
 
-    virtual void print() const override {
-        std::cout << "ID: " << id << " Name: " << name << std::endl;
+    virtual void display() const override {
+        print << "ID: " << id << " Name: " << name << EOL;
     }
 
     friend bool operator<(const SObject& fst, const SObject& snd) {
@@ -110,7 +88,6 @@ struct SObject : Parent {
         return fst.id == snd.id;
     }
 
-#ifdef USING_CPPNS_IO
     friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const SObject& obj) {
         inArchive << obj.id;
         return inArchive;
@@ -125,14 +102,4 @@ struct SObject : Parent {
         inArchive << obj.id;
         return inArchive;
     }
-#endif
 };
-
-#ifndef USING_CPPNS_IO
-template<>
-struct std::hash<SObject> {
-    size_t operator()(const Parent& s) const noexcept {
-        return s.id;
-    }
-};
-#endif

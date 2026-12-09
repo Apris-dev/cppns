@@ -13,14 +13,16 @@
 #include "cppns/io/core/StringArchive.h"
 #include "cppns/io/core/TextArchive.h"
 
+#include "cppns/io/core/Printer.h"
+
 using namespace std::chrono;
 
 struct SObject {
 
     SObject(const std::string& name): name(name) {}
 
-    void print() const {
-        std::cout << name << std::endl;
+    void display() const {
+        print << name << EOL;
     }
 
     std::string name;
@@ -196,7 +198,7 @@ cppns_main() {
         const auto order = cmd.buildDestructionOrder();
 
         for (const auto& resource : order)
-            std::cout << "Destroy resource " << resource->name << " after pass "
+            print << "Destroy resource " << resource->name << " after pass "
                       << cmd.passes[cmd.lifetimes.get(resource->id).lastPassIndex].name << "\n";
 
         // We should be able to infer what resource we can destroy first, and what can be done in parallel (have multiple threads destruct or so)
@@ -253,16 +255,16 @@ cppns_main() {
         const auto order = graph.buildExecutionOrder();
 
         for (const auto& node : order) {
-            std::cout << graph.getNode(node)->name << " -> ";
+            print << graph.getNode(node)->name << " -> ";
         }
 #else
         const auto order = graph.buildExecutionOrder();
 
         for (const auto& node : order) {
-            std::cout << graph.getNode(node)->name << " -> ";
+            print << graph.getNode(node)->name << " -> ";
         }
 #endif
-        std::cout << std::endl << std::endl;
+        print << EOL << EOL;
 
         /*
         Resource lifetime tracking,

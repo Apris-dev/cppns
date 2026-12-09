@@ -63,6 +63,10 @@ public:
 		pending.clear();
 	}
 
+	friend CTextReader& operator<<(CTextReader& inArchive, CTextReader& (*inManipulator)(CTextReader&)) {
+		return inManipulator(inArchive);
+	}
+
 	template <typename TType>
 	requires Convert::is_convertible_v<TType, CString>
 	friend CTextReader& operator>>(CTextReader& inArchive, TType& outValue) {
@@ -265,6 +269,10 @@ public:
 	}
 
 	virtual ~CTextWriter() = default;
+
+	friend CTextWriter& operator<<(CTextWriter& inArchive, CTextWriter& (*inManipulator)(CTextWriter&)) {
+		return inManipulator(inArchive);
+	}
 
 	template <typename TType>
 	requires Convert::is_convertible_v<CString, TType>

@@ -50,7 +50,7 @@ namespace File {
 		// Every read and write seeks to where it needs to be, so moving the file's position here doesn't matter
 		[[nodiscard]] size_t getFileSize() const {
 			fseek(mFile, 0, SEEK_END);
-			Error::Assert{mFile};
+			Assert::FileOK(mFile);
 			return static_cast<size_t>(ftell(mFile));
 		}
 
@@ -80,7 +80,7 @@ namespace File {
 			if (!mFile)
 				throw Error::File::Open(filePath.get().array());
 
-			Error::Assert{mFile};
+			Assert::FileOK(mFile);
 
 		}
 
@@ -92,14 +92,14 @@ namespace File {
 		size_t readAt(const size_t inOffset, void* outValue, const size_t inBytes) {
 			moveTo(Operation::READ, inOffset);
 			const size_t bytesRead = fread(outValue, 1, inBytes, mFile);
-			Error::Assert{mFile};
+			Assert::FileOK(mFile);
 			return bytesRead;
 		}
 
 		size_t writeAt(const size_t inOffset, const void* inValue, const size_t inBytes) {
 			moveTo(Operation::WRITE, inOffset);
 			const size_t bytesWritten = fwrite(inValue, 1, inBytes, mFile);
-			Error::Assert{mFile};
+			Assert::FileOK(mFile);
 			return bytesWritten;
 		}
 
@@ -125,7 +125,7 @@ namespace File {
 		void moveTo(const Operation inOperation, const size_t inOffset) {
 			if (inOperation != lastOperation || ftell(mFile) != static_cast<long>(inOffset)) {
 				fseek(mFile, static_cast<long>(inOffset), SEEK_SET);
-				Error::Assert{mFile};
+				Assert::FileOK(mFile);
 			}
 			lastOperation = inOperation;
 		}

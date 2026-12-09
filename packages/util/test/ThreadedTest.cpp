@@ -8,6 +8,8 @@
 
 #include "TestShared.h"
 
+#include "cppns/io/core/Printer.h"
+
 cppns_main() {
 
 	/*{
@@ -15,7 +17,7 @@ cppns_main() {
 
 		for (int i = 0; i < 10; ++i) {
 			worker.add([] {
-				std::cout << "Hello World" << std::endl;
+				print << "Hello World" << EOL;
 			});
 		}
 
@@ -28,7 +30,7 @@ cppns_main() {
 
 		for (int i = 0; i < 10; ++i) {
 			worker.add([] {
-				std::cout << "Hello World (2)" << std::endl;
+				print << "Hello World (2)" << EOL;
 			});
 		}
 
@@ -42,7 +44,7 @@ cppns_main() {
 
 	for (int i = 0; i < 10; ++i) {
 		worker.add([] {
-			std::cout << "Hello World!" << std::endl;
+			print << "Hello World!" << EOL;
 		});
 	}
 
@@ -52,7 +54,7 @@ cppns_main() {
 
 	for (int i = 0; i < 10; ++i) {
 		worker.add([] {
-			std::cout << "Hello World! (2)" << std::endl;
+			print << "Hello World! (2)" << EOL;
 		});
 	}
 
@@ -66,16 +68,16 @@ cppns_main() {
 	while (c != 'n') {
 		std::thread threadOne([&] {
 			vec->push(TUnique<SObject>{100, "Thread One"});
-			vec->top()->print();
-			//vec->doFor(0, [](const TUnique<SObject>& obj) { obj->print(); });
+			vec->top()->display();
+			//vec->doFor(0, [](const TUnique<SObject>& obj) { obj->display(); });
 			vec->popAt(static_cast<size_t>(0));
 		});
 		vec->push(TUnique<SObject>{101, "Thread Two"});
-		vec->top()->print();
-		//vec->doFor(0, [](TUnique<SObject>& obj) { obj->print(); });
+		vec->top()->display();
+		//vec->doFor(0, [](TUnique<SObject>& obj) { obj->display(); });
 		vec->popAt(static_cast<size_t>(0));
 
-		std::cout << "Continue?" << std::endl;
+		print << "Continue?" << EOL;
 		std::cin >> c;
 
 		threadOne.join();
@@ -85,7 +87,7 @@ cppns_main() {
 
 	TPair pair{0, 50};
 
-	std::cout << "pair first: " << pair.first() << "pair second: " << pair.second() << std::endl;
+	print << "pair first: " << pair.first() << "pair second: " << pair.second() << EOL;
 
 	return 0;
 }

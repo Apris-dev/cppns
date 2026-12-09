@@ -17,6 +17,10 @@ public:
 
 	virtual ~CBinaryReader() = default;
 
+	friend CBinaryReader& operator<<(CBinaryReader& inArchive, CBinaryReader& (*inManipulator)(CBinaryReader&)) {
+		return inManipulator(inArchive);
+	}
+
 	template <typename TType>
 	requires std::is_arithmetic_v<TType>
 	friend CBinaryReader& operator>>(CBinaryReader& inArchive, TType& inValue) {
@@ -64,6 +68,10 @@ public:
 	explicit CBinaryWriter(TStream& inStream): cursor(inStream) {}
 
 	virtual ~CBinaryWriter() = default;
+
+	friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, CBinaryWriter& (*inManipulator)(CBinaryWriter&)) {
+		return inManipulator(inArchive);
+	}
 
 	template <typename TType>
 	requires std::is_arithmetic_v<TType>
