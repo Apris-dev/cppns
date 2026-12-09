@@ -45,6 +45,10 @@ public:
         return inPrinter;
     }
 
+    friend CPrinter& operator<<(CPrinter& inPrinter, CPrinter& (*inManipulator)(CPrinter&)) {
+        return inManipulator(inPrinter);
+    }
+
     static size_t flush() {
         auto& [bytes] = buffer();
         const size_t n = fwrite(bytes.data(), sizeof(char), bytes.size(), stdout);

@@ -1,13 +1,11 @@
 // ReSharper disable CppRedundantCastExpression
 #pragma once
 
+#include <concepts>
 #include <type_traits>
 #include <string>
 #include "fast_float.h"
 #include "UTF.h"
-
-#define MAKE_CONVERTER(to, from, ...) \
-    constexpr to convert(from, Tag<to>) __VA_ARGS__
 
 namespace Convert {
     template<typename To> struct Tag {};
@@ -32,40 +30,78 @@ namespace Convert {
 
 // Bool Conversions
 namespace Convert {
-    MAKE_CONVERTER(char, const bool x, { return x ? 't' : 'f'; })
-    MAKE_CONVERTER(unsigned char, const bool x, { return x ? 't' : 'f'; })
-    MAKE_CONVERTER(signed char, const bool x, { return x ? 't' : 'f'; })
-    MAKE_CONVERTER(wchar_t, const bool x, { return x ? L't' : L'f'; })
+    template <std::same_as<bool> TBool>
+    constexpr char convert(const TBool x, Tag<char>) { return x ? 't' : 'f'; }
+
+    template <std::same_as<bool> TBool>
+    constexpr unsigned char convert(const TBool x, Tag<unsigned char>) { return x ? 't' : 'f'; }
+
+    template <std::same_as<bool> TBool>
+    constexpr signed char convert(const TBool x, Tag<signed char>) { return x ? 't' : 'f'; }
+
+    template <std::same_as<bool> TBool>
+    constexpr wchar_t convert(const TBool x, Tag<wchar_t>) { return x ? L't' : L'f'; }
 
 #ifdef __cpp_char8_t
-    MAKE_CONVERTER(char8, const bool x, { return x ? u8't' : u8'f'; })
+    template <std::same_as<bool> TBool>
+    constexpr char8 convert(const TBool x, Tag<char8>) { return x ? u8't' : u8'f'; }
 #endif
-    MAKE_CONVERTER(char16, const bool x, { return x ? u't' : u'f'; })
-    MAKE_CONVERTER(char32, const bool x, { return x ? U't' : U'f'; })
 
-    MAKE_CONVERTER(unsigned short, const bool x, { return x ? 1u : 0u; })
-    MAKE_CONVERTER(short, const bool x, { return x ? 1 : 0; })
+    template <std::same_as<bool> TBool>
+    constexpr char16 convert(const TBool x, Tag<char16>) { return x ? u't' : u'f'; }
 
-    MAKE_CONVERTER(unsigned int, const bool x, { return x ? 1u : 0u; })
-    MAKE_CONVERTER(int, const bool x, { return x ? 1 : 0; })
+    template <std::same_as<bool> TBool>
+    constexpr char32 convert(const TBool x, Tag<char32>) { return x ? U't' : U'f'; }
 
-    MAKE_CONVERTER(unsigned long, const bool x, { return x ? 1ul : 0ul; })
-    MAKE_CONVERTER(long, const bool x, { return x ? 1l : 0l; })
+    template <std::same_as<bool> TBool>
+    constexpr unsigned short convert(const TBool x, Tag<unsigned short>) { return x ? 1u : 0u; }
 
-    MAKE_CONVERTER(unsigned long long, const bool x, { return x ? 1ull : 0ull; })
-    MAKE_CONVERTER(long long, const bool x, { return x ? 1ll : 0ll; })
+    template <std::same_as<bool> TBool>
+    constexpr short convert(const TBool x, Tag<short>) { return x ? 1 : 0; }
 
-    MAKE_CONVERTER(float, const bool x, { return x ? 1.f : 0.f; })
-    MAKE_CONVERTER(double, const bool x, { return x ? 1.0 : 0.0; })
-    MAKE_CONVERTER(long double, const bool x, { return x ? 1.0 : 0.0; })
+    template <std::same_as<bool> TBool>
+    constexpr unsigned int convert(const TBool x, Tag<unsigned int>) { return x ? 1u : 0u; }
 
-    MAKE_CONVERTER(std::string, const bool x, { return x ? "true" : "false"; })
-    MAKE_CONVERTER(std::wstring, const bool x, { return x ? L"true" : L"false"; })
+    template <std::same_as<bool> TBool>
+    constexpr int convert(const TBool x, Tag<int>) { return x ? 1 : 0; }
+
+    template <std::same_as<bool> TBool>
+    constexpr unsigned long convert(const TBool x, Tag<unsigned long>) { return x ? 1ul : 0ul; }
+
+    template <std::same_as<bool> TBool>
+    constexpr long convert(const TBool x, Tag<long>) { return x ? 1l : 0l; }
+
+    template <std::same_as<bool> TBool>
+    constexpr unsigned long long convert(const TBool x, Tag<unsigned long long>) { return x ? 1ull : 0ull; }
+
+    template <std::same_as<bool> TBool>
+    constexpr long long convert(const TBool x, Tag<long long>) { return x ? 1ll : 0ll; }
+
+    template <std::same_as<bool> TBool>
+    constexpr float convert(const TBool x, Tag<float>) { return x ? 1.f : 0.f; }
+
+    template <std::same_as<bool> TBool>
+    constexpr double convert(const TBool x, Tag<double>) { return x ? 1.0 : 0.0; }
+
+    template <std::same_as<bool> TBool>
+    constexpr long double convert(const TBool x, Tag<long double>) { return x ? 1.0 : 0.0; }
+
+    template <std::same_as<bool> TBool>
+    constexpr std::string convert(const TBool x, Tag<std::string>) { return x ? "true" : "false"; }
+
+    template <std::same_as<bool> TBool>
+    constexpr std::wstring convert(const TBool x, Tag<std::wstring>) { return x ? L"true" : L"false"; }
+
 #ifdef __cpp_char8_t
-    MAKE_CONVERTER(std::u8string, const bool x, { return x ? u8"true" : u8"false"; })
+    template <std::same_as<bool> TBool>
+    constexpr std::u8string convert(const TBool x, Tag<std::u8string>) { return x ? u8"true" : u8"false"; }
 #endif
-    MAKE_CONVERTER(std::u16string, const bool x, { return x ? u"true" : u"false"; })
-    MAKE_CONVERTER(std::u32string, const bool x, { return x ? U"true" : U"false"; })
+
+    template <std::same_as<bool> TBool>
+    constexpr std::u16string convert(const TBool x, Tag<std::u16string>) { return x ? u"true" : u"false"; }
+
+    template <std::same_as<bool> TBool>
+    constexpr std::u32string convert(const TBool x, Tag<std::u32string>) { return x ? U"true" : U"false"; }
 }
 
 // Char Conversions
@@ -114,31 +150,32 @@ namespace Convert {
 
 #undef CONVERT_TO_SIMPLE
 
-    template <typename TChar>
+    template <typename TChar, std::same_as<char> TFrom>
     requires is_char_v<TChar>
-    constexpr std::basic_string<TChar> convert(const char& inType, Tag<std::basic_string<TChar>>) {
+    constexpr std::basic_string<TChar> convert(const TFrom& inType, Tag<std::basic_string<TChar>>) {
         return std::basic_string<TChar>{Convert::to<TChar>(inType)};
     }
 
-    template <typename TChar>
+    template <typename TChar, std::same_as<unsigned char> TFrom>
     requires is_char_v<TChar>
-    constexpr std::basic_string<TChar> convert(const unsigned char& inType, Tag<std::basic_string<TChar>>) {
+    constexpr std::basic_string<TChar> convert(const TFrom& inType, Tag<std::basic_string<TChar>>) {
         return std::basic_string<TChar>{Convert::to<TChar>(inType)};
     }
 
-    template <typename TChar>
+    template <typename TChar, std::same_as<signed char> TFrom>
     requires is_char_v<TChar>
-    constexpr std::basic_string<TChar> convert(const signed char& inType, Tag<std::basic_string<TChar>>) {
+    constexpr std::basic_string<TChar> convert(const TFrom& inType, Tag<std::basic_string<TChar>>) {
         return std::basic_string<TChar>{Convert::to<TChar>(inType)};
     }
 
-    template <typename TChar>
+    template <typename TChar, std::same_as<char8> TFrom>
     requires is_char_v<TChar>
-    constexpr std::basic_string<TChar> convert(const char8& inType, Tag<std::basic_string<TChar>>) {
+    constexpr std::basic_string<TChar> convert(const TFrom& inType, Tag<std::basic_string<TChar>>) {
         return std::basic_string<TChar>{Convert::to<TChar>(inType)};
     }
 
-    constexpr std::string convert(const wchar_t& inType, Tag<std::string>) {
+    template <std::same_as<wchar_t> TFrom>
+    constexpr std::string convert(const TFrom& inType, Tag<std::string>) {
     	std::string str;
     	str.reserve(sizeof(wchar_t));
     	const auto c = Convert::to<char32>(inType);
@@ -146,11 +183,13 @@ namespace Convert {
     	return str;
     }
 
-    constexpr std::wstring convert(const wchar_t& inType, Tag<std::wstring>) {
+    template <std::same_as<wchar_t> TFrom>
+    constexpr std::wstring convert(const TFrom& inType, Tag<std::wstring>) {
         return std::wstring{inType};
     }
 
-    constexpr std::u8string convert(const wchar_t& inType, Tag<std::u8string>) {
+    template <std::same_as<wchar_t> TFrom>
+    constexpr std::u8string convert(const TFrom& inType, Tag<std::u8string>) {
     	std::u8string str;
     	str.reserve(sizeof(wchar_t));
     	const auto c = Convert::to<char32>(inType);
@@ -158,7 +197,8 @@ namespace Convert {
     	return str;
     }
 
-    constexpr std::u16string convert(const wchar_t& inType, Tag<std::u16string>) {
+    template <std::same_as<wchar_t> TFrom>
+    constexpr std::u16string convert(const TFrom& inType, Tag<std::u16string>) {
 #if USING_WINDOWS
         return std::u16string{Convert::to<char16>(inType)};
 #else
@@ -170,11 +210,13 @@ namespace Convert {
 #endif
     }
 
-    constexpr std::u32string convert(const wchar_t& inType, Tag<std::u32string>) {
+    template <std::same_as<wchar_t> TFrom>
+    constexpr std::u32string convert(const TFrom& inType, Tag<std::u32string>) {
         return std::u32string{Convert::to<char32>(inType)};
     }
 
-    constexpr std::string convert(const char16& inType, Tag<std::string>) {
+    template <std::same_as<char16> TFrom>
+    constexpr std::string convert(const TFrom& inType, Tag<std::string>) {
         std::string str;
         str.reserve(sizeof(char16));
         const auto c = Convert::to<char32>(inType);
@@ -182,11 +224,13 @@ namespace Convert {
         return str;
     }
 
-    constexpr std::wstring convert(const char16& inType, Tag<std::wstring>) {
+    template <std::same_as<char16> TFrom>
+    constexpr std::wstring convert(const TFrom& inType, Tag<std::wstring>) {
         return std::wstring{Convert::to<wchar_t>(inType)};
     }
 
-    constexpr std::u8string convert(const char16& inType, Tag<std::u8string>) {
+    template <std::same_as<char16> TFrom>
+    constexpr std::u8string convert(const TFrom& inType, Tag<std::u8string>) {
         std::u8string str;
         str.reserve(sizeof(char16));
         const auto c = Convert::to<char32>(inType);
@@ -194,15 +238,18 @@ namespace Convert {
         return str;
     }
 
-    constexpr std::u16string convert(const char16& inType, Tag<std::u16string>) {
+    template <std::same_as<char16> TFrom>
+    constexpr std::u16string convert(const TFrom& inType, Tag<std::u16string>) {
         return std::u16string{Convert::to<char16>(inType)};
     }
 
-    constexpr std::u32string convert(const char16& inType, Tag<std::u32string>) {
+    template <std::same_as<char16> TFrom>
+    constexpr std::u32string convert(const TFrom& inType, Tag<std::u32string>) {
         return std::u32string{Convert::to<char32>(inType)};
     }
 
-    constexpr std::string convert(const char32& inType, Tag<std::string>) {
+    template <std::same_as<char32> TFrom>
+    constexpr std::string convert(const TFrom& inType, Tag<std::string>) {
         std::string str;
         str.reserve(sizeof(char32));
         const auto c = Convert::to<char32>(inType);
@@ -210,11 +257,12 @@ namespace Convert {
         return str;
     }
 
-    constexpr std::wstring convert(const char32& inType, Tag<std::wstring>) {
+    template <std::same_as<char32> TFrom>
+    constexpr std::wstring convert(const TFrom& inType, Tag<std::wstring>) {
 #if USING_WINDOWS
         std::wstring str;
         str.reserve(sizeof(char32) / sizeof(std::wstring::value_type));
-        const auto c = Convert::to<char32>(inType);
+        const char32 c = Convert::to<char32>(inType);
         UTF::appendUTF(str, c);
         return str;
 #else
@@ -222,7 +270,8 @@ namespace Convert {
 #endif
     }
 
-    constexpr std::u8string convert(const char32& inType, Tag<std::u8string>) {
+    template <std::same_as<char32> TFrom>
+    constexpr std::u8string convert(const TFrom& inType, Tag<std::u8string>) {
         std::u8string str;
         str.reserve(sizeof(char32));
         const auto c = Convert::to<char32>(inType);
@@ -230,15 +279,17 @@ namespace Convert {
         return str;
     }
 
-    constexpr std::u16string convert(const char32& inType, Tag<std::u16string>) {
+    template <std::same_as<char32> TFrom>
+    constexpr std::u16string convert(const TFrom& inType, Tag<std::u16string>) {
         std::u16string str;
         str.reserve(sizeof(char32) / sizeof(std::u16string::value_type));
-        const auto c = Convert::to<char32>(inType);
+        const char32 c = Convert::to<char32>(inType);
         UTF::appendUTF(str, c);
         return str;
     }
 
-    constexpr std::u32string convert(const char32& inType, Tag<std::u32string>) {
+    template <std::same_as<char32> TFrom>
+    constexpr std::u32string convert(const TFrom& inType, Tag<std::u32string>) {
         return std::u32string{Convert::to<char32>(inType)};
     }
 }
