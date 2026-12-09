@@ -17,7 +17,7 @@
 // Or:
 //  TArchive<CStream::File> archive{path};
 
-#include "cppns/io/archive/Printer.h"
+#include "cppns/io/core/Printer.h"
 
 cppns_main() {
 

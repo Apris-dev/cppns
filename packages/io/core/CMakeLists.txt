@@ -5,6 +5,8 @@ add_interface_package(cppns-io-core
         include/BinaryArchive.h
         include/StringArchive.h
         include/TextArchive.h
+
+        include/Printer.h
 )
 
 link_package(INTERFACE cppns-util)

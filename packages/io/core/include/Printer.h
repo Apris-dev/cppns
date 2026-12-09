@@ -2,11 +2,11 @@
 
 #include <cstdio>
 #include <vector>
+#include <string>
 
-#include "cppns/io/core/Store.h"
-#include "cppns/io/core/TextArchive.h"
+#include "cppns/util/conversions/Conversion.h"
 
-inline class CPrinter : CSink, public CTextWriter {
+inline class CPrinter {
 
     // Writes to stdout upon destruction to avoid the loss of output
     struct SLineBuffer {
@@ -23,25 +23,19 @@ inline class CPrinter : CSink, public CTextWriter {
         return instance;
     }
 
-    virtual size_t write(const void* inValue, const size_t inBytes) override {
-        const auto* bytes = static_cast<const char*>(inValue);
-        buffer().bytes.insert(buffer().bytes.end(), bytes, bytes + inBytes);
-        return inBytes;
-    }
-
 public:
 
-    CPrinter(): CTextWriter(static_cast<CSink&>(*this)) {}
+    CPrinter() {}
 
     template <typename TType>
-    requires Convert::is_convertible_v<CString, TType>
+    requires Convert::is_convertible_v<std::string, TType>
     friend CPrinter& operator<<(CPrinter& inPrinter, const TType& inValue) {
-        inPrinter.CTextWriter::write(Convert::to<CString>(inValue));
+        inPrinter << Convert::to<std::string>(inValue);
         return inPrinter;
     }
 
-    friend CPrinter& operator<<(CPrinter& inPrinter, const CString& inValue) {
-        inPrinter.CTextWriter::write(inValue);
+    friend CPrinter& operator<<(CPrinter& inPrinter, const std::string& inValue) {
+        buffer().bytes.insert(buffer().bytes.end(), inValue.data(), inValue.data() + inValue.size() * sizeof(std::string::value_type));
         return inPrinter;
     }
 
@@ -59,7 +53,7 @@ public:
 } print;
 
 inline CPrinter& EOL(CPrinter& inPrinter) {
-    inPrinter.writeLine(CString{});
+    inPrinter << LINE_ENDING;
     inPrinter.flush();
     return inPrinter;
 }

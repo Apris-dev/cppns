@@ -1,7 +1,7 @@
 #include <cstdio>
 #include <functional>
 
-#include "cppns/io/archive/Printer.h"
+#include "cppns/io/core/Printer.h"
 
 #include "cppns/io/archive/PathArchive.h"
 #include "cppns/io/archive/FileArchive.h"
