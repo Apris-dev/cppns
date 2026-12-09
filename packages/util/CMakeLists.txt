@@ -1,8 +1,12 @@
-add_interface_package(cppns-util
-        include/cppns/util/fast_float.h
+block()
+    add_interface_package(cppns-util
+            include/ErrorHandling.h
+            include/InitializerList.h
+            include/Pair.h
+            include/Threading.h
+    )
+endblock()
 
-        include/cppns/util/Comparison.h
-        include/cppns/util/InitializerList.h
-        include/cppns/util/Pair.h
-        include/cppns/util/Threading.h
-)
+add_subdirectory(traits)
+add_subdirectory(text)
+add_subdirectory(conversions)

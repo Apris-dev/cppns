@@ -1,2 +1,7 @@
-set(CMAKE_C_COMPILER clang)
-set(CMAKE_CXX_COMPILER clang++)
+include(${CMAKE_CURRENT_LIST_DIR}/common.cmake)
+
+# Cross-compiling requires qemu-user-binfmt and an x86_64 sysroot on debian
+cppns_toolchain(clang x86_64
+        TRIPLE x86_64-linux-gnu
+        EMULATOR qemu-x86_64 -L /usr/x86_64-linux-gnu
+)

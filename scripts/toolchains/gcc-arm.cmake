@@ -1,14 +1,7 @@
-set(CMAKE_SYSTEM_NAME Linux)
-set(CMAKE_SYSTEM_PROCESSOR arm)
+include(${CMAKE_CURRENT_LIST_DIR}/common.cmake)
 
-# Requires both gcc-arm-linux-gnueabihf and g++-arm-linux-gnueabihf on debian
-set(CMAKE_C_COMPILER arm-linux-gnueabihf-gcc)
-set(CMAKE_CXX_COMPILER arm-linux-gnueabihf-g++)
-
-set(QEMU_LD_PREFIX "/usr/arm-linux-gnu/lib")
-
-# Requires qemu-user-static on debian
-set(CMAKE_CROSSCOMPILING_EMULATOR
-        "qemu-arm-static;-L;/usr/arm-linux-gnu"
-        CACHE STRING "ARM QEMU emulator"
+# Cross-compiling requires gcc-arm-linux-gnueabihf, g++-arm-linux-gnueabihf and qemu-user-binfmt on debian
+cppns_toolchain(gcc arm
+        TRIPLE arm-linux-gnueabihf
+        EMULATOR qemu-arm -L /usr/arm-linux-gnu
 )
