@@ -19,7 +19,7 @@ function(define_project
 
     # If cross compiling but not emulating, you cannot test
     if (CMAKE_CROSSCOMPILING AND NOT CMAKE_CROSSCOMPILING_EMULATOR)
-        option(${v}_TEST "Enable testing ${PROJECT_NAME} features" OFF)
+        option(${PROJECT_NAME_UPPER}_TEST "Enable testing ${PROJECT_NAME} features" OFF)
     else ()
         option(${PROJECT_NAME_UPPER}_TEST "Enable testing ${PROJECT_NAME} features" ${PROJECT_IS_TOP_LEVEL})
     endif ()
