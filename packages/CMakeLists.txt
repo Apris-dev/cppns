@@ -1,28 +1,15 @@
-set(PACKAGES
+#TODO: convert to something like 'create_grouped_package' or 'create_group' etc.
+# (This group would be CPPNS)
+# Each sub-package will always start with {group0}-{group1}-{package}
+# Each project will always be a group
+# Each group is linked to it's direct children, Ex:
+## {group1} -> {package0} | {group1} -> {package1}
+## {group0} -> {group1}
+add_packages(
         cppns
         util
-        string
         memory
         container
-        archive
         io
         dependencyGraph
 )
-
-foreach(PACKAGE IN LISTS PACKAGES)
-    add_subdirectory(${PACKAGE})
-endforeach ()
-
-# Enable testing for each package if requested
-# We do this after creating the packages so the tests dont need to be ordered
-if (CPPNS_TEST)
-    add_subdirectory(testing)
-    foreach(PACKAGE IN LISTS PACKAGES)
-        if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${PACKAGE}/test")
-            block()
-                set(CURRENT_SCOPE_PACKAGE cppns-${PACKAGE})
-                add_subdirectory(${PACKAGE}/test)
-            endblock()
-        endif ()
-    endforeach ()
-endif ()

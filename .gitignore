@@ -36,7 +36,7 @@
 bin/
 
 # vcpkg
-!scripts/example_vcpkg.json
+!scripts/vcpkg/example_vcpkg.json
 
 # Documentation
 !*.md

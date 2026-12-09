@@ -4,10 +4,14 @@
 #include <chrono>
 #include <memory>
 
-#include "cppns/dg/DependencyGraph.h"
+#include "cppns/dependencyGraph/DependencyGraph.h"
 #include "cppns/memory/Memory.h"
 #include "cppns/container/Map.h"
 #include "cppns/container/Vector.h"
+
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
 
 using namespace std::chrono;
 
@@ -27,7 +31,17 @@ struct SResource {
 
     explicit SResource(const size_t inId): id(inId) {}
 
-    friend COArchive& operator<<(COArchive& archive, const SResource& resource) {
+    friend CBinaryWriter& operator<<(CBinaryWriter& archive, const SResource& resource) {
+        archive << resource.id;
+        return archive;
+    }
+
+    friend CStringWriter& operator<<(CStringWriter& archive, const SResource& resource) {
+        archive << resource.id;
+        return archive;
+    }
+
+    friend CTextWriter& operator<<(CTextWriter& archive, const SResource& resource) {
         archive << resource.id;
         return archive;
     }

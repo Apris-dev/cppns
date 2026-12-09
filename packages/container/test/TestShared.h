@@ -1,9 +1,8 @@
 ﻿#pragma once
 
-#ifdef USING_CPPNS_ARCHIVE
-#include "cppns/archive/Archive.h"
-#endif
-
+#include "cppns/io/core/BinaryArchive.h"
+#include "cppns/io/core/StringArchive.h"
+#include "cppns/io/core/TextArchive.h"
 
 struct Abstract {
     Abstract() = default;
@@ -27,17 +26,25 @@ struct Abstract {
         return fst.id == snd;
     }
 
-#ifdef USING_CPPNS_ARCHIVE
-    friend COArchive& operator<<(COArchive& inArchive, const Abstract& obj) {
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const Abstract& obj) {
         inArchive << obj.id;
         return inArchive;
     }
-#endif
+
+    friend CStringWriter& operator<<(CStringWriter& inArchive, const Abstract& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CTextWriter& operator<<(CTextWriter& inArchive, const Abstract& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
 
     int id = 0;
 };
 
-#ifndef USING_CPPNS_ARCHIVE
+#ifndef USING_CPPNS_IO
 template<>
 struct std::hash<Abstract> {
     size_t operator()(const Abstract& s) const noexcept {
@@ -70,15 +77,23 @@ struct Parent : Abstract{
         return fst.id == snd;
     }
 
-#ifdef USING_CPPNS_ARCHIVE
-    friend COArchive& operator<<(COArchive& inArchive, const Parent& obj) {
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const Parent& obj) {
         inArchive << obj.id;
         return inArchive;
     }
-#endif
+
+    friend CStringWriter& operator<<(CStringWriter& inArchive, const Parent& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CTextWriter& operator<<(CTextWriter& inArchive, const Parent& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
 };
 
-#ifndef USING_CPPNS_ARCHIVE
+#ifndef USING_CPPNS_IO
 template<>
 struct std::hash<Parent> {
     size_t operator()(const Parent& s) const noexcept {
@@ -114,15 +129,23 @@ struct SObject : Parent {
         return fst.id == snd;
     }
 
-#ifdef USING_CPPNS_ARCHIVE
-    friend COArchive& operator<<(COArchive& inArchive, const SObject& obj) {
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const SObject& obj) {
         inArchive << obj.id;
         return inArchive;
     }
-#endif
+
+    friend CStringWriter& operator<<(CStringWriter& inArchive, const SObject& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
+
+    friend CTextWriter& operator<<(CTextWriter& inArchive, const SObject& obj) {
+        inArchive << obj.id;
+        return inArchive;
+    }
 };
 
-#ifndef USING_CPPNS_ARCHIVE
+#ifndef USING_CPPNS_IO
 template<>
 struct std::hash<SObject> {
     size_t operator()(const Parent& s) const noexcept {

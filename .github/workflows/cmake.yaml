@@ -17,27 +17,29 @@ jobs:
           - 20
           - 23
 
+        # See: https://github.com/actions/runner-images
         platform:
-          - { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-latest, compiler: gcc }
-          - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-latest, compiler: gcc }
-          - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-latest, compiler: gcc }
-          - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-latest, compiler: gcc }
-          - { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-latest, compiler: clang }
-          - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-latest, compiler: clang }
-          - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-latest, compiler: clang }
-          - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-latest, compiler: clang }
-          - { arch: x64, triplet: x64-osx, name: macos, os: macos-latest, compiler: clang }
-          - { arch: x64, triplet: x64-windows, name: windows, os: windows-latest, compiler: msvc }
-          - { arch: arm64, triplet: arm64-windows, name: windows, os: windows-latest, compiler: msvc }
-          - { arch: x86, triplet: x86-windows, name: windows, os: windows-latest, compiler: msvc }
-          #- { arch: arm, triplet: arm-windows, name: windows, os: windows-latest, compiler: msvc }
-          - { arch: x64, triplet: x64-mingw-dynamic, name: windows, os: windows-latest, compiler: mingw }
+          - { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
+          - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-26.04-arm, compiler: gcc }
+          - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
+          - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-26.04-arm, compiler: gcc }
+          - { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-26.04, compiler: clang }
+          - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-26.04-arm, compiler: clang }
+          - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-26.04, compiler: clang }
+          - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-26.04-arm, compiler: clang }
+          - { arch: x64, triplet: x64-osx, name: macos, os: macos-26-intel, compiler: clang }
+          - { arch: arm64, triplet: arm64-osx, name: macos, os: macos-26, compiler: clang }
+          - { arch: x64, triplet: x64-windows, name: windows, os: windows-2025, compiler: msvc }
+          - { arch: arm64, triplet: arm64-windows, name: windows, os: windows-2025, compiler: msvc }
+          - { arch: x86, triplet: x86-windows, name: windows, os: windows-2025, compiler: msvc }
+          #- { arch: arm, triplet: arm-windows, name: windows, os: windows-2025, compiler: msvc }
+          - { arch: x64, triplet: x64-mingw-dynamic, name: windows, os: windows-2025, compiler: mingw }
     env:
       vcpkgCommitId: '9e593bb18ea69cc5095e012465dcd675a822ed0d'
       VCPKG_DEFAULT_TRIPLET: ${{ matrix.platform.triplet }}
     steps:
       # Checkout project, including submodules
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           submodules: true
       
@@ -51,24 +53,10 @@ jobs:
         with:
           vcpkgDirectory: '${{ runner.workspace }}/b/vcpkg'
           vcpkgGitCommitId: '${{ env.vcpkgCommitId }}'
-          vcpkgJsonGlob: '**/scripts/example_vcpkg.json'
+          vcpkgJsonGlob: '**/scripts/vcpkg/example_vcpkg.json'
 
       - name: Prints output of run-vcpkg's action
         run: echo "root='${{ steps.runvcpkg.outputs.RUNVCPKG_VCPKG_ROOT_OUT }}', triplet='${{ steps.runvcpkg.outputs.RUNVCPKG_VCPKG_DEFAULT_TRIPLET_OUT }}'"
-
-        # Install QEMU and ARM64 cross-compiler/toolchain for arm64 builds on linux
-      - name: Install QEMU and ARM64 GCC/G++
-        if: matrix.platform.triplet == 'arm64-linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            gcc-aarch64-linux-gnu \
-            g++-aarch64-linux-gnu \
-            qemu-user-static
-          
-          aarch64-linux-gnu-gcc --version
-          aarch64-linux-gnu-g++ --version
-          qemu-aarch64-static --version
 
         # Install QEMU and x86 cross-compiler/toolchain for x86 builds on linux
       - name: Install QEMU and x86 GCC/G++
@@ -78,43 +66,27 @@ jobs:
           sudo apt-get install -y \
             gcc-i686-linux-gnu \
             g++-i686-linux-gnu \
-            qemu-user-static
+            qemu-user
           
           i686-linux-gnu-gcc --version
           i686-linux-gnu-g++ --version
-          qemu-i386-static --version
+          qemu-i386 --version
 
         # Install QEMU and ARM cross-compiler/toolchain for arm builds on linux
       - name: Install QEMU and arm GCC/G++
         if: matrix.platform.triplet == 'arm-linux'
         run: |
-          dpkg --print-architecture
-          dpkg --print-foreign-architectures
-          sudo dpkg --add-architecture armhf
-          
-          sudo sed -i '/^URIs:/a Architectures: amd64' \
-            /etc/apt/sources.list.d/ubuntu.sources
-      
-          sudo tee /etc/apt/sources.list.d/armhf.sources > /dev/null << 'EOF'
-          Types: deb
-          URIs: http://ports.ubuntu.com/ubuntu-ports
-          Suites: noble noble-updates noble-security
-          Components: main restricted universe multiverse
-          Architectures: armhf
-          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
-          EOF
-          
           sudo apt-get update
           sudo apt-get install -y \
             gcc-arm-linux-gnueabihf \
             g++-arm-linux-gnueabihf \
-            qemu-user-static \
-            libc6-dev:armhf \
-            libstdc++-12-dev:armhf
+            qemu-user \
+            libc6-dev-armhf-cross \
+            libstdc++-12-dev-armhf-cross
           
           arm-linux-gnueabihf-gcc --version
           arm-linux-gnueabihf-g++ --version
-          qemu-arm-static --version
+          qemu-arm --version
 
         # Run CMake Build
       - name: Run CMake

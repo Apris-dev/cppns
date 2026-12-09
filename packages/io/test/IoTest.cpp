@@ -1,10 +1,10 @@
 #include <cstdio>
 #include <functional>
 
-#include "cppns/io/Printer.h"
+#include "cppns/io/archive/Printer.h"
 
-#include "cppns/archive/PathArchive.h"
-#include "cppns/archive/FileArchive.h"
+#include "cppns/io/archive/PathArchive.h"
+#include "cppns/io/archive/FileArchive.h"
 #include "cppns/util/Threading.h"
 
 #if USING_WINDOWS
@@ -41,7 +41,7 @@ static void captureStdout(const CPathArchive& inPath, const std::function<void()
 
 // Reads the whole captured file
 static CString readCapturedFile(const CPathArchive& inPath) {
-    CFileArchive<File::OpenType::BINARY_READ> file(inPath);
+    CBinaryFileReader file(inPath);
     CString out;
     file >> out;
     return out;
@@ -50,7 +50,7 @@ static CString readCapturedFile(const CPathArchive& inPath) {
 cppns_main() {
 
     CPathArchive capturePath("~");
-    capturePath << "io_test_capture.txt";
+    capturePath / "io_test_capture.txt";
 
     // Fragments composed with '<<' should land on a single line, only ending at EOL
     {
