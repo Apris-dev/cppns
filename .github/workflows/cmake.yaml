@@ -70,27 +70,23 @@ jobs:
           
           i686-linux-gnu-gcc --version
           i686-linux-gnu-g++ --version
-          qemu-i386-static --version
+          qemu-i386 --version
 
         # Install QEMU and ARM cross-compiler/toolchain for arm builds on linux
       - name: Install QEMU and arm GCC/G++
         if: matrix.platform.triplet == 'arm-linux'
         run: |
-          dpkg --print-architecture
-          sudo dpkg --add-architecture armhf
-          cat /etc/apt/sources.list.d/ubuntu.sources
-
           sudo apt-get update
           sudo apt-get install -y \
             gcc-arm-linux-gnueabihf \
             g++-arm-linux-gnueabihf \
             qemu-user \
-            libc6-dev:armhf \
-            libstdc++-12-dev:armhf
+            libc6-dev-armhf-cross \
+            libstdc++-12-dev-armhf-cross
           
           arm-linux-gnueabihf-gcc --version
           arm-linux-gnueabihf-g++ --version
-          qemu-arm-static --version
+          qemu-arm --version
 
         # Run CMake Build
       - name: Run CMake
