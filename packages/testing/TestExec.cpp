@@ -4,27 +4,29 @@
 
 #include "TestTrueMain.h"
 
+#include "cppns/io/core/Printer.h"
+
 #ifndef USING_BOOTSTRAPPER
 int main() {
-    std::cout << "Bootstrapper is not enabled!" << std::endl;
+    print << "Bootstrapper is not enabled!" << EOL;
 
     return 0;
 }
 #else
 EXPORTC int run() {
 
-    std::cout << "TestExec Called" << std::endl;
+    print << "TestExec Called" << EOL;
 
-    std::cout << "Loaded Modules:" << std::endl;
+    print << "Loaded Modules:" << EOL;
 
     std::vector<std::string> modules = getModules();
 
     if (std::find(modules.begin(), modules.end(), "TestLib") != modules.end()) {
-        std::cout << "Found TestLib!" << std::endl;
+        print << "Found TestLib!" << EOL;
         return 0;
     }
 
-    std::cout << "Could not find TestLib!" << std::endl;
+    print << "Could not find TestLib!" << EOL;
     return 1;
 }
 #endif

@@ -1,11 +1,13 @@
-#include "TestTrueMain.h"
 #include <iostream>
+
+#include "TestTrueMain.h"
+#include "cppns/io/core/Printer.h"
 
 std::vector<std::string> gLoadedModules;
 
 struct SPrinter {
     SPrinter() {
-        std::cout << "TestTrueMain Library Loaded!" << std::endl;
+        print << "TestTrueMain Library Loaded!" << EOL;
         loaded = true;
     }
     bool loaded = false;

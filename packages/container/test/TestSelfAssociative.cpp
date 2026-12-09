@@ -10,6 +10,8 @@
 #include "cppns/container/PrioritySet.h"
 #include "cppns/container/Span.h"
 
+#include "cppns/io/core/Printer.h"
+
 template <typename TContainerType>
 void containerTest(const std::string& containerName, TSelfAssociativeContainer<TContainerType>& container) {
 
@@ -38,13 +40,13 @@ void containerTest(const std::string& containerName, TSelfAssociativeContainer<T
 	const size_t size = container.getSize();
 	for (size_t v = 0; v < size; ++v) {
 		auto parent = sstl::getUnfurled(container.top());
-		parent->print();
+		parent->display();
 		if (const auto object = dynamic_cast<const SObject*>(parent)) {
 			Assert::True(containerName == object->name);
 		}
 		container.pop();
 	}
-	std::cout << std::endl;
+	print << EOL;
 
 	container.clear();
 
@@ -57,28 +59,28 @@ void transferTest(const std::string& containerName, TSelfAssociativeContainer<TC
 	using TType = typename TSelfAssociativeContainer<TContainerType>::TType;
 
 	{
-		std::cout << "Set Transfer Test" << std::endl;
+		print << "Set Transfer Test" << EOL;
 
 		TSet<TType> from;
 		from.push(TUnfurled<TType>::template create<SObject>((size_t)100, containerName));
 
-		std::cout << "Pre Transfer" << std::endl;
-		std::cout << "from:" << std::endl;
-		for (const TType& obb : from) {sstl::getUnfurled(obb)->print();}
-		std::cout << "to:" << std::endl;
-		for (const TType& obb : container) {sstl::getUnfurled(obb)->print();}
+		print << "Pre Transfer" << EOL;
+		print << "from:" << EOL;
+		for (const TType& obb : from) {sstl::getUnfurled(obb)->display();}
+		print << "to:" << EOL;
+		for (const TType& obb : container) {sstl::getUnfurled(obb)->display();}
 
 		Assert::True(from.getSize() == 1);
 		Assert::True(sstl::getUnfurled(from.top())->id == 100);
 
 		from.transfer(container, const_cast<TType&>(from.top()));
 
-		std::cout << "Post Transfer" << std::endl;
-		std::cout << "from:" << std::endl;
-		for (const TType& obb : from) {sstl::getUnfurled(obb)->print();}
-		std::cout << "to:" << std::endl;
-		for (const TType& obb : container) {sstl::getUnfurled(obb)->print();}
-		std::cout << std::endl;
+		print << "Post Transfer" << EOL;
+		print << "from:" << EOL;
+		for (const TType& obb : from) {sstl::getUnfurled(obb)->display();}
+		print << "to:" << EOL;
+		for (const TType& obb : container) {sstl::getUnfurled(obb)->display();}
+		print << EOL;
 
 		Assert::True(from.isEmpty());
 		Assert::True(container.getSize() == 1);
@@ -97,7 +99,7 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
 
 	if constexpr (std::is_copy_constructible_v<TType>) {
 		{
-			std::cout << "Set Append Test" << std::endl;
+			print << "Set Append Test" << EOL;
 
 			container.push(TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
 			if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(container.top())->id == 5);
@@ -125,7 +127,7 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
 
 			container.append(from);
 
-			for (const TType& obb : container) {sstl::getUnfurled(obb)->print();}
+			for (const TType& obb : container) {sstl::getUnfurled(obb)->display();}
 
 			// Hashed types do not guarantee order
 			if constexpr (!TContainerTraits<TContainerType>::bHasHashing) {
@@ -134,19 +136,19 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
 
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 1);
 				copyOf.pop();
-				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->print();}
+				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 5);
 				copyOf.pop();
-				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->print();}
+				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 8);
 				copyOf.pop();
-				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->print();}
+				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 10);
 				copyOf.pop();
-				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->print();}
+				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 50);
 				copyOf.pop();
-				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->print();}
+				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 80);
 			} else {
 				std::vector numbers = {1, 5, 8, 10, 50, 80};
@@ -166,7 +168,7 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
 		}
 
 		{
-			std::cout << "Priority Set Append Test" << std::endl;
+			print << "Priority Set Append Test" << EOL;
 
 			container.push(TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
 			if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(container.top())->id == 5);
@@ -185,7 +187,7 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
 
 			container.append(from);
 
-			for (const TType& obb : container) {sstl::getUnfurled(obb)->print();}
+			for (const TType& obb : container) {sstl::getUnfurled(obb)->display();}
 
 			// Hashed types do not guarantee order
 			if constexpr (!TContainerTraits<TContainerType>::bHasHashing) {
@@ -194,19 +196,19 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
 
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 1);
 				copyOf.pop();
-				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->print();}
+				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 5);
 				copyOf.pop();
-				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->print();}
+				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 8);
 				copyOf.pop();
-				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->print();}
+				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 10);
 				copyOf.pop();
-				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->print();}
+				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 50);
 				copyOf.pop();
-				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->print();}
+				for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
 				Assert::True(sstl::getUnfurled(copyOf.top())->id == 80);
 			} else {
 				std::vector numbers = {1, 5, 8, 10, 50, 80};
@@ -228,23 +230,23 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
 }
 
 #define SINGLE_TEST(...) \
-	{ std::cout << std::endl << "--------------------" << std::endl << #__VA_ARGS__ " Test" << std::endl; } \
+	{ print << EOL << "--------------------" << EOL << #__VA_ARGS__ " Test" << EOL; } \
 	{ __VA_ARGS__ container; containerTest(#__VA_ARGS__, container); transferTest(#__VA_ARGS__, container); appendTest(#__VA_ARGS__, container); }
 
 #define DO_ASSOCIATIVE_TEST(x) \
-    std::cout << std::endl << std::endl << "******************** " #x " ********************" << std::endl << std::endl; \
+    print << EOL << EOL << "******************** " #x " ********************" << EOL << EOL; \
 	SINGLE_TEST(x<Parent>) \
 	SINGLE_TEST(x<TShared<Parent>>) \
 	SINGLE_TEST(x<TUnique<Parent>>) \
 	SINGLE_TEST(x<TUnique<Abstract>>) \
-	{ std::cout << std::endl << "--------------------" << std::endl << #x " Constructor Test" << std::endl; } \
-	{ x container{0, 5, 10}; for (const int& i : container) { std::cout << i << std::endl; } } \
-	{ std::cout << std::endl << "--------------------" << std::endl << #x " Unique Constructor Test" << std::endl; } \
-	{ x container{TUnique{0}, TUnique{5}, TUnique{10}}; for (const TUnique<int>& i : container) { std::cout << *i.get() << std::endl; } }
+	{ print << EOL << "--------------------" << EOL << #x " Constructor Test" << EOL; } \
+	{ x container{0, 5, 10}; for (const int& i : container) { print << i << EOL; } } \
+	{ print << EOL << "--------------------" << EOL << #x " Unique Constructor Test" << EOL; } \
+	{ x container{TUnique{0}, TUnique{5}, TUnique{10}}; for (const TUnique<int>& i : container) { print << *i.get() << EOL; } }
 
 void testSpan(const TSpan<int>& span) {
 	for (const auto& val : span) {
-		std::cout << val.get() << std::endl;
+		print << val.get() << EOL;
 	}
 }
 

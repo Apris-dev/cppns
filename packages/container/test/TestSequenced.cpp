@@ -15,6 +15,8 @@
 #include "cppns/container/Span.h"
 #include "cppns/container/Stack.h"
 
+#include "cppns/io/core/Printer.h"
+
 template <typename TContainerType>
 void containerTest(const std::string& containerName, TSequenceContainer<TContainerType>& container) {
 
@@ -48,7 +50,7 @@ void containerTest(const std::string& containerName, TSequenceContainer<TContain
 	const size_t size = container.getSize();
 	for (size_t i = 0; i < size; ++i) {
 		auto parent = sstl::getUnfurled(container.top());
-		parent->print();
+		parent->display();
 		if (const auto object = dynamic_cast<const SObject*>(parent)) {
 			Assert::True(containerName == object->name);
 		}
@@ -56,7 +58,7 @@ void containerTest(const std::string& containerName, TSequenceContainer<TContain
 			container.pop();
 		}
 	}
-	std::cout << std::endl;
+	print << EOL;
 
 	if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
 		container.clear();
@@ -71,28 +73,28 @@ void transferTest(const std::string& containerName, TSequenceContainer<TContaine
 	using TType = typename TSequenceContainer<TContainerType>::TType;
 
 	{
-		std::cout << "Vector Transfer Test" << std::endl;
+		print << "Vector Transfer Test" << EOL;
 
 		TVector<TType> from;
 		from.push(TUnfurled<TType>::template create<SObject>((size_t)100, containerName));
 
-		std::cout << "Pre Transfer" << std::endl;
-		std::cout << "from:" << std::endl;
-		for (const TType& obb : from) { sstl::getUnfurled(obb)->print(); }
-		std::cout << "to:" << std::endl;
-		for (const TType& obb : container) { sstl::getUnfurled(obb)->print(); }
+		print << "Pre Transfer" << EOL;
+		print << "from:" << EOL;
+		for (const TType& obb : from) { sstl::getUnfurled(obb)->display(); }
+		print << "to:" << EOL;
+		for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
 
 		Assert::True(from.getSize() == 1);
 		Assert::True(from.contains(100));
 
 		from.transfer(container, 0);
 
-		std::cout << "Post Transfer" << std::endl;
-		std::cout << "from:" << std::endl;
-		for (const TType& obb : from) { sstl::getUnfurled(obb)->print(); }
-		std::cout << "to:" << std::endl;
-		for (const TType& obb : container) { sstl::getUnfurled(obb)->print(); }
-		std::cout << std::endl;
+		print << "Post Transfer" << EOL;
+		print << "from:" << EOL;
+		for (const TType& obb : from) { sstl::getUnfurled(obb)->display(); }
+		print << "to:" << EOL;
+		for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
+		print << EOL;
 
 		Assert::True(from.isEmpty());
 		if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
@@ -108,28 +110,28 @@ void transferTest(const std::string& containerName, TSequenceContainer<TContaine
 	}
 
 	{
-		std::cout << "List Transfer Test" << std::endl;
+		print << "List Transfer Test" << EOL;
 
 		TList<TType> from;
 		from.push(TUnfurled<TType>::template create<SObject>((size_t)100, containerName));
 
-		std::cout << "Pre Transfer" << std::endl;
-		std::cout << "from:" << std::endl;
-		for (const TType& obb : from) { sstl::getUnfurled(obb)->print(); }
-		std::cout << "to:" << std::endl;
-		for (const TType& obb : container) { sstl::getUnfurled(obb)->print(); }
+		print << "Pre Transfer" << EOL;
+		print << "from:" << EOL;
+		for (const TType& obb : from) { sstl::getUnfurled(obb)->display(); }
+		print << "to:" << EOL;
+		for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
 
 		Assert::True(from.getSize() == 1);
 		Assert::True(from.contains(100));
 
 		from.transfer(container, 0);
 
-		std::cout << "Post Transfer" << std::endl;
-		std::cout << "from:" << std::endl;
-		for (const TType& obb : from) { sstl::getUnfurled(obb)->print(); }
-		std::cout << "to:" << std::endl;
-		for (const TType& obb : container) { sstl::getUnfurled(obb)->print(); }
-		std::cout << std::endl;
+		print << "Post Transfer" << EOL;
+		print << "from:" << EOL;
+		for (const TType& obb : from) { sstl::getUnfurled(obb)->display(); }
+		print << "to:" << EOL;
+		for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
+		print << EOL;
 
 		Assert::True(from.isEmpty());
 		if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
@@ -152,7 +154,7 @@ void appendTest(const std::string& containerName, TSequenceContainer<TContainerT
 
 	if constexpr (std::is_copy_constructible_v<TType> && !TSequenceContainer<TContainerType>::bIsLimitedSize) {
 		{
-			std::cout << "Vector Append Test" << std::endl;
+			print << "Vector Append Test" << EOL;
 
 			container.push(TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
 			container.push(TUnfurled<TType>::template create<SObject>((size_t)8, containerName));
@@ -169,7 +171,7 @@ void appendTest(const std::string& containerName, TSequenceContainer<TContainerT
 
 			container.append(from);
 
-			for (const TType& obb : container) { sstl::getUnfurled(obb)->print(); }
+			for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
 
 			Assert::True(container.containsAll(1, 5, 8, 10, 50, 80));
 
@@ -181,7 +183,7 @@ void appendTest(const std::string& containerName, TSequenceContainer<TContainerT
 		}
 
 		{
-			std::cout << "List Append Test" << std::endl;
+			print << "List Append Test" << EOL;
 
 			container.push(TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
 			container.push(TUnfurled<TType>::template create<SObject>((size_t)8, containerName));
@@ -198,7 +200,7 @@ void appendTest(const std::string& containerName, TSequenceContainer<TContainerT
 
 			container.append(from);
 
-			for (const TType& obb : container) { sstl::getUnfurled(obb)->print(); }
+			for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
 
 			Assert::True(container.containsAll(1, 5, 8, 10, 50, 80));
 
@@ -210,7 +212,7 @@ void appendTest(const std::string& containerName, TSequenceContainer<TContainerT
 		}
 
 		{
-			std::cout << "Forward List Append Test" << std::endl;
+			print << "Forward List Append Test" << EOL;
 
 			container.push(TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
 			container.push(TUnfurled<TType>::template create<SObject>((size_t)8, containerName));
@@ -227,7 +229,7 @@ void appendTest(const std::string& containerName, TSequenceContainer<TContainerT
 
 			container.append(from);
 
-			for (const TType& obb : container) { sstl::getUnfurled(obb)->print(); }
+			for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
 
 			Assert::True(container.containsAll(1, 5, 8, 10, 50, 80));
 
@@ -241,39 +243,39 @@ void appendTest(const std::string& containerName, TSequenceContainer<TContainerT
 }
 
 #define SINGLE_TEST(...) \
-	{ std::cout << std::endl << "--------------------" << std::endl << #__VA_ARGS__ " Test" << std::endl; } \
+	{ print << EOL << "--------------------" << EOL << #__VA_ARGS__ " Test" << EOL; } \
 	{ __VA_ARGS__ container; containerTest(#__VA_ARGS__, container); transferTest(#__VA_ARGS__, container); appendTest(#__VA_ARGS__, container); }
 
 #define SINGLE_TEST_ARRAY(...) \
-	{ std::cout << std::endl << "--------------------" << std::endl << #__VA_ARGS__ " Test" << std::endl; } \
+	{ print << EOL << "--------------------" << EOL << #__VA_ARGS__ " Test" << EOL; } \
 	{ __VA_ARGS__ container; containerTest(#__VA_ARGS__, container); }
 
 #define DO_TEST(x) \
-    std::cout << std::endl << std::endl << "******************** " #x " ********************" << std::endl << std::endl; \
+    print << EOL << EOL << "******************** " #x " ********************" << EOL << EOL; \
 	SINGLE_TEST(x<Parent>) \
 	SINGLE_TEST(x<TShared<Parent>>) \
 	SINGLE_TEST(x<TUnique<Parent>>) \
 	SINGLE_TEST(x<TUnique<Abstract>>) \
-	{ std::cout << std::endl << "--------------------" << std::endl << #x " Constructor Test" << std::endl; } \
-	{ x container{0, 5, 10}; for (auto& i : container) { std::cout << i << std::endl; } } \
-	{ std::cout << std::endl << "--------------------" << std::endl << #x " Unique Constructor Test" << std::endl; } \
-	{ x container{TUnique{0}, TUnique{5}, TUnique{10}}; for (auto& i : container) { std::cout << *i << std::endl; } }
+	{ print << EOL << "--------------------" << EOL << #x " Constructor Test" << EOL; } \
+	{ x container{0, 5, 10}; for (auto& i : container) { print << i << EOL; } } \
+	{ print << EOL << "--------------------" << EOL << #x " Unique Constructor Test" << EOL; } \
+	{ x container{TUnique{0}, TUnique{5}, TUnique{10}}; for (auto& i : container) { print << *i << EOL; } }
 
 
 #define DO_ARRAY_TEST(x) \
-    std::cout << std::endl << std::endl << "******************** " #x " ********************" << std::endl << std::endl; \
+    print << EOL << EOL << "******************** " #x " ********************" << EOL << EOL; \
 	SINGLE_TEST_ARRAY(x<Parent, 10>) \
 	SINGLE_TEST_ARRAY(x<TShared<Parent>, 10>) \
 	SINGLE_TEST_ARRAY(x<TUnique<Parent>, 10>) \
 	SINGLE_TEST_ARRAY(x<TUnique<Abstract>, 10>) \
-	{ std::cout << std::endl << "--------------------" << std::endl << #x " Constructor Test" << std::endl; } \
-	{ x<int, 3> container{0, 5, 10}; for (auto& i : container) { std::cout << i << std::endl; } } \
-	{ std::cout << std::endl << "--------------------" << std::endl << #x " Unique Constructor Test" << std::endl; } \
-	{ x<TUnique<int>, 3> container{TUnique{0}, TUnique{5}, TUnique{10}}; for (auto& i : container) { std::cout << *i << std::endl; } }
+	{ print << EOL << "--------------------" << EOL << #x " Constructor Test" << EOL; } \
+	{ x<int, 3> container{0, 5, 10}; for (auto& i : container) { print << i << EOL; } } \
+	{ print << EOL << "--------------------" << EOL << #x " Unique Constructor Test" << EOL; } \
+	{ x<TUnique<int>, 3> container{TUnique{0}, TUnique{5}, TUnique{10}}; for (auto& i : container) { print << *i << EOL; } }
 
 void testSpan(const TSpan<int>& span) {
 	for (const auto& val : span) {
-		std::cout << val.get() << std::endl;
+		print << val.get() << EOL;
 	}
 }
 

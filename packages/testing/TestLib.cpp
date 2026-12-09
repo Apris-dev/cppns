@@ -3,13 +3,15 @@
 #include <iostream>
 
 #include "TestTrueMain.h"
+#include "cppns/io/core/Printer.h"
+
 struct SPrinter {
     SPrinter() {
         static int count = 0;
         ++count;
 
-        std::cout << "TestLIB Library Loaded!" << count << std::endl;
-        std::cout << "TestLIB: gExecutablePath = " << gExecutablePath << std::endl;
+        print << "TestLIB Library Loaded!" << count << EOL;
+        print << "TestLIB: gExecutablePath = " << gExecutablePath << EOL;
         loaded = true;
         addModule("TestLib");
     }
@@ -18,6 +20,6 @@ struct SPrinter {
 SPrinter gPrinter;
 
 void printHello() {
-    std::cout << "Hello World!" << std::endl;
-    std::cout << "loaded = " << (gPrinter.loaded ? "True" : "False") << std::endl;
+    print << "Hello World!" << EOL;
+    print << "loaded = " << (gPrinter.loaded ? "True" : "False") << EOL;
 }
