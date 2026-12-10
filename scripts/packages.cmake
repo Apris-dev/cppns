@@ -1,11 +1,7 @@
 # The bootstrapper gives package executables the ability to dynamically load all dlls before launching
-if (${CPPNS_TEST})
-    if (NOT CMAKE_CXX_COMPILER_ID MATCHES "MSVC" AND CMAKE_SYSTEM_NAME MATCHES "Windows")
-        message(STATUS "cppns: Bootstrapper is disabled on MinGW by default when testing.")
-        option(USE_BOOTSTRAPPER "" OFF)
-    else ()
-        option(USE_BOOTSTRAPPER "" ON)
-    endif ()
+if (NOT CMAKE_CXX_COMPILER_ID MATCHES "MSVC" AND CMAKE_SYSTEM_NAME MATCHES "Windows")
+    project_message(WARNING "Bootstrapper is disabled on MinGW by default when testing.")
+    option(USE_BOOTSTRAPPER "" OFF)
 else ()
     option(USE_BOOTSTRAPPER "" ON)
 endif ()
@@ -14,6 +10,6 @@ option(USE_FORWARDING_INCLUDES "Enforces a specific format for includes, ie: '{P
 option(CPPNS_VERIFY_HEADERS "Compile every package header on its own, which also gives IDEs a compile command for each one" OFF)
 
 include(${CMAKE_CURRENT_LIST_DIR}/cppns/project.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/cppns/group.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/cppns/packages.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/cppns/testing.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/cppns/loop.cmake)

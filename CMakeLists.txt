@@ -20,6 +20,5 @@ include(scripts/packages.cmake)
 # Project Definition
 define_project(
         cppns # Name
+        packages
 )
-
-add_subdirectory(packages)

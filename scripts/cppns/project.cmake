@@ -1,12 +1,35 @@
 include(${CMAKE_CURRENT_LIST_DIR}/message.cmake)
-include(${CMAKE_CURRENT_LIST_DIR}/group.cmake)
 
-function(define_project
+# Removes forwarding headers an earlier configure wrote that this one didn't, like ones from renamed sources or removed packages.
+function(prune_forwarding_includes)
+    if (NOT USE_FORWARDING_INCLUDES)
+        return()
+    endif ()
+
+    set(FORWARDING_MANIFEST "${CMAKE_BINARY_DIR}/forwarding-includes.txt")
+    get_property(WRITTEN_HEADERS GLOBAL PROPERTY CPPNS_FORWARDING_INCLUDES_WRITTEN)
+
+    if (EXISTS "${FORWARDING_MANIFEST}")
+        file(STRINGS "${FORWARDING_MANIFEST}" PREVIOUS_HEADERS)
+        foreach (PREVIOUS_HEADER IN LISTS PREVIOUS_HEADERS)
+            # Only ever delete from this build directory, in case the manifest was copied here from somewhere else
+            cmake_path(IS_PREFIX CMAKE_BINARY_DIR "${PREVIOUS_HEADER}" NORMALIZE IN_BUILD_DIR)
+            if (IN_BUILD_DIR AND NOT PREVIOUS_HEADER IN_LIST WRITTEN_HEADERS)
+                file(REMOVE "${PREVIOUS_HEADER}")
+            endif ()
+        endforeach ()
+    endif ()
+
+    list(JOIN WRITTEN_HEADERS "\n" MANIFEST_CONTENT)
+    file(WRITE "${FORWARDING_MANIFEST}" "${MANIFEST_CONTENT}")
+endfunction()
+
+macro(define_project
         PROJECT_NAME
+        PACKAGE_SUBDIRECTORY
 )
     # Set the project of the current scope
     set(CURRENT_SCOPE_PROJECT ${PROJECT_NAME})
-    set(CURRENT_SCOPE_PROJECT ${PROJECT_NAME} PARENT_SCOPE)
 
     # If CXX Standard is not defined, fallback to c++20
     if(NOT CMAKE_CXX_STANDARD)
@@ -27,7 +50,7 @@ function(define_project
 
     if(${PROJECT_NAME_UPPER}_TEST)
         project_message(STATUS "Enabled Testing")
-        set(CMAKE_TESTING_ENABLED ON PARENT_SCOPE)
+        enable_testing()
     endif()
 
     # Create a library using this project
@@ -49,7 +72,7 @@ function(define_project
     _set_target_defaults(${PROJECT_NAME})
 
     # Set the scope for this group
-    set(CURRENT_SCOPE_GROUP ${PROJECT_NAME} PARENT_SCOPE)
+    set(CURRENT_SCOPE_GROUP ${PROJECT_NAME})
 
     project_message(STATUS "Using compiler ${CMAKE_CXX_COMPILER_ID} on ${CMAKE_SYSTEM}!")
 
@@ -62,4 +85,28 @@ function(define_project
     if(USE_FORWARDING_INCLUDES)
         project_message(STATUS "Forwarding Includes are ENABLED on project ${TARGET_NAME}")
     endif()
-endfunction()
+
+    set(PACKAGE_SCOPE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/${PACKAGE_SUBDIRECTORY}")
+
+    # Add each supplied package subdirectory
+    add_subdirectory(${PACKAGE_SUBDIRECTORY})
+
+    get_target_property(PROJECT_PACKAGES ${PROJECT_NAME}-settings PACKAGES)
+
+    # Enable testing for each package if requested
+    # We do this after creating the packages so the tests dont need to be ordered
+    if (${PROJECT_NAME_UPPER}_TEST)
+        foreach(PACKAGE IN LISTS PROJECT_PACKAGES)
+            get_target_property(TARGET_PACKAGE_DIR ${PACKAGE} PACKAGE_DIR)
+            if (EXISTS "${TARGET_PACKAGE_DIR}/test")
+                block()
+                    set(CURRENT_SCOPE_PACKAGE ${PACKAGE})
+                    add_subdirectory(${TARGET_PACKAGE_DIR}/test)
+                endblock()
+            endif ()
+        endforeach ()
+    endif ()
+
+    # Everything is added now, so any forwarding header that wasn't written this time is stale
+    prune_forwarding_includes()
+endmacro()
