@@ -22,3 +22,5 @@ define_project(
         cppns # Name
         packages
 )
+
+add_subdirectory(scripts/cppns/test)

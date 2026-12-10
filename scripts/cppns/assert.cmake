@@ -1,5 +1,3 @@
-include(${CMAKE_CURRENT_LIST_DIR}/message.cmake)
-
 function(_ensure_project_scope)
     # Ensure we are in project scope
     if (NOT DEFINED CURRENT_SCOPE_PROJECT)
@@ -76,4 +74,26 @@ function(_ensure_is_not_package LIBRARY_NAME MESSAGE)
     endif ()
 
     _ensure_is_not_target(${LIBRARY_NAME} "Package ${LIBRARY_NAME} exists, but is not a package!")
+endfunction()
+
+function(project_message MESSAGE)
+    if (ARGC GREATER 1)
+        set(TYPE ${MESSAGE})
+        set(MESSAGE ${ARGV1})
+    else ()
+        set(TYPE STATUS)
+    endif ()
+    _ensure_project_scope("Cannot print project message outside of project scope")
+    message(${TYPE} "${CURRENT_SCOPE_PROJECT}: ${MESSAGE}")
+endfunction()
+
+function(package_message MESSAGE)
+    if (ARGC GREATER 1)
+        set(TYPE ${MESSAGE})
+        set(MESSAGE ${ARGV1})
+    else ()
+        set(TYPE STATUS)
+    endif ()
+    _ensure_package_scope("Cannot print package message outside of package scope")
+    message(${TYPE} "${CURRENT_SCOPE_PROJECT} - ${CURRENT_SCOPE_PACKAGE}: ${MESSAGE}")
 endfunction()

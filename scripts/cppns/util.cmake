@@ -21,6 +21,13 @@ macro (_set_target_defaults TARGET_NAME)
     # Set CXX feature version
     target_compile_features(${TARGET_NAME} INTERFACE cxx_std_${CXX_VERSION})
 
+    # The cppns-pch has necessities required for all projects, so it should always be included
+    #if (NOT TARGET cppns-pch)
+    #    project_message(FATAL_ERROR "Cannot find cppns pch, is cppns included?")
+    #endif ()
+
+    #target_link_libraries(${TARGET_NAME} INTERFACE cppns-pch)
+
     # Add precompiled headers from project pch if exists
     if (TARGET ${CURRENT_SCOPE_PROJECT}-pch AND (NOT ${TARGET_NAME} MATCHES ${CURRENT_SCOPE_PROJECT}-pch))
         target_link_libraries(${TARGET_NAME} INTERFACE ${CURRENT_SCOPE_PROJECT}-pch)

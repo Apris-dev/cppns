@@ -1,4 +1,4 @@
-include(${CMAKE_CURRENT_LIST_DIR}/message.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/assert.cmake)
 
 # Removes forwarding headers an earlier configure wrote that this one didn't, like ones from renamed sources or removed packages.
 function(prune_forwarding_includes)
