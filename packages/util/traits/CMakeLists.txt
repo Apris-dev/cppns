@@ -1,3 +1,3 @@
-add_interface_package(cppns-util-traits
+add_interface_package(traits
         include/Comparison.h
 )

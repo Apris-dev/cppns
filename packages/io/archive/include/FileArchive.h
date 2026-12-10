@@ -3,8 +3,8 @@
 #include <cassert>
 #include <cerrno>
 
-#include "PathArchive.h"
-#include "cppns/util/ErrorHandling.h"
+#include "cppns/io/archive/PathArchive.h"
+#include "cppns/util/core/ErrorHandling.h"
 
 #include "cppns/container/Vector.h"
 

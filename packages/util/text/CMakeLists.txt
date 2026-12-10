@@ -1,4 +1,4 @@
-add_interface_package(cppns-util-text
+add_interface_package(text
         include/String.h
 )
 

@@ -3,7 +3,7 @@
 #include <unordered_set>
 #include "SelfAssociativeContainer.h"
 #include "Utils.h"
-#include "cppns/util/InitializerList.h"
+#include "cppns/util/core/InitializerList.h"
 
 template <typename TType>
 struct TSet : TSelfAssociativeContainer<TSet<TType>> {

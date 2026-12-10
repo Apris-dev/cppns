@@ -23,12 +23,3 @@ define_project(
 )
 
 add_subdirectory(packages)
-
-add_library(cppns INTERFACE
-        packages/util/text/test/StringTest.cpp)
-
-get_target_property(CPPNS_PACKAGES cppns-settings PACKAGES)
-
-foreach (PACKAGE IN LISTS CPPNS_PACKAGES)
-    target_link_libraries(cppns INTERFACE ${PACKAGE})
-endforeach ()

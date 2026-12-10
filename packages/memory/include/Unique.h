@@ -294,7 +294,7 @@ struct TUnfurled<TUnique<TType>> {
 	}
 };
 
-#ifndef USING_CPPNS_IO
+#ifndef USING_CPPNS_IO_ARCHIVE
 template<typename TType>
 struct std::hash<TUnique<TType>> {
 	size_t operator()(const TUnique<TType>& obj) const noexcept {

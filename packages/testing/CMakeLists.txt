@@ -6,7 +6,7 @@ if (${USE_BOOTSTRAPPER})
                 TestTrueMain.cpp
         )
 
-        link_package(PUBLIC cppns-util)
+        link_package(PUBLIC cppns-util-core)
         link_package(PUBLIC cppns-io-core)
     endblock()
 
@@ -17,7 +17,7 @@ if (${USE_BOOTSTRAPPER})
                 TestLib.cpp
         )
 
-        link_package(PUBLIC TestTrueMain)
+        link_package(PUBLIC cppns-TestTrueMain)
     endblock()
 
     # TestBootstrap block
@@ -27,6 +27,6 @@ if (${USE_BOOTSTRAPPER})
         )
         add_test(NAME TestBootstrap COMMAND TestBootstrap)
 
-        link_package(PUBLIC TestTrueMain)
+        link_package(PUBLIC cppns-TestTrueMain)
     endblock()
 endif ()

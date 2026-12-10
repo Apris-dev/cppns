@@ -287,7 +287,7 @@ struct TUnfurled<TWeak<TType>> {
 	constexpr static auto get = &TWeak<TType>::get;
 };
 
-#ifndef USING_CPPNS_IO
+#ifndef USING_CPPNS_IO_ARCHIVE
 template<typename TType>
 struct std::hash<TWeak<TType>> {
 	size_t operator()(const TWeak<TType>& obj) const noexcept {

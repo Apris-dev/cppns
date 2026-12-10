@@ -3,8 +3,8 @@
 
 #include "cppns/container/Vector.h"
 #include "cppns/memory/Memory.h"
-#include "cppns/util/Threading.h"
-#include "cppns/util/Pair.h"
+#include "cppns/util/core/Threading.h"
+#include "cppns/util/core/Pair.h"
 
 #include "TestShared.h"
 

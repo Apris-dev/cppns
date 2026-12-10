@@ -22,8 +22,10 @@ function(link_package_test LIBRARY_NAME)
 
     target_link_libraries(${CURRENT_SCOPE_PACKAGE}-${CURRENT_SCOPE_TEST} PRIVATE ${LIBRARY_NAME})
 
+    get_target_property(LIBRARY_PACKAGE_DIR ${LIBRARY_NAME} PACKAGE_DIR)
+
     # Add test directory of the target package as an include directory
-    if (EXISTS "${CMAKE_SOURCE_DIR}/packages/${LIBRARY_NAME}/test")
+    if (EXISTS "${LIBRARY_PACKAGE_DIR}/test")
         target_include_directories(${CURRENT_SCOPE_PACKAGE}-${CURRENT_SCOPE_TEST} PRIVATE "${CMAKE_SOURCE_DIR}/packages/${LIBRARY_NAME}/test")
     endif()
 

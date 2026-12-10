@@ -5,6 +5,11 @@
 # Each group is linked to it's direct children, Ex:
 ## {group1} -> {package0} | {group1} -> {package1}
 ## {group0} -> {group1}
+
+# Each package needs to be inside a group
+# Every group can have a sub-group
+# Every group is a target
+# Every group links to it's children (either sub-groups or packages)
 add_packages(
         cppns
         util

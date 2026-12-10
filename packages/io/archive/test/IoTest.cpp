@@ -5,7 +5,7 @@
 
 #include "cppns/io/archive/PathArchive.h"
 #include "cppns/io/archive/FileArchive.h"
-#include "cppns/util/Threading.h"
+#include "cppns/util/core/Threading.h"
 
 #if USING_WINDOWS
     #include <io.h>

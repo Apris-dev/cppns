@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Container.h"
-#include "cppns/util/Pair.h"
+#include "cppns/util/core/Pair.h"
 
 #include "cppns/io/core/BinaryArchive.h"
 #include "cppns/io/core/StringArchive.h"

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "cppns/memory/Common.h"
-#include "cppns/util/InitializerList.h"
+#include "cppns/util/core/InitializerList.h"
 #include "cppns/memory/Weak.h"
 #include "cppns/memory/Unique.h"
 
@@ -238,7 +238,7 @@ TFrail(TShared<TType>) -> TFrail<typename sstl::EnforceConvertible<TType>::Type>
 template <typename TType>
 TFrail(TWeak<TType>) -> TFrail<typename sstl::EnforceConvertible<TType>::Type>;
 
-#ifndef USING_CPPNS_IO
+#ifndef USING_CPPNS_IO_ARCHIVE
 template<typename TType>
 struct std::hash<TFrail<TType>> {
 	size_t operator()(const TFrail<TType>& obj) const noexcept {

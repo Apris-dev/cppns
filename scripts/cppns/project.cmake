@@ -1,4 +1,5 @@
 include(${CMAKE_CURRENT_LIST_DIR}/message.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/group.cmake)
 
 function(define_project
         PROJECT_NAME
@@ -40,6 +41,15 @@ function(define_project
             PACKAGES ""
             TESTING ${${PROJECT_NAME_UPPER}_TEST}
     )
+
+    # Create empty library to link with children
+    add_library(${PROJECT_NAME} INTERFACE)
+
+    # Set defaults for targets
+    _set_target_defaults(${PROJECT_NAME})
+
+    # Set the scope for this group
+    set(CURRENT_SCOPE_GROUP ${PROJECT_NAME} PARENT_SCOPE)
 
     project_message(STATUS "Using compiler ${CMAKE_CXX_COMPILER_ID} on ${CMAKE_SYSTEM}!")
 

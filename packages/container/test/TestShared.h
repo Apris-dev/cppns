@@ -46,7 +46,7 @@ struct Abstract {
     int id = 0;
 };
 
-#ifndef USING_CPPNS_IO
+#ifndef USING_CPPNS_IO_ARCHIVE
 template<>
 struct std::hash<Abstract> {
     size_t operator()(const Abstract& s) const noexcept {
@@ -95,7 +95,7 @@ struct Parent : Abstract{
     }
 };
 
-#ifndef USING_CPPNS_IO
+#ifndef USING_CPPNS_IO_ARCHIVE
 template<>
 struct std::hash<Parent> {
     size_t operator()(const Parent& s) const noexcept {
@@ -147,7 +147,7 @@ struct SObject : Parent {
     }
 };
 
-#ifndef USING_CPPNS_IO
+#ifndef USING_CPPNS_IO_ARCHIVE
 template<>
 struct std::hash<SObject> {
     size_t operator()(const Parent& s) const noexcept {

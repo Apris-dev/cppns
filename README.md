@@ -37,7 +37,7 @@ target_link_libraries(your_target cppns)
 
 ```
 # Link an individual package.  This can be useful for larger projects that do not need each at once
-target_link_libraries(your_target cppns-util)
+target_link_libraries(your_target cppns-util-core)
 target_link_libraries(your_target cppns-dependencyGraph)
 target_link_libraries(your_target cppns-container)
 ...

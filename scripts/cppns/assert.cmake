@@ -15,8 +15,22 @@ function(_ensure_package_scope MESSAGE)
 endfunction()
 
 function(_ensure_not_package_scope MESSAGE)
-    # Ensure we are in package scope
+    # Ensure we are not in package scope
     if (DEFINED CURRENT_SCOPE_PACKAGE)
+        project_message(FATAL_ERROR ${MESSAGE})
+    endif ()
+endfunction()
+
+function(_ensure_group_scope MESSAGE)
+    # Ensure we are in group scope
+    if (NOT DEFINED CURRENT_SCOPE_GROUP)
+        project_message(FATAL_ERROR ${MESSAGE})
+    endif ()
+endfunction()
+
+function(_ensure_not_group_scope MESSAGE)
+    # Ensure we are not in group scope
+    if (DEFINED CURRENT_SCOPE_GROUP)
         project_message(FATAL_ERROR ${MESSAGE})
     endif ()
 endfunction()
@@ -28,7 +42,21 @@ function(_ensure_test_scope MESSAGE)
     endif ()
 endfunction()
 
+function(_ensure_is_target TARGET_NAME MESSAGE)
+    if (NOT TARGET ${TARGET_NAME})
+        project_message(FATAL_ERROR ${MESSAGE})
+    endif ()
+endfunction()
+
+function(_ensure_is_not_target TARGET_NAME MESSAGE)
+    if (TARGET ${TARGET_NAME})
+        project_message(FATAL_ERROR ${MESSAGE})
+    endif ()
+endfunction()
+
 function(_ensure_is_package LIBRARY_NAME MESSAGE)
+    _ensure_is_target(${LIBRARY_NAME} "Package ${LIBRARY_NAME} is not a target!")
+
     # Get Packages
     get_target_property(PROJECT_PACKAGES ${CURRENT_SCOPE_PROJECT}-settings PACKAGES)
 
@@ -46,4 +74,6 @@ function(_ensure_is_not_package LIBRARY_NAME MESSAGE)
     if (${LIBRARY_NAME} IN_LIST PROJECT_PACKAGES)
         project_message(FATAL_ERROR ${MESSAGE})
     endif ()
+
+    _ensure_is_not_target(${LIBRARY_NAME} "Package ${LIBRARY_NAME} exists, but is not a package!")
 endfunction()

@@ -8,7 +8,7 @@
 #include "cppns/util/conversions/Conversion.h"
 
 #include "cppns/util/traits/Comparison.h"
-#include "cppns/util/ErrorHandling.h"
+#include "cppns/util/core/ErrorHandling.h"
 
 namespace String {
 	using Generic = std::string;

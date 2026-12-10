@@ -1,4 +1,4 @@
-﻿add_interface_package(cppns-container
+﻿add_interface_package(container
         # Base Classes
         include/Container.h
         include/SequenceContainer.h
@@ -36,6 +36,6 @@
         include/Span.h
 )
 
-link_package(INTERFACE cppns-util)
+link_package(INTERFACE cppns-util-core)
 link_package(INTERFACE cppns-util-traits)
 link_package(INTERFACE cppns-io-core)

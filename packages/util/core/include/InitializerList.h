@@ -4,7 +4,7 @@
 #include <initializer_list>
 #include <string>
 
-#ifdef USING_CPPNS_CONVERSIONS
+#ifdef USING_CPPNS_UTIL_CONVERSIONS
 #include "cppns/util/conversions/Conversion.h"
 #endif
 
@@ -25,7 +25,7 @@ namespace sstl {
 template <class TType>
 using TInitializerList = std::initializer_list<TType>;
 
-#ifdef USING_CPPNS_CONVERSIONS
+#ifdef USING_CPPNS_UTIL_CONVERSIONS
 namespace Convert {
     template <class TType>
     requires Convert::is_convertible_v<std::string, TType>

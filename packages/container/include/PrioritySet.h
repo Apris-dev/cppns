@@ -2,7 +2,7 @@
 
 #include <set>
 #include "SelfAssociativeContainer.h"
-#include "cppns/util/InitializerList.h"
+#include "cppns/util/core/InitializerList.h"
 
 template <typename TType>
 requires sutil::is_less_than_comparable_v<TType>

@@ -1,4 +1,4 @@
-add_interface_package(cppns-memory
+add_interface_package(memory
         include/Common.h
         include/Memory.h
         include/Frail.h
@@ -8,7 +8,7 @@ add_interface_package(cppns-memory
         include/Unique.h
 )
 
-link_package(INTERFACE cppns-util)
+link_package(INTERFACE cppns-util-core)
 link_package(INTERFACE cppns-io-core)
 
 # Automatically call init on a type when created

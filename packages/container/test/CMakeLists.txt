@@ -3,7 +3,7 @@
         TestSequenced.cpp
 )
 
-link_package_test(cppns-io)
+link_package_test(cppns-io-archive)
 link_package_test(cppns-memory)
 
 add_package_test(TestAssociative
@@ -11,7 +11,7 @@ add_package_test(TestAssociative
         TestAssociative.cpp
 )
 
-link_package_test(cppns-io)
+link_package_test(cppns-io-archive)
 link_package_test(cppns-memory)
 
 add_package_test(TestSelfAssociative
@@ -19,7 +19,7 @@ add_package_test(TestSelfAssociative
         TestSelfAssociative.cpp
 )
 
-link_package_test(cppns-io)
+link_package_test(cppns-io-archive)
 link_package_test(cppns-memory)
 
 add_package_test(TestItr

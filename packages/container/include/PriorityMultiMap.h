@@ -2,7 +2,7 @@
 
 #include <map>
 #include "AssociativeContainer.h"
-#include "cppns/util/InitializerList.h"
+#include "cppns/util/core/InitializerList.h"
 
 template <typename TKeyType, typename TValueType>
 requires sutil::is_less_than_comparable_v<TKeyType>

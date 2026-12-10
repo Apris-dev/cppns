@@ -2,7 +2,7 @@
 
 #include <list>
 #include "SequenceContainer.h"
-#include "cppns/util/InitializerList.h"
+#include "cppns/util/core/InitializerList.h"
 
 template <typename TType>
 struct TList : TSequenceContainer<TList<TType>> {
