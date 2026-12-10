@@ -2,41 +2,18 @@
 *
 !*/
 
-# Src Files
-!*.cpp
-!*.hpp
-!*.c
-!*.h
-
-# Configuration Files
-!*.yaml
-
-# Scripts
-!*.ps1
-!*.sh
-!*.bat
-
-# Resource Files
-!*.res
-
-# Cmake files
-!CMakeLists.txt
-!CMakePresets.json
-!scripts/ExampleCMakeUserPresets.json
-!*.cmake
-!*.in
-
-# Git
-!.git*
-
 # CLion files
 .idea/
 
 # Build files
 bin/
 
-# vcpkg
-!scripts/vcpkg/example_vcpkg.json
+# Git
+!.git*
+
+# Cmake files
+!CMakeLists.txt
+!CMakePresets.json
 
 # Documentation
-!*.md
+README.md
