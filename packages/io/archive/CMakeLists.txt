@@ -5,13 +5,11 @@ add_interface_package(archive
         include/MemoryArchive.h
 )
 
-public_link(
+public_links(
         PROJECT cppns
         GROUP io
         PACKAGE core
-)
 
-public_link(
         PROJECT cppns
         PACKAGE container
 )

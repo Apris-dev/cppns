@@ -2,17 +2,14 @@
         Test.cpp
 )
 
-private_link(
+private_links(
         PROJECT cppns
         GROUP io
         PACKAGE archive
-)
 
-private_link(
         PROJECT cppns
         PACKAGE memory
-)
-private_link(
+
         PROJECT cppns
         PACKAGE container
 )

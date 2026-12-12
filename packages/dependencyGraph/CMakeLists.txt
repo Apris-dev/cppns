@@ -3,7 +3,7 @@
         include/DependencyGraph.h
 )
 
-public_link(
+public_links(
         PROJECT cppns
         GROUP util
         PACKAGE core

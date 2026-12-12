@@ -91,11 +91,15 @@ function(_resolve_target OUT_TARGET)
         if (NOT "${EXPECTING}" STREQUAL "")
 
             # If we find one of the keywords, throw an error
-            if ("${ARG}" MATCHES "^(PROJECT|GROUP|PACKAGE)$")
+            if ("${ARG}" MATCHES "^(EXTERNAL|PROJECT|GROUP|PACKAGE)$")
                 project_message(FATAL_ERROR "${EXPECTING} needs a name, but was followed by the keyword ${ARG}!")
             endif ()
 
-            if ("${EXPECTING}" STREQUAL "PROJECT")
+            if ("${EXPECTING}" STREQUAL "EXTERNAL")
+                # Should be a real target, set the variable and return
+                set(${OUT_TARGET} ${ARG} PARENT_SCOPE)
+                return()
+            elseif ("${EXPECTING}" STREQUAL "PROJECT")
                 # Found the project
                 set(PARSED_PROJECT ${ARG})
             elseif ("${EXPECTING}" STREQUAL "GROUP")
@@ -111,7 +115,17 @@ function(_resolve_target OUT_TARGET)
         endif ()
 
         # Check for keywords
-        if ("${ARG}" STREQUAL "PROJECT")
+        if ("${ARG}" STREQUAL "EXTERNAL")
+
+            # EXTERNAL must be by itself
+            if (STAGE GREATER 0)
+                project_message(FATAL_ERROR "EXTERNAL must be the first part of the path, and only given once!")
+            endif ()
+
+            # No other project semantics follow an external target
+            set(STAGE 3)
+            set(EXPECTING EXTERNAL)
+        elseif ("${ARG}" STREQUAL "PROJECT")
 
             # PROJECT must be the first input
             if (STAGE GREATER 0)
@@ -174,6 +188,29 @@ function(_resolve_target OUT_TARGET)
     endif ()
 
     set(${OUT_TARGET} ${RESOLVED} PARENT_SCOPE)
+endfunction()
+
+function(_resolve_targets OUT_TARGETS)
+    set(PARSED_ARGS "")
+    set(FOUND_TARGETS "")
+
+    # Loop through all values, if a new project/external target is stated, use the previous values
+    foreach (ARG IN LISTS ARGN)
+        if (NOT "${PARSED_ARGS}" STREQUAL "" AND "${ARG}" MATCHES "^(PROJECT|EXTERNAL)$")
+            _resolve_target(OUT_TARGET ${PARSED_ARGS})
+            list(APPEND FOUND_TARGETS ${OUT_TARGET})
+            set(PARSED_ARGS "")
+        endif ()
+        list(APPEND PARSED_ARGS ${ARG})
+    endforeach ()
+
+    # Send the left over arguments
+    if (NOT "${PARSED_ARGS}" STREQUAL "")
+        _resolve_target(OUT_TARGET ${PARSED_ARGS})
+        list(APPEND FOUND_TARGETS ${OUT_TARGET})
+    endif ()
+
+    set(${OUT_TARGETS} ${FOUND_TARGETS} PARENT_SCOPE)
 endfunction()
 
 function(_add_exec TARGET_NAME)

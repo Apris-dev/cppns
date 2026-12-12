@@ -4,7 +4,7 @@ add_interface_package(conversions
         include/Conversion.h
 )
 
-public_link(
+public_links(
         PROJECT cppns
         GROUP util
         PACKAGE core

@@ -1,4 +1,4 @@
 add_interface_package(Test)
 add_package_test(Test Test.cpp)
 
-private_link(PROJECT cppns)
+private_links(PROJECT cppns)

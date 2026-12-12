@@ -8,13 +8,11 @@ add_interface_package(memory
         include/Unique.h
 )
 
-public_link(
+public_links(
         PROJECT cppns
         GROUP util
         PACKAGE core
-)
 
-public_link(
         PROJECT cppns
         GROUP io
         PACKAGE core

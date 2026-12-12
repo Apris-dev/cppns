@@ -65,21 +65,23 @@ function(_link_to_impl LINK_VISIBILITY)
         project_message(FATAL_ERROR "Attempted to link while not in the scope of a package or test!")
     endif ()
 
-    _resolve_target(LINK_TARGET ${ARGN})
+    _resolve_targets(LINK_TARGETS ${ARGN})
 
-    if ("${SCOPE}" STREQUAL "TEST")
-        _link_test_impl(${LINK_TARGET} ${LINK_VISIBILITY})
-    else()
-        _link_package_impl(${LINK_TARGET} ${LINK_VISIBILITY})
-    endif ()
+    foreach (LINK_TARGET IN LISTS LINK_TARGETS)
+        if ("${SCOPE}" STREQUAL "TEST")
+            _link_test_impl(${LINK_TARGET} ${LINK_VISIBILITY})
+        else()
+            _link_package_impl(${LINK_TARGET} ${LINK_VISIBILITY})
+        endif ()
+    endforeach ()
 
 endfunction()
 
-function(public_link)
+function(public_links)
     _link_to_impl(PUBLIC ${ARGN})
 endfunction()
 
-function(private_link)
+function(private_links)
     _link_to_impl(PRIVATE ${ARGN})
 endfunction()
 

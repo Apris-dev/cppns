@@ -3,12 +3,11 @@
         TestSequenced.cpp
 )
 
-private_link(
+private_links(
         PROJECT cppns
         GROUP io
         PACKAGE archive
-)
-private_link(
+
         PROJECT cppns
         PACKAGE memory
 )
@@ -18,12 +17,11 @@ add_package_test(TestAssociative
         TestAssociative.cpp
 )
 
-private_link(
+private_links(
         PROJECT cppns
         GROUP io
         PACKAGE archive
-)
-private_link(
+
         PROJECT cppns
         PACKAGE memory
 )
@@ -33,12 +31,11 @@ add_package_test(TestSelfAssociative
         TestSelfAssociative.cpp
 )
 
-private_link(
+private_links(
         PROJECT cppns
         GROUP io
         PACKAGE archive
-)
-private_link(
+
         PROJECT cppns
         PACKAGE memory
 )
