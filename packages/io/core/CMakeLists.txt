@@ -9,6 +9,20 @@ add_interface_package(core
         include/Printer.h
 )
 
-link_package(INTERFACE cppns-util-core)
-link_package(INTERFACE cppns-util-conversions)
-link_package(INTERFACE cppns-util-text)
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP util
+        PACKAGE core
+)
+
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP util
+        PACKAGE conversions
+)
+
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP util
+        PACKAGE text
+)

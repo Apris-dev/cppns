@@ -2,5 +2,13 @@ add_interface_package(text
         include/String.h
 )
 
-link_package(INTERFACE cppns-util-conversions)
-link_package(INTERFACE cppns-util-traits)
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP util
+        PACKAGE conversions
+)
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP util
+        PACKAGE traits
+)

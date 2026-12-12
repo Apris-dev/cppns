@@ -18,6 +18,7 @@ macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
 
             # Set the directory of the current package
             PACKAGE_DIR ${CMAKE_CURRENT_SOURCE_DIR}
+            LINKS ""
     )
 
     # Set CXX feature version
@@ -72,6 +73,122 @@ macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
         target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} IS_EMULATED=0)
     endif ()
 endmacro()
+
+function(_resolve_target OUT_TARGET)
+    set(PARSED_PROJECT "")
+    set(PARSED_GROUPS "")
+    set(PARSED_PACKAGE "")
+
+    # The last keyword seen, which still needs its name
+    set(EXPECTING "")
+
+    # How far along the path we are, so order can be enforced
+    set(STAGE 0)
+
+    foreach (ARG IN LISTS ARGN)
+
+        # We are expecting a name after one of the keywords
+        if (NOT "${EXPECTING}" STREQUAL "")
+
+            # If we find one of the keywords, throw an error
+            if ("${ARG}" MATCHES "^(PROJECT|GROUP|PACKAGE)$")
+                project_message(FATAL_ERROR "${EXPECTING} needs a name, but was followed by the keyword ${ARG}!")
+            endif ()
+
+            if ("${EXPECTING}" STREQUAL "PROJECT")
+                # Found the project
+                set(PARSED_PROJECT ${ARG})
+            elseif ("${EXPECTING}" STREQUAL "GROUP")
+                # Append to the list of groups
+                list(APPEND PARSED_GROUPS ${ARG})
+            else ()
+                # Found the package
+                set(PARSED_PACKAGE ${ARG})
+            endif ()
+            set(EXPECTING "")
+
+            continue()
+        endif ()
+
+        # Check for keywords
+        if ("${ARG}" STREQUAL "PROJECT")
+
+            # PROJECT must be the first input
+            if (STAGE GREATER 0)
+                project_message(FATAL_ERROR "PROJECT must be the first part of the path, and only given once!")
+            endif ()
+
+            set(STAGE 1)
+            set(EXPECTING PROJECT)
+        elseif ("${ARG}" STREQUAL "GROUP")
+
+            # Group cannot come after the package
+            if (STAGE GREATER 2)
+                project_message(FATAL_ERROR "GROUP cannot come after PACKAGE!")
+            endif ()
+
+            set(STAGE 2)
+            set(EXPECTING GROUP)
+        elseif ("${ARG}" STREQUAL "PACKAGE")
+
+            # Package must only be declared once
+            if (STAGE GREATER 2)
+                project_message(FATAL_ERROR "PACKAGE must be the last part of the path, and only given once!")
+            endif ()
+
+            set(STAGE 3)
+            set(EXPECTING PACKAGE)
+        else ()
+            project_message(FATAL_ERROR "Unexpected argument '${ARG}', expected PROJECT, GROUP, PACKAGE, PRIVATE, PUBLIC or INTERFACE!")
+        endif ()
+    endforeach ()
+
+    # Can't end on a keyword
+    if (NOT "${EXPECTING}" STREQUAL "")
+        project_message(FATAL_ERROR "${EXPECTING} needs a name!")
+    endif ()
+
+    # Must have a link target, it can be a PROJECT, GROUP, or a PACKAGE
+    if (STAGE LESS 1)
+        project_message(FATAL_ERROR "A link needs at least a PROJECT, GROUP, or a PACKAGE!")
+    endif ()
+
+    # Work out where the path starts from
+    if (NOT "${PARSED_PROJECT}" STREQUAL "")
+        _ensure_is_project(${PARSED_PROJECT} "Project ${PARSED_PROJECT} does not exist!")
+        set(OWNER_PROJECT ${PARSED_PROJECT})
+
+        # Set the resolved target to the project ('cppns')
+        set(RESOLVED ${PARSED_PROJECT})
+
+    # No project was passed through, assume the current scope's project
+    elseif (NOT "${PARSED_GROUPS}" STREQUAL "")
+        set(OWNER_PROJECT ${CURRENT_SCOPE_PROJECT})
+
+        # Set the resolved target to the project ('cppns')
+        set(RESOLVED ${CURRENT_SCOPE_PROJECT})
+
+    # No project or scope was passed through, assume the current scope's project & group
+    else ()
+        _ensure_group_scope("A link to a PACKAGE with no GROUP needs a current group to start from!")
+        set(OWNER_PROJECT ${CURRENT_SCOPE_PROJECT})
+
+        # Set the resolved target to the project ('cppns-util')
+        set(RESOLVED ${CURRENT_SCOPE_GROUP})
+    endif ()
+
+    # Add the group to the resolved target ('cppns' -> 'cppns-util' -> 'cppns-util-core')
+    foreach (GROUP IN LISTS PARSED_GROUPS)
+        set(RESOLVED ${RESOLVED}-${GROUP})
+    endforeach ()
+
+    # Add the package to the resolved target ('cppns-util-core' -> 'cppns-util-core-archive')
+    if (NOT "${PARSED_PACKAGE}" STREQUAL "")
+        set(RESOLVED ${RESOLVED}-${PARSED_PACKAGE})
+    endif ()
+
+    set(${OUT_TARGET} ${RESOLVED} PARENT_SCOPE)
+endfunction()
 
 function(_add_exec TARGET_NAME)
     # MinGW doesn't export symbols from executables even with ENABLE_EXPORTS set to ON, it is unsupported

@@ -36,6 +36,20 @@
         include/Span.h
 )
 
-link_package(INTERFACE cppns-util-core)
-link_package(INTERFACE cppns-util-traits)
-link_package(INTERFACE cppns-io-core)
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP util
+        PACKAGE core
+)
+
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP util
+        PACKAGE traits
+)
+
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP io
+        PACKAGE core
+)

@@ -1,4 +1,5 @@
 include(${CMAKE_CURRENT_LIST_DIR}/assert.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/link.cmake)
 
 # Removes forwarding headers an earlier configure wrote that this one didn't, like ones from renamed sources or removed packages.
 function(prune_forwarding_includes)
@@ -62,6 +63,7 @@ macro(define_project
             CXX_STANDARD ${CMAKE_CXX_STANDARD}
             CXX_STANDARD_REQUIRED ON
             PACKAGES ""
+            TESTS ""
             TESTING ${${PROJECT_NAME_UPPER}_TEST}
     )
 
@@ -106,6 +108,8 @@ macro(define_project
             endif ()
         endforeach ()
     endif ()
+
+    verify_links(${PROJECT_NAME})
 
     # Everything is added now, so any forwarding header that wasn't written this time is stale
     prune_forwarding_includes()

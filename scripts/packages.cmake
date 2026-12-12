@@ -14,4 +14,5 @@ option(CPPNS_VERIFY_HEADERS "Compile every package header on its own, which also
 include(${CMAKE_CURRENT_LIST_DIR}/cppns/project.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/cppns/group.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/cppns/packages.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/cppns/link.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/cppns/testing.cmake)

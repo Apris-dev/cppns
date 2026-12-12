@@ -3,4 +3,8 @@
         include/DependencyGraph.h
 )
 
-link_package(INTERFACE cppns-util-core)
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP util
+        PACKAGE core
+)

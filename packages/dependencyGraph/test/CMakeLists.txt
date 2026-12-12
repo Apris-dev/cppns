@@ -2,6 +2,17 @@
         Test.cpp
 )
 
-link_package_test(cppns-io-archive)
-link_package_test(cppns-memory)
-link_package_test(cppns-container)
+link_to(PRIVATE
+        PROJECT cppns
+        GROUP io
+        PACKAGE archive
+)
+
+link_to(PRIVATE
+        PROJECT cppns
+        PACKAGE memory
+)
+link_to(PRIVATE
+        PROJECT cppns
+        PACKAGE container
+)

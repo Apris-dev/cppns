@@ -1,3 +1,17 @@
+function(get_current_scope OUT_SCOPE)
+    if (DEFINED CURRENT_SCOPE_TEST)
+        set(${OUT_SCOPE} "TEST" PARENT_SCOPE)
+    elseif (DEFINED CURRENT_SCOPE_PACKAGE)
+        set(${OUT_SCOPE} "PACKAGE" PARENT_SCOPE)
+    elseif (DEFINED CURRENT_SCOPE_GROUP)
+        set(${OUT_SCOPE} "GROUP" PARENT_SCOPE)
+    elseif (DEFINED CURRENT_SCOPE_PROJECT)
+        set(${OUT_SCOPE} "PROJECT" PARENT_SCOPE)
+    else ()
+        set(${OUT_SCOPE} "" PARENT_SCOPE)
+    endif ()
+endfunction()
+
 function(_ensure_project_scope)
     # Ensure we are in project scope
     if (NOT DEFINED CURRENT_SCOPE_PROJECT)
@@ -5,10 +19,39 @@ function(_ensure_project_scope)
     endif ()
 endfunction()
 
+function(project_message MESSAGE)
+    if (ARGC GREATER 1)
+        set(TYPE ${MESSAGE})
+        set(MESSAGE ${ARGV1})
+    else ()
+        set(TYPE STATUS)
+    endif ()
+    _ensure_project_scope("Cannot print project message outside of project scope")
+    message(${TYPE} "${CURRENT_SCOPE_PROJECT}: ${MESSAGE}")
+endfunction()
+
 function(_ensure_package_scope MESSAGE)
     # Ensure we are in package scope
     if (NOT DEFINED CURRENT_SCOPE_PACKAGE)
         project_message(FATAL_ERROR ${MESSAGE})
+    endif ()
+endfunction()
+
+function(package_message MESSAGE)
+    if (ARGC GREATER 1)
+        set(TYPE ${MESSAGE})
+        set(MESSAGE ${ARGV1})
+    else ()
+        set(TYPE STATUS)
+    endif ()
+
+    get_current_scope(SCOPE)
+    if ("${SCOPE}" STREQUAL "TEST")
+        message(${TYPE} "${CURRENT_SCOPE_PROJECT} - ${CURRENT_SCOPE_PACKAGE} - ${CURRENT_SCOPE_TEST}: ${MESSAGE}")
+    elseif ("${SCOPE}" STREQUAL "PACKAGE")
+        message(${TYPE} "${CURRENT_SCOPE_PROJECT} - ${CURRENT_SCOPE_PACKAGE}: ${MESSAGE}")
+    else ()
+        project_message(FATAL_ERROR "package_message called outside of package or test scope!")
     endif ()
 endfunction()
 
@@ -62,18 +105,8 @@ function(_ensure_is_project PROJECT_NAME MESSAGE)
     endif ()
 endfunction()
 
-function(_ensure_is_not_project PROJECT_NAME MESSAGE)
-    # Get all projects
-    get_property(PROJECTS GLOBAL PROPERTY CPPNS_PROJECTS)
-
-    # Ensure target project is not in the list
-    if (${PROJECT_NAME} IN_LIST PROJECTS)
-        project_message(FATAL_ERROR ${MESSAGE})
-    endif ()
-endfunction()
-
-function(_ensure_is_in_project PROJECT_NAME LIBRARY_NAME MESSAGE)
-    _ensure_is_project(${PROJECT_NAME} "${PROJECT_NAME} is not a project!")
+function(_ensure_package_is_in_project PROJECT_NAME LIBRARY_NAME MESSAGE)
+    _ensure_is_project(${PROJECT_NAME} ${MESSAGE})
 
     # Get Packages
     get_target_property(PROJECT_PACKAGES ${PROJECT_NAME}-settings PACKAGES)
@@ -84,8 +117,20 @@ function(_ensure_is_in_project PROJECT_NAME LIBRARY_NAME MESSAGE)
     endif ()
 endfunction()
 
+function(_ensure_group_is_in_project PROJECT_NAME GROUP_NAME MESSAGE)
+    _ensure_is_project(${PROJECT_NAME} ${MESSAGE})
+
+    # Get Packages
+    get_target_property(PROJECT_GROUPS ${PROJECT_NAME}-settings GROUPS)
+
+    # Ensure target package is part of the same project
+    if (NOT ${GROUP_NAME} IN_LIST PROJECT_GROUPS)
+        project_message(FATAL_ERROR ${MESSAGE})
+    endif ()
+endfunction()
+
 function(_ensure_is_package LIBRARY_NAME MESSAGE)
-    _ensure_is_target(${LIBRARY_NAME} "Package ${LIBRARY_NAME} is not a target!")
+    _ensure_is_target(${LIBRARY_NAME} ${MESSAGE})
 
     # Get all projects
     get_property(PROJECTS GLOBAL PROPERTY CPPNS_PROJECTS)
@@ -117,26 +162,4 @@ function(_ensure_is_not_package LIBRARY_NAME MESSAGE)
             project_message(FATAL_ERROR ${MESSAGE})
         endif ()
     endforeach ()
-endfunction()
-
-function(project_message MESSAGE)
-    if (ARGC GREATER 1)
-        set(TYPE ${MESSAGE})
-        set(MESSAGE ${ARGV1})
-    else ()
-        set(TYPE STATUS)
-    endif ()
-    _ensure_project_scope("Cannot print project message outside of project scope")
-    message(${TYPE} "${CURRENT_SCOPE_PROJECT}: ${MESSAGE}")
-endfunction()
-
-function(package_message MESSAGE)
-    if (ARGC GREATER 1)
-        set(TYPE ${MESSAGE})
-        set(MESSAGE ${ARGV1})
-    else ()
-        set(TYPE STATUS)
-    endif ()
-    _ensure_package_scope("Cannot print package message outside of package scope")
-    message(${TYPE} "${CURRENT_SCOPE_PROJECT} - ${CURRENT_SCOPE_PACKAGE}: ${MESSAGE}")
 endfunction()

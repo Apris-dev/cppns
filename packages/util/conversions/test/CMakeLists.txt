@@ -2,5 +2,14 @@ add_package_test(ConversionTest
         ConversionTest.cpp
 )
 
-link_package_test(cppns-io-core)
-link_package_test(cppns-util-text)
+link_to(PRIVATE
+        PROJECT cppns
+        GROUP io
+        PACKAGE core
+)
+
+link_to(PRIVATE
+        PROJECT cppns
+        GROUP util
+        PACKAGE text
+)

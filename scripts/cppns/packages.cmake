@@ -287,27 +287,6 @@ function(add_package_executable TARGET_NAME)
     set(CURRENT_SCOPE_PACKAGE ${TARGET_NAME} PARENT_SCOPE)
 endfunction()
 
-# Quickly link two packages together with safety
-function(link_package LINK_LIBRARY_TYPE LINK_LIBRARY_NAME)
-    _ensure_package_scope("Attempted to link package while not in the scope of a package!")
-
-    if (CURRENT_SCOPE_PACKAGE MATCHES "^${LINK_LIBRARY_NAME}-")
-        project_message(FATAL_ERROR "Package ${CURRENT_SCOPE_PACKAGE} cannot link with an ancestor!")
-    endif ()
-
-    #_ensure_is_package(${LINK_LIBRARY_NAME} "Cannot link ${CURRENT_SCOPE_PACKAGE} to ${LINK_LIBRARY_NAME}, Package ${LINK_LIBRARY_NAME} does not exist!")
-
-    # The supported include scopes by the package, always "INTERFACE" for interfaces
-    get_target_property(INCLUDE_SCOPE ${CURRENT_SCOPE_PACKAGE} "${LINK_LIBRARY_TYPE}_INCLUDE_SCOPE")
-
-    # Unset for link types the package doesn't support, like INTERFACE on an executable, or a misspelled type
-    if (NOT INCLUDE_SCOPE)
-        package_message(FATAL_ERROR "Cannot link ${LINK_LIBRARY_NAME} as ${LINK_LIBRARY_TYPE}, ${CURRENT_SCOPE_PACKAGE} doesn't support that link type!")
-    endif ()
-
-    target_link_libraries(${CURRENT_SCOPE_PACKAGE} ${INCLUDE_SCOPE} ${LINK_LIBRARY_NAME})
-endfunction()
-
 # Quickly add an option with a message to a package
 function(package_option OPTION_NAME OPTION_DESCRIPTION OPTION_DEFAULT)
     _ensure_package_scope("Attempted to create a package option while not in the scope of a package!")

@@ -5,5 +5,13 @@ add_interface_package(archive
         include/MemoryArchive.h
 )
 
-link_package(INTERFACE cppns-io-core)
-link_package(INTERFACE cppns-container)
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP io
+        PACKAGE core
+)
+
+link_to(INTERFACE
+        PROJECT cppns
+        PACKAGE container
+)

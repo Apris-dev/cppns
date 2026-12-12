@@ -8,8 +8,17 @@ add_interface_package(memory
         include/Unique.h
 )
 
-link_package(INTERFACE cppns-util-core)
-link_package(INTERFACE cppns-io-core)
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP util
+        PACKAGE core
+)
+
+link_to(INTERFACE
+        PROJECT cppns
+        GROUP io
+        PACKAGE core
+)
 
 # Automatically call init on a type when created
 package_option(MEMORY_INIT "Enable the auto init ability" On)
