@@ -1,5 +1,5 @@
-add_package_executable(Test
-        Test.cpp
-)
+add_interface_package(Test)
 
-target_link_libraries(Test PRIVATE cppns-pch)
+add_package_test(Test Test.cpp)
+
+link_package_test(cppns-pch)

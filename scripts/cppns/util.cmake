@@ -2,9 +2,6 @@ include(${CMAKE_CURRENT_LIST_DIR}/assert.cmake)
 
 # Set target properties and other sorts of variables
 macro (_set_target_defaults TARGET_NAME)
-    # Ensure target is using CXX
-    set_property(TARGET ${TARGET_NAME} PROPERTY LINKER_LANGUAGE CXX)
-
     # Get cpp version from project and set target properties
     get_target_property(CXX_VERSION ${CURRENT_SCOPE_PROJECT}-settings CXX_STANDARD)
 
@@ -13,6 +10,7 @@ macro (_set_target_defaults TARGET_NAME)
             CXX_VISIBILITY_PRESET hidden
             C_VISIBILITY_PRESET hidden
             VISIBILITY_INLINES_HIDDEN YES
+            LINKER_LANGUAGE CXX
             CXX_STANDARD ${CXX_VERSION}
             CXX_STANDARD_REQUIRED ON
             PACKAGE_DIR ${CMAKE_CURRENT_SOURCE_DIR}

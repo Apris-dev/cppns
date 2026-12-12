@@ -71,6 +71,9 @@ macro(define_project
     # Set defaults for targets
     _set_target_defaults(${PROJECT_NAME})
 
+    # Track every project
+    set_property(GLOBAL APPEND PROPERTY CPPNS_PROJECTS ${PROJECT_NAME})
+
     # Set the scope for this group
     set(CURRENT_SCOPE_GROUP ${PROJECT_NAME})
 

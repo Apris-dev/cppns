@@ -52,11 +52,31 @@ function(_ensure_is_not_target TARGET_NAME MESSAGE)
     endif ()
 endfunction()
 
-function(_ensure_is_package LIBRARY_NAME MESSAGE)
-    _ensure_is_target(${LIBRARY_NAME} "Package ${LIBRARY_NAME} is not a target!")
+function(_ensure_is_project PROJECT_NAME MESSAGE)
+    # Get all projects
+    get_property(PROJECTS GLOBAL PROPERTY CPPNS_PROJECTS)
+
+    # Ensure target project is in the list
+    if (NOT ${PROJECT_NAME} IN_LIST PROJECTS)
+        project_message(FATAL_ERROR ${MESSAGE})
+    endif ()
+endfunction()
+
+function(_ensure_is_not_project PROJECT_NAME MESSAGE)
+    # Get all projects
+    get_property(PROJECTS GLOBAL PROPERTY CPPNS_PROJECTS)
+
+    # Ensure target project is not in the list
+    if (${PROJECT_NAME} IN_LIST PROJECTS)
+        project_message(FATAL_ERROR ${MESSAGE})
+    endif ()
+endfunction()
+
+function(_ensure_is_in_project PROJECT_NAME LIBRARY_NAME MESSAGE)
+    _ensure_is_project(${PROJECT_NAME} "${PROJECT_NAME} is not a project!")
 
     # Get Packages
-    get_target_property(PROJECT_PACKAGES ${CURRENT_SCOPE_PROJECT}-settings PACKAGES)
+    get_target_property(PROJECT_PACKAGES ${PROJECT_NAME}-settings PACKAGES)
 
     # Ensure target package is part of the same project
     if (NOT ${LIBRARY_NAME} IN_LIST PROJECT_PACKAGES)
@@ -64,16 +84,39 @@ function(_ensure_is_package LIBRARY_NAME MESSAGE)
     endif ()
 endfunction()
 
+function(_ensure_is_package LIBRARY_NAME MESSAGE)
+    _ensure_is_target(${LIBRARY_NAME} "Package ${LIBRARY_NAME} is not a target!")
+
+    # Get all projects
+    get_property(PROJECTS GLOBAL PROPERTY CPPNS_PROJECTS)
+
+    foreach (PROJECT IN LISTS PROJECTS)
+        # Get Packages
+        get_target_property(PROJECT_PACKAGES ${PROJECT}-settings PACKAGES)
+
+        # If the package is in a project, we can safely return
+        if (${LIBRARY_NAME} IN_LIST PROJECT_PACKAGES)
+            return()
+        endif ()
+    endforeach ()
+
+    project_message(FATAL_ERROR ${MESSAGE})
+endfunction()
+
 function(_ensure_is_not_package LIBRARY_NAME MESSAGE)
-    # Get Packages
-    get_target_property(PROJECT_PACKAGES ${CURRENT_SCOPE_PROJECT}-settings PACKAGES)
+    # Get all projects
+    get_property(PROJECTS GLOBAL PROPERTY CPPNS_PROJECTS)
 
     # Ensure target package is part of the same project
-    if (${LIBRARY_NAME} IN_LIST PROJECT_PACKAGES)
-        project_message(FATAL_ERROR ${MESSAGE})
-    endif ()
+    foreach (PROJECT IN LISTS PROJECTS)
+        # Get Packages
+        get_target_property(PROJECT_PACKAGES ${PROJECT}-settings PACKAGES)
 
-    _ensure_is_not_target(${LIBRARY_NAME} "Package ${LIBRARY_NAME} exists, but is not a package!")
+        # If the package is in a project, throw an error
+        if (${LIBRARY_NAME} IN_LIST PROJECT_PACKAGES)
+            project_message(FATAL_ERROR ${MESSAGE})
+        endif ()
+    endforeach ()
 endfunction()
 
 function(project_message MESSAGE)
