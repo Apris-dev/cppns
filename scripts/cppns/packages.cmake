@@ -117,6 +117,7 @@ macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
 
     # Link parent group with child package
     target_link_libraries(${CURRENT_SCOPE_GROUP} INTERFACE ${TARGET_NAME})
+    set_target_properties(${TARGET_NAME} PROPERTIES PARENT_GROUP ${CURRENT_SCOPE_GROUP})
 
     # Add to list of project packages
     # Prepend to ensure that the lowest dependency is at the bottom
@@ -297,4 +298,4 @@ function(package_option OPTION_NAME OPTION_DESCRIPTION OPTION_DEFAULT)
         package_message(STATUS "${OPTION_NAME} Is On")
         target_compile_definitions(${CURRENT_SCOPE_PACKAGE} INTERFACE ${OPTION_NAME})
     endif()
-endfunction()
+endfunction()

@@ -78,6 +78,7 @@ function(_resolve_target OUT_TARGET)
     set(PARSED_PROJECT "")
     set(PARSED_GROUPS "")
     set(PARSED_PACKAGE "")
+    set(PARSED_EXTERNAL "")
 
     # The last keyword seen, which still needs its name
     set(EXPECTING "")
@@ -96,9 +97,8 @@ function(_resolve_target OUT_TARGET)
             endif ()
 
             if ("${EXPECTING}" STREQUAL "EXTERNAL")
-                # Should be a real target, set the variable and return
-                set(${OUT_TARGET} ${ARG} PARENT_SCOPE)
-                return()
+                # Should be a real target, it is used as is
+                set(PARSED_EXTERNAL ${ARG})
             elseif ("${EXPECTING}" STREQUAL "PROJECT")
                 # Found the project
                 set(PARSED_PROJECT ${ARG})
@@ -112,6 +112,11 @@ function(_resolve_target OUT_TARGET)
             set(EXPECTING "")
 
             continue()
+        endif ()
+
+        # An external target is a single name, so nothing can follow it
+        if (NOT "${PARSED_EXTERNAL}" STREQUAL "")
+            project_message(FATAL_ERROR "EXTERNAL takes a single target name, but ${PARSED_EXTERNAL} was followed by '${ARG}'!")
         endif ()
 
         # Check for keywords
@@ -152,14 +157,22 @@ function(_resolve_target OUT_TARGET)
 
             set(STAGE 3)
             set(EXPECTING PACKAGE)
+        elseif ("${ARG}" MATCHES "^(PRIVATE|PUBLIC|INTERFACE)$")
+            project_message(FATAL_ERROR "${ARG} is not part of a path, the link type comes from the function: use public_links or private_links!")
         else ()
-            project_message(FATAL_ERROR "Unexpected argument '${ARG}', expected PROJECT, GROUP, PACKAGE, PRIVATE, PUBLIC or INTERFACE!")
+            project_message(FATAL_ERROR "Unexpected argument '${ARG}', expected PROJECT, GROUP, PACKAGE or EXTERNAL!")
         endif ()
     endforeach ()
 
     # Can't end on a keyword
     if (NOT "${EXPECTING}" STREQUAL "")
         project_message(FATAL_ERROR "${EXPECTING} needs a name!")
+    endif ()
+
+    # An external target is used as is
+    if (NOT "${PARSED_EXTERNAL}" STREQUAL "")
+        set(${OUT_TARGET} ${PARSED_EXTERNAL} PARENT_SCOPE)
+        return()
     endif ()
 
     # Must have a link target, it can be a PROJECT, GROUP, or a PACKAGE
@@ -170,9 +183,6 @@ function(_resolve_target OUT_TARGET)
     if ("${PARSED_PROJECT}" STREQUAL "")
         project_message(FATAL_ERROR "Resolve target needs a PROJECT!")
     endif ()
-
-    _ensure_is_project(${PARSED_PROJECT} "Project ${PARSED_PROJECT} does not exist!")
-    set(OWNER_PROJECT ${PARSED_PROJECT})
 
     # Set the resolved target to the project ('cppns')
     set(RESOLVED ${PARSED_PROJECT})
@@ -208,6 +218,10 @@ function(_resolve_targets OUT_TARGETS)
     if (NOT "${PARSED_ARGS}" STREQUAL "")
         _resolve_target(OUT_TARGET ${PARSED_ARGS})
         list(APPEND FOUND_TARGETS ${OUT_TARGET})
+    endif ()
+
+    if ("${FOUND_TARGETS}" STREQUAL "")
+        project_message(FATAL_ERROR "A link needs at least one target!")
     endif ()
 
     set(${OUT_TARGETS} ${FOUND_TARGETS} PARENT_SCOPE)

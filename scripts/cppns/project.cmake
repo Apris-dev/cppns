@@ -85,7 +85,7 @@ macro(define_project
     add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
 
     if(USE_FORWARDING_INCLUDES)
-        project_message(STATUS "Forwarding Includes are ENABLED on project ${TARGET_NAME}")
+        project_message(STATUS "Forwarding Includes are ENABLED on project ${PROJECT_NAME}")
     endif()
 
     set(PACKAGE_SCOPE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/${PACKAGE_SUBDIRECTORY}")
@@ -109,8 +109,10 @@ macro(define_project
         endforeach ()
     endif ()
 
-    verify_links(${PROJECT_NAME})
+    # A link can name a target from a project or external library that is added after this one, so check them once the
+    # whole configure is done instead of here
+    cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL verify_links ${PROJECT_NAME})
 
     # Everything is added now, so any forwarding header that wasn't written this time is stale
     prune_forwarding_includes()
-endmacro()
+endmacro()

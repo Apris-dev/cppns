@@ -12,8 +12,8 @@ function(get_current_scope OUT_SCOPE)
     endif ()
 endfunction()
 
-function(_ensure_project_scope)
-    # Ensure we are in project scope
+function(_ensure_project_scope MESSAGE)
+    # Ensure we are in project scope, this can't use project_message since that needs a project to print
     if (NOT DEFINED CURRENT_SCOPE_PROJECT)
         message(FATAL_ERROR "${MESSAGE}")
     endif ()
@@ -162,4 +162,4 @@ function(_ensure_is_not_package LIBRARY_NAME MESSAGE)
             project_message(FATAL_ERROR ${MESSAGE})
         endif ()
     endforeach ()
-endfunction()
+endfunction()

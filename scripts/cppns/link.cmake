@@ -8,11 +8,15 @@ function (_link_package_impl LINK_TARGET LINK_VISIBILITY)
         project_message(FATAL_ERROR "Package ${CURRENT_SCOPE_PACKAGE} cannot link with itself!")
     endif ()
 
-    # A package is inside its ancestors, so linking one would be a cycle
-    string(FIND "${CURRENT_SCOPE_PACKAGE}" "${LINK_TARGET}-" ANCESTOR_POSITION)
-    if (ANCESTOR_POSITION EQUAL 0)
-        project_message(FATAL_ERROR "Package ${CURRENT_SCOPE_PACKAGE} cannot link with its ancestor ${LINK_TARGET}!")
-    endif ()
+    # A package is inside its ancestors, so linking one would be a cycle.
+    # Walk the real parents rather than matching names, 'cppns-test' is not inside 'cppns' even though it starts with it
+    set(ANCESTOR ${CURRENT_SCOPE_GROUP})
+    while (ANCESTOR)
+        if ("${ANCESTOR}" STREQUAL "${LINK_TARGET}")
+            project_message(FATAL_ERROR "Package ${CURRENT_SCOPE_PACKAGE} cannot link with its ancestor ${LINK_TARGET}!")
+        endif ()
+        get_target_property(ANCESTOR ${ANCESTOR} PARENT_GROUP)
+    endwhile ()
 
     # The link type this package supports for the requested one, always INTERFACE for interfaces
     get_target_property(INCLUDE_SCOPE ${CURRENT_SCOPE_PACKAGE} "${LINK_VISIBILITY}_INCLUDE_SCOPE")
@@ -38,15 +42,19 @@ function (_link_test_impl LINK_TARGET LINK_VISIBILITY)
         package_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${TEST_TARGET} doesn't support that link type!")
     endif ()
 
-    _ensure_is_target(${LINK_TARGET} "Test ${TEST_TARGET} tried to link to non-existent target ${LINK_TARGET}")
-
     package_message(STATUS "Linked To: ${INCLUDE_SCOPE} ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
     target_link_libraries(${TEST_TARGET} ${INCLUDE_SCOPE} ${LINK_TARGET})
 
-    # Add the test directory of the linked package as an include directory, groups have no directory of their own
-    get_target_property(LINK_PACKAGE_DIR ${LINK_TARGET} PACKAGE_DIR)
-    if (LINK_PACKAGE_DIR AND EXISTS "${LINK_PACKAGE_DIR}/test")
-        target_include_directories(${TEST_TARGET} ${INCLUDE_SCOPE} "${LINK_PACKAGE_DIR}/test")
+    # Append the link for the verification check
+    set_property(TARGET ${TEST_TARGET} APPEND PROPERTY LINKS ${LINK_TARGET})
+
+    # Add the test directory of the linked package as an include directory, groups have no directory of their own.
+    # A target that is added later (another project or an external target) can't be looked at yet, so it is skipped
+    if (TARGET ${LINK_TARGET})
+        get_target_property(LINK_PACKAGE_DIR ${LINK_TARGET} PACKAGE_DIR)
+        if (LINK_PACKAGE_DIR AND EXISTS "${LINK_PACKAGE_DIR}/test")
+            target_include_directories(${TEST_TARGET} ${INCLUDE_SCOPE} "${LINK_PACKAGE_DIR}/test")
+        endif ()
     endif ()
 endfunction()
 
@@ -85,21 +93,31 @@ function(private_links)
     _link_to_impl(PRIVATE ${ARGN})
 endfunction()
 
+# Makes sure everything linked through public_links and private_links is a real target.
+# A link can name something that doesn't exist yet (a project or external target that is added later), so define_project
+# defers this until the whole configure is done. It runs outside any project scope, so it only uses plain messages.
 function(verify_links PROJECT_NAME)
 
-    project_message("Verifying Links are proper...")
+    message(STATUS "${PROJECT_NAME}: Verifying Links are proper...")
 
-    # Get Packages
+    # Both packages and tests record their links
     get_target_property(PROJECT_PACKAGES ${PROJECT_NAME}-settings PACKAGES)
+    get_target_property(PROJECT_TESTS ${PROJECT_NAME}-settings TESTS)
 
-    # Loop through each test and make sure their links exist
-    foreach (PACKAGE IN LISTS PROJECT_PACKAGES)
-        get_target_property(PACKAGE_LINKS ${PACKAGE} LINKS)
-        foreach (LINK IN LISTS PACKAGE_LINKS)
-            _ensure_is_target(${LINK} "Package ${PACKAGE} tried to link to non-existent target ${LINK}")
+    set(MISSING_LINKS 0)
+    foreach (SOURCE IN LISTS PROJECT_PACKAGES PROJECT_TESTS)
+        get_target_property(SOURCE_LINKS ${SOURCE} LINKS)
+        foreach (LINK IN LISTS SOURCE_LINKS)
+            if (NOT TARGET ${LINK})
+                # Keep going so every missing link is reported by a single configure
+                message(SEND_ERROR "${PROJECT_NAME}: ${SOURCE} tried to link to non-existent target ${LINK}")
+                math(EXPR MISSING_LINKS "${MISSING_LINKS} + 1")
+            endif ()
         endforeach ()
     endforeach ()
 
-    project_message("All Links Checked!")
+    if (MISSING_LINKS EQUAL 0)
+        message(STATUS "${PROJECT_NAME}: All Links Checked!")
+    endif ()
 
-endfunction()
+endfunction()

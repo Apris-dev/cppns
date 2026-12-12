@@ -1,6 +1,6 @@
 include(${CMAKE_CURRENT_LIST_DIR}/util.cmake)
 
-#TODO: replace add_packages with this
+# Creates a group inside the current group (the project is the root group)
 function(add_group GROUP_NAME)
     _ensure_project_scope("Group ${GROUP_NAME} must be created in project scope!")
     _ensure_not_package_scope("Group ${GROUP_NAME} was created in the scope of a package!")
@@ -13,6 +13,9 @@ function(add_group GROUP_NAME)
 
     # Create empty library to link with children
     add_library(${GROUP_TARGET} INTERFACE)
+
+    # Remember the parent, so a package can tell which groups it is inside of without matching names
+    set_target_properties(${GROUP_TARGET} PROPERTIES PARENT_GROUP ${CURRENT_SCOPE_GROUP})
 
     # Link parent group with child group (current group)
     target_link_libraries(${CURRENT_SCOPE_GROUP} INTERFACE ${GROUP_TARGET})
