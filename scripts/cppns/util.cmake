@@ -153,29 +153,15 @@ function(_resolve_target OUT_TARGET)
         project_message(FATAL_ERROR "A link needs at least a PROJECT, GROUP, or a PACKAGE!")
     endif ()
 
-    # Work out where the path starts from
-    if (NOT "${PARSED_PROJECT}" STREQUAL "")
-        _ensure_is_project(${PARSED_PROJECT} "Project ${PARSED_PROJECT} does not exist!")
-        set(OWNER_PROJECT ${PARSED_PROJECT})
-
-        # Set the resolved target to the project ('cppns')
-        set(RESOLVED ${PARSED_PROJECT})
-
-    # No project was passed through, assume the current scope's project
-    elseif (NOT "${PARSED_GROUPS}" STREQUAL "")
-        set(OWNER_PROJECT ${CURRENT_SCOPE_PROJECT})
-
-        # Set the resolved target to the project ('cppns')
-        set(RESOLVED ${CURRENT_SCOPE_PROJECT})
-
-    # No project or scope was passed through, assume the current scope's project & group
-    else ()
-        _ensure_group_scope("A link to a PACKAGE with no GROUP needs a current group to start from!")
-        set(OWNER_PROJECT ${CURRENT_SCOPE_PROJECT})
-
-        # Set the resolved target to the project ('cppns-util')
-        set(RESOLVED ${CURRENT_SCOPE_GROUP})
+    if ("${PARSED_PROJECT}" STREQUAL "")
+        project_message(FATAL_ERROR "Resolve target needs a PROJECT!")
     endif ()
+
+    _ensure_is_project(${PARSED_PROJECT} "Project ${PARSED_PROJECT} does not exist!")
+    set(OWNER_PROJECT ${PARSED_PROJECT})
+
+    # Set the resolved target to the project ('cppns')
+    set(RESOLVED ${PARSED_PROJECT})
 
     # Add the group to the resolved target ('cppns' -> 'cppns-util' -> 'cppns-util-core')
     foreach (GROUP IN LISTS PARSED_GROUPS)

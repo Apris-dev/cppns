@@ -2,7 +2,7 @@ add_package_test(ArchTest
         ArchTest.cpp
 )
 
-link_to(PRIVATE
+private_link(
         PROJECT cppns
         GROUP io
 )
@@ -11,7 +11,7 @@ add_package_test(IoTest
         IoTest.cpp
 )
 
-link_to(PRIVATE
+private_link(
         PROJECT cppns
         GROUP util
         PACKAGE core

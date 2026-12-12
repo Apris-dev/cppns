@@ -9,19 +9,19 @@ add_interface_package(core
         include/Printer.h
 )
 
-link_to(INTERFACE
+public_link(
         PROJECT cppns
         GROUP util
         PACKAGE core
 )
 
-link_to(INTERFACE
+public_link(
         PROJECT cppns
         GROUP util
         PACKAGE conversions
 )
 
-link_to(INTERFACE
+public_link(
         PROJECT cppns
         GROUP util
         PACKAGE text

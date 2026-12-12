@@ -6,12 +6,12 @@ if (${USE_BOOTSTRAPPER})
                 TestTrueMain.cpp
         )
 
-        link_to(PUBLIC
+        public_link(
                 PROJECT cppns
                 GROUP util
                 PACKAGE core
         )
-        link_to(PUBLIC
+        public_link(
                 PROJECT cppns
                 GROUP io
                 PACKAGE core
@@ -25,7 +25,7 @@ if (${USE_BOOTSTRAPPER})
                 TestLib.cpp
         )
 
-        link_to(PUBLIC
+        public_link(
                 PROJECT cppns
                 PACKAGE TestTrueMain
         )
@@ -38,7 +38,7 @@ if (${USE_BOOTSTRAPPER})
         )
         add_test(NAME TestBootstrap COMMAND TestBootstrap)
 
-        link_to(PUBLIC
+        public_link(
                 PROJECT cppns
                 PACKAGE TestTrueMain
         )

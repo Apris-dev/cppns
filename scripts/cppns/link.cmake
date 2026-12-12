@@ -51,7 +51,7 @@ function (_link_test_impl LINK_TARGET LINK_VISIBILITY)
 endfunction()
 
 # Links the current package to a package or group
-function(link_to LINK_VISIBILITY)
+function(_link_to_impl LINK_VISIBILITY)
 
     # Must be an Interface, Public, or Private Link
     if (NOT "${LINK_VISIBILITY}" MATCHES "^(INTERFACE|PUBLIC|PRIVATE)$")
@@ -73,6 +73,14 @@ function(link_to LINK_VISIBILITY)
         _link_package_impl(${LINK_TARGET} ${LINK_VISIBILITY})
     endif ()
 
+endfunction()
+
+function(public_link)
+    _link_to_impl(PUBLIC ${ARGN})
+endfunction()
+
+function(private_link)
+    _link_to_impl(PRIVATE ${ARGN})
 endfunction()
 
 function(verify_links PROJECT_NAME)

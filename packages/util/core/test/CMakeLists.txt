@@ -2,11 +2,11 @@
         ThreadedTest.cpp
 )
 
-link_to(PRIVATE
+private_link(
         PROJECT cppns
         PACKAGE container
 )
-link_to(PRIVATE
+private_link(
         PROJECT cppns
         PACKAGE memory
 )

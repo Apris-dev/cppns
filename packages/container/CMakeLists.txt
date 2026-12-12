@@ -36,19 +36,19 @@
         include/Span.h
 )
 
-link_to(INTERFACE
+public_link(
         PROJECT cppns
         GROUP util
         PACKAGE core
 )
 
-link_to(INTERFACE
+public_link(
         PROJECT cppns
         GROUP util
         PACKAGE traits
 )
 
-link_to(INTERFACE
+public_link(
         PROJECT cppns
         GROUP io
         PACKAGE core
