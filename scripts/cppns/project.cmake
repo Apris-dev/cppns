@@ -68,9 +68,6 @@ macro(define_project
     # Create empty library to link with children
     add_library(${PROJECT_NAME} INTERFACE)
 
-    # Set defaults for targets
-    _set_target_defaults(${PROJECT_NAME})
-
     # Track every project
     set_property(GLOBAL APPEND PROPERTY CPPNS_PROJECTS ${PROJECT_NAME})
 

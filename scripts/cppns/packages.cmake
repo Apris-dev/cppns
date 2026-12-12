@@ -115,9 +115,6 @@ macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
     string(TOUPPER ${MACRO_NAME} MACRO_NAME)
     target_compile_definitions(${TARGET_NAME} INTERFACE USING_${MACRO_NAME})
 
-    # Set defaults for targets
-    _set_target_defaults(${TARGET_NAME})
-
     # Link parent group with child package
     target_link_libraries(${CURRENT_SCOPE_GROUP} INTERFACE ${TARGET_NAME})
 
@@ -135,12 +132,14 @@ function(add_interface_package TARGET_NAME)
     set(PACKAGE_TARGET ${CURRENT_SCOPE_GROUP}-${TARGET_NAME})
     _add_package_impl(${PACKAGE_TARGET} INTERFACE ${ARGN})
 
-    # Interfaces can't have private includes
     set_target_properties(${PACKAGE_TARGET} PROPERTIES
             INTERFACE_INCLUDE_SCOPE "INTERFACE"
             PUBLIC_INCLUDE_SCOPE "INTERFACE"
             PRIVATE_INCLUDE_SCOPE "INTERFACE"
     )
+
+    # Set defaults for targets
+    _set_target_defaults(${PACKAGE_TARGET} INTERFACE)
 
     _add_header_verification(${PACKAGE_TARGET} ${ARGN})
 
@@ -171,6 +170,9 @@ function(add_static_package TARGET_NAME)
             PUBLIC_INCLUDE_SCOPE "PUBLIC"
             PRIVATE_INCLUDE_SCOPE "PRIVATE"
     )
+
+    # Set defaults for targets
+    _set_target_defaults(${PACKAGE_TARGET} PUBLIC)
 
     _add_header_verification(${PACKAGE_TARGET} ${ARGN})
 
@@ -206,6 +208,9 @@ function(add_shared_package TARGET_NAME)
             PRIVATE_INCLUDE_SCOPE "PRIVATE"
     )
 
+    # Set defaults for targets
+    _set_target_defaults(${PACKAGE_TARGET} PUBLIC)
+
     _add_header_verification(${PACKAGE_TARGET} ${ARGN})
 
     # Include Headers for this package
@@ -236,6 +241,16 @@ function(add_project_precompiled_package)
     _ensure_is_not_package(${TARGET_NAME} "Precompiled Package ${TARGET_NAME} already exists!")
 
     _add_package_impl(${TARGET_NAME} INTERFACE)
+
+    set_target_properties(${TARGET_NAME} PROPERTIES
+            INTERFACE_INCLUDE_SCOPE "INTERFACE"
+            PUBLIC_INCLUDE_SCOPE "INTERFACE"
+            PRIVATE_INCLUDE_SCOPE "INTERFACE"
+    )
+
+    # Set defaults for targets
+    _set_target_defaults(${TARGET_NAME} INTERFACE)
+
     target_precompile_headers(${TARGET_NAME} INTERFACE ${ARGN})
 endfunction()
 
@@ -255,18 +270,18 @@ function(add_package_executable TARGET_NAME)
         add_dependencies(${TARGET_NAME} ${PACKAGE})
     endforeach ()
 
-    # Set defaults for targets
-    _set_target_defaults(${TARGET_NAME})
-
-    # Add to list of project packages
-    # Prepend to ensure that the lowest dependency is at the bottom
-    set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
-
     # On an interface link, nothing links to an executable, so an INTERFACE link would only drop the dependency from the executable itself
     set_target_properties(${TARGET_NAME} PROPERTIES
             PUBLIC_INCLUDE_SCOPE "PUBLIC"
             PRIVATE_INCLUDE_SCOPE "PRIVATE"
     )
+
+    # Set defaults for targets
+    _set_target_defaults(${TARGET_NAME} PUBLIC)
+
+    # Add to list of project packages
+    # Prepend to ensure that the lowest dependency is at the bottom
+    set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
 
     # Set the package of the current scope
     set(CURRENT_SCOPE_PACKAGE ${TARGET_NAME} PARENT_SCOPE)

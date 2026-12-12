@@ -14,9 +14,6 @@ function(add_group GROUP_NAME)
     # Create empty library to link with children
     add_library(${GROUP_TARGET} INTERFACE)
 
-    # Set defaults for targets
-    _set_target_defaults(${GROUP_TARGET})
-
     # Link parent group with child group (current group)
     target_link_libraries(${CURRENT_SCOPE_GROUP} INTERFACE ${GROUP_TARGET})
 

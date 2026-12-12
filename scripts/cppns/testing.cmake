@@ -8,6 +8,14 @@ function(add_package_test TEST_NAME)
     _add_exec(${CURRENT_SCOPE_PACKAGE}-${TEST_NAME} ${ARGN})
     target_link_libraries(${CURRENT_SCOPE_PACKAGE}-${TEST_NAME} PRIVATE ${CURRENT_SCOPE_PACKAGE})
 
+    # On an interface link, nothing links to an executable, so an INTERFACE link would only drop the dependency from the executable itself
+    set_target_properties(${CURRENT_SCOPE_PACKAGE}-${TEST_NAME} PROPERTIES
+            PUBLIC_INCLUDE_SCOPE "PUBLIC"
+            PRIVATE_INCLUDE_SCOPE "PRIVATE"
+    )
+
+    _set_target_defaults(${CURRENT_SCOPE_PACKAGE}-${TEST_NAME} PUBLIC)
+
     # Add CTest
     add_test(NAME ${CURRENT_SCOPE_PACKAGE}-${TEST_NAME} COMMAND ${CURRENT_SCOPE_PACKAGE}-${TEST_NAME})
 
@@ -26,7 +34,7 @@ function(link_package_test LIBRARY_NAME)
 
     # Add test directory of the target package as an include directory
     if (EXISTS "${LIBRARY_PACKAGE_DIR}/test")
-        target_include_directories(${CURRENT_SCOPE_PACKAGE}-${CURRENT_SCOPE_TEST} PRIVATE "${CMAKE_SOURCE_DIR}/packages/${LIBRARY_NAME}/test")
+        target_include_directories(${CURRENT_SCOPE_PACKAGE}-${CURRENT_SCOPE_TEST} PRIVATE "${LIBRARY_PACKAGE_DIR}/test")
     endif()
 
 endfunction()

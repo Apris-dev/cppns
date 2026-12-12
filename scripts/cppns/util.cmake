@@ -1,34 +1,39 @@
 include(${CMAKE_CURRENT_LIST_DIR}/assert.cmake)
 
 # Set target properties and other sorts of variables
-macro (_set_target_defaults TARGET_NAME)
+macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
     # Get cpp version from project and set target properties
     get_target_property(CXX_VERSION ${CURRENT_SCOPE_PROJECT}-settings CXX_STANDARD)
 
-    # Set default presets to hidden for MSVC-like behavior
     set_target_properties(${TARGET_NAME} PROPERTIES
+            # Set default presets to hidden for MSVC-like behavior
             CXX_VISIBILITY_PRESET hidden
             C_VISIBILITY_PRESET hidden
             VISIBILITY_INLINES_HIDDEN YES
+
+            # Set CXX and CXX Standards
             LINKER_LANGUAGE CXX
             CXX_STANDARD ${CXX_VERSION}
             CXX_STANDARD_REQUIRED ON
+
+            # Set the directory of the current package
             PACKAGE_DIR ${CMAKE_CURRENT_SOURCE_DIR}
     )
 
     # Set CXX feature version
+    # This requires anything that links to this target to have at least CXX_VERSION
     target_compile_features(${TARGET_NAME} INTERFACE cxx_std_${CXX_VERSION})
 
     # The cppns-pch has necessities required for all projects, so it should always be included
-    #if (NOT TARGET cppns-pch)
-    #    project_message(FATAL_ERROR "Cannot find cppns pch, is cppns included?")
-    #endif ()
+    if (NOT TARGET cppns-pch)
+        project_message(FATAL_ERROR "Cannot find cppns pch, is cppns included?")
+    endif ()
 
-    #target_link_libraries(${TARGET_NAME} INTERFACE cppns-pch)
+    target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} cppns-pch)
 
     # Add precompiled headers from project pch if exists
     if (TARGET ${CURRENT_SCOPE_PROJECT}-pch AND (NOT ${TARGET_NAME} MATCHES ${CURRENT_SCOPE_PROJECT}-pch))
-        target_link_libraries(${TARGET_NAME} INTERFACE ${CURRENT_SCOPE_PROJECT}-pch)
+        target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} ${CURRENT_SCOPE_PROJECT}-pch)
     endif ()
 
     # This tells other libraries that this target has been linked downstream to enable cross-package compatibility without hard requirements
@@ -36,27 +41,32 @@ macro (_set_target_defaults TARGET_NAME)
     target_compile_definitions(${TARGET_NAME} INTERFACE USING_${UPPER_PROJECT_NAME})
 
     # If config is using the predefined cmake 'Debug' type, add a definition USING_DEBUG
-    target_compile_definitions(${TARGET_NAME} INTERFACE
+    target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE}
             $<$<CONFIG:Debug>:USING_DEBUG>
     )
 
     # Get the top level source directory, can be used to determine the executable directory from a build environment
-
     set(DEBUG_ROOT_DIR ${CMAKE_SOURCE_DIR})
     set(DEBUG_BINARY_ROOT_DIR ${CMAKE_BINARY_DIR})
     if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
         string(REPLACE "/" "\\\\" DEBUG_ROOT_DIR "${DEBUG_ROOT_DIR}")
         string(REPLACE "/" "\\\\" DEBUG_BINARY_ROOT_DIR "${DEBUG_BINARY_ROOT_DIR}")
     endif()
-    target_compile_definitions(${TARGET_NAME} INTERFACE DEBUG_ROOT_DIR="${DEBUG_ROOT_DIR}")
+    target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} DEBUG_ROOT_DIR="${DEBUG_ROOT_DIR}")
 
     # Get the top level binary directory, can be used to determine the where the binary is and where the source is.
-    target_compile_definitions(${TARGET_NAME} INTERFACE DEBUG_BINARY_ROOT_DIR="${DEBUG_BINARY_ROOT_DIR}")
+    target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} DEBUG_BINARY_ROOT_DIR="${DEBUG_BINARY_ROOT_DIR}")
+
+    if (CMAKE_CROSSCOMPILING)
+        target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} IS_CROSSCOMPILING=1)
+    else ()
+        target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} IS_CROSSCOMPILING=0)
+    endif ()
 
     if (DEFINED CMAKE_CROSSCOMPILING_EMULATOR)
-        target_compile_definitions(${TARGET_NAME} INTERFACE IS_EMULATED=1)
+        target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} IS_EMULATED=1)
     else ()
-        target_compile_definitions(${TARGET_NAME} INTERFACE IS_EMULATED=0)
+        target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} IS_EMULATED=0)
     endif ()
 endmacro()
 
@@ -79,6 +89,8 @@ function(_add_exec TARGET_NAME)
                     ${ARGN}
                     ${CMAKE_BINARY_DIR}/Bootstrapper.cpp
             )
+
+            # Allows run() to be exported from an executable
             set_property(TARGET ${TARGET_NAME} PROPERTY
                     ENABLE_EXPORTS ON
             )
