@@ -29,16 +29,19 @@ macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
         project_message(FATAL_ERROR "Cannot find cppns pch, is cppns included?")
     endif ()
 
-    target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} cppns-pch)
+    if (NOT ${TARGET_NAME} STREQUAL cppns-pch)
+        target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} cppns-pch)
+    endif ()
 
     # Add precompiled headers from project pch if exists
-    if (TARGET ${CURRENT_SCOPE_PROJECT}-pch AND (NOT ${TARGET_NAME} MATCHES ${CURRENT_SCOPE_PROJECT}-pch))
+    if (TARGET ${CURRENT_SCOPE_PROJECT}-pch AND (NOT ${TARGET_NAME} STREQUAL ${CURRENT_SCOPE_PROJECT}-pch))
         target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} ${CURRENT_SCOPE_PROJECT}-pch)
     endif ()
 
     # This tells other libraries that this target has been linked downstream to enable cross-package compatibility without hard requirements
-    string(TOUPPER ${CURRENT_SCOPE_PROJECT} UPPER_PROJECT_NAME)
-    target_compile_definitions(${TARGET_NAME} INTERFACE USING_${UPPER_PROJECT_NAME})
+    string(REPLACE "-" "_" MACRO_NAME ${CURRENT_SCOPE_PROJECT})
+    string(TOUPPER ${MACRO_NAME} MACRO_NAME)
+    target_compile_definitions(${TARGET_NAME} INTERFACE USING_${MACRO_NAME})
 
     # If config is using the predefined cmake 'Debug' type, add a definition USING_DEBUG
     target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE}
