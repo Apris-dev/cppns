@@ -1,0 +1,15 @@
+add_interface_package(core
+        include/Math.h
+        include/Vec.h
+        include/Mat.h
+)
+
+public_links(
+        PROJECT cppns
+        GROUP util
+        PACKAGE core
+
+        PROJECT cppns
+        GROUP util
+        PACKAGE traits
+)

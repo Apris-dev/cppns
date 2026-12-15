@@ -1,5 +1,6 @@
 add_subdirectory(cppns)
 add_subdirectory(util)
+add_subdirectory(math)
 add_subdirectory(memory)
 add_subdirectory(container)
 add_subdirectory(io)

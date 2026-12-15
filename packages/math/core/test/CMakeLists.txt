@@ -1,0 +1,17 @@
+add_package_test(MathTest
+        MathTest.cpp
+)
+
+private_links(
+        PROJECT cppns
+        GROUP io
+        PACKAGE core
+)
+
+add_package_test(VecTest
+        VecTest.cpp
+)
+
+add_package_test(MatTest
+        MatTest.cpp
+)
