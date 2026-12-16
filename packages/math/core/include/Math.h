@@ -186,7 +186,7 @@ namespace Math {
         for (int i = 0; i < 64; ++i) {
             const TType next = TType(0.5) * (current + value / current);
 
-            // Converged, or rounding is bouncing between two neighbouring values
+            // Converged, or rounding is bouncing between two neighboring values
             if (next == current || next == previous) {
                 current = min(current, next);
                 break;

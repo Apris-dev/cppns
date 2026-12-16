@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include "cppns/math/core/Math.h"
 
 /*
@@ -19,7 +21,11 @@ protected:
 
 template <Is::Arithmetic TType>
 struct TVecStorage<1, TType> {
-    TType x{};
+    union {
+        TType x{};
+        TType r;
+        TType u;
+    };
 
 protected:
     [[nodiscard]] constexpr TType& component(size_t) { return x; }
@@ -28,8 +34,17 @@ protected:
 
 template <Is::Arithmetic TType>
 struct TVecStorage<2, TType> {
-    TType x{};
-    TType y{};
+    union {
+        TType x{};
+        TType r;
+        TType u;
+    };
+
+    union {
+        TType y{};
+        TType g;
+        TType v;
+    };
 
 protected:
     [[nodiscard]] constexpr TType& component(const size_t inIndex) { return inIndex == 0 ? x : y; }
@@ -38,9 +53,22 @@ protected:
 
 template <Is::Arithmetic TType>
 struct TVecStorage<3, TType> {
-    TType x{};
-    TType y{};
-    TType z{};
+    union {
+        TType x{};
+        TType r;
+        TType u;
+    };
+
+    union {
+        TType y{};
+        TType g;
+        TType v;
+    };
+
+    union {
+        TType z{};
+        TType b;
+    };
 
 protected:
     [[nodiscard]] constexpr TType& component(const size_t inIndex) {
@@ -62,10 +90,27 @@ protected:
 
 template <Is::Arithmetic TType>
 struct TVecStorage<4, TType> {
-    TType x{};
-    TType y{};
-    TType z{};
-    TType w{};
+    union {
+        TType x{};
+        TType r;
+        TType u;
+    };
+
+    union {
+        TType y{};
+        TType g;
+        TType v;
+    };
+
+    union {
+        TType z{};
+        TType b;
+    };
+
+    union {
+        TType w{};
+        TType a;
+    };
 
 protected:
     [[nodiscard]] constexpr TType& component(const size_t inIndex) {
@@ -87,13 +132,56 @@ protected:
     }
 };
 
+// A string literal that can be used as a template argument, e.g. vec.swizzle<"xyz">()
+template <size_t TLength>
+struct TSwizzleMask {
+    // TLength includes the null terminator
+    char mLetters[TLength]{};
+
+    constexpr TSwizzleMask(const char (&inLetters)[TLength]) {
+        for (size_t i = 0; i < TLength; ++i) {
+            mLetters[i] = inLetters[i];
+        }
+    }
+};
+
+namespace Vec::Swizzle {
+
+    inline constexpr size_t invalidIndex = static_cast<size_t>(-1);
+
+    // The component a swizzle letter refers to: x/r = 0, y/g = 1, z/b = 2, w/a = 3
+    [[nodiscard]] constexpr size_t getIndex(const char inLetter) {
+        switch (inLetter) {
+            case 'x': case 'r': case 'u': return 0;
+            case 'y': case 'g': case 'v': return 1;
+            case 'z': case 'b': return 2;
+            case 'w': case 'a': return 3;
+            default: return invalidIndex;
+        }
+    }
+
+    // A mask needs at least two letters, and every letter must exist in a vector with inSize components
+    template <size_t TLength>
+    [[nodiscard]] constexpr bool isValid(const TSwizzleMask<TLength>& inMask, const size_t inSize) {
+        if (TLength < 3) {
+            return false;
+        }
+        for (size_t i = 0; i < TLength - 1; ++i) {
+            if (getIndex(inMask.mLetters[i]) >= inSize) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
 template <size_t TSize, Is::Arithmetic TType>
 requires (TSize > 0)
 struct TVec : TVecStorage<TSize, TType> {
 
     using ValueType = TType;
 
-    [[nodiscard]] static constexpr size_t size() { return TSize; }
+    [[nodiscard]] static constexpr size_t getSize() { return TSize; }
 
     /*
      * Construction
@@ -156,6 +244,25 @@ struct TVec : TVecStorage<TSize, TType> {
     }
 
     /*
+     * Swizzling. Returns a new vector, so the result can't be assigned to. Components can repeat and the result can be
+     * any size of two or more (a single component is just v.x).
+     */
+
+    // By index, e.g. TVec3{1, 2, 3}.swizzle<2, 1, 0>() is TVec3{3, 2, 1}
+    template <size_t... TIndices>
+    requires (sizeof...(TIndices) > 1 && ((TIndices < TSize) && ...))
+    [[nodiscard]] constexpr TVec<sizeof...(TIndices), TType> swizzle() const {
+        return TVec<sizeof...(TIndices), TType>{this->component(TIndices)...};
+    }
+
+    // By letter, e.g. TVec3{1, 2, 3}.swizzle<"zyx">() is TVec3{3, 2, 1}. Letters are xyzw or rgba and can be mixed.
+    template <TSwizzleMask TLetters>
+    requires (Vec::Swizzle::isValid(TLetters, TSize))
+    [[nodiscard]] constexpr auto swizzle() const {
+        return swizzleByLetters<TLetters>(std::make_index_sequence<sizeof(TLetters.mLetters) - 1>{});
+    }
+
+    /*
      * Component-wise arithmetic
      */
 
@@ -206,6 +313,12 @@ struct TVec : TVecStorage<TSize, TType> {
     }
 
 private:
+    // Turns each letter of the mask into its component index and forwards to the index version of swizzle
+    template <TSwizzleMask TLetters, size_t... TPositions>
+    [[nodiscard]] constexpr auto swizzleByLetters(std::index_sequence<TPositions...>) const {
+        return swizzle<Vec::Swizzle::getIndex(TLetters.mLetters[TPositions])...>();
+    }
+
     // Applies inOperation to each pair of components, storing the result in this vector
     template <typename TOperation>
     constexpr TVec& applyEach(const TVec& inOther, const TOperation inOperation) {

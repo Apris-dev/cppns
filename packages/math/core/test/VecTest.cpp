@@ -7,7 +7,7 @@ static_assert(sizeof(TVec3) == 3 * sizeof(float));
 static_assert(sizeof(TVec<8, double>) == 8 * sizeof(double));
 static_assert(std::is_trivially_copyable_v<TVec4>);
 static_assert(std::is_standard_layout_v<TVec4>);
-static_assert(TVec4::size() == 4);
+static_assert(TVec4::getSize() == 4);
 
 // Construction
 static_assert(TVec3() == TVec3(0.0f));
@@ -32,7 +32,7 @@ static_assert([] {
 
 static_assert([] {
     TVec<6, int32> vec;
-    for (size_t i = 0; i < vec.size(); ++i) {
+    for (size_t i = 0; i < vec.getSize(); ++i) {
         vec[i] = static_cast<int32>(i * i);
     }
     return vec[5] == 25 && Math::dot(vec, TVec<6, int32>(1)) == 55;
@@ -68,6 +68,41 @@ static_assert(Math::max(TVec2{1, 5}, TVec2{3, 2}) == TVec2{3, 5});
 static_assert(Math::clamp(TVec3{-1, 0.5f, 2}, 0.0f, 1.0f) == TVec3{0, 0.5f, 1});
 static_assert(Math::lerp(TVec2{0, 10}, TVec2{10, 20}, 0.5f) == TVec2{5, 15});
 
+// Swizzling
+static_assert(TVec3{1, 2, 3}.swizzle<2, 1, 0>() == TVec3{3, 2, 1});
+static_assert(TVec3{1, 2, 3}.swizzle<"zyx">() == TVec3{3, 2, 1});
+static_assert(TVec4{1, 2, 3, 4}.swizzle<"xy">() == TVec2{1, 2});
+static_assert(TVec4{1, 2, 3, 4}.swizzle<"uv">() == TVec2{1, 2});
+static_assert(TVec4{1, 2, 3, 4}.swizzle<"vu">() == TVec2{2, 1});
+static_assert(TVec4{1, 2, 3, 4}.swizzle<"bgra">() == TVec4{3, 2, 1, 4});
+static_assert(TVec4{1, 2, 3, 4}.swizzle<"xgbw">() == TVec4{1, 2, 3, 4});
+static_assert(TVec2{1, 2}.swizzle<"xxyy">() == TVec4{1, 1, 2, 2});
+static_assert(TVec<1, float>{5}.swizzle<"xx">() == TVec2{5, 5});
+static_assert(TVec3i{1, 2, 3}.swizzle<"yz">() == TVec2i{2, 3});
+static_assert(std::is_same_v<decltype(TVec3d{}.swizzle<"zyxx">()), TVec4d>);
+static_assert(std::is_same_v<decltype(TVec3d{}.swizzle<0, 1>()), TVec2d>);
+
+// Masks that can't produce a vector are rejected at compile time
+template <typename TVecType>
+concept CanSwizzleXYZ = requires(TVecType vec) { vec.template swizzle<"xyz">(); };
+template <typename TVecType>
+concept CanSwizzleIndex2 = requires(TVecType vec) { vec.template swizzle<0, 2>(); };
+template <typename TVecType>
+concept CanSwizzleX = requires(TVecType vec) { vec.template swizzle<"x">(); };
+template <typename TVecType>
+concept CanSwizzleXQ = requires(TVecType vec) { vec.template swizzle<"xq">(); };
+template <typename TVecType>
+concept CanSwizzleEmpty = requires(TVecType vec) { vec.template swizzle<>(); };
+
+// z doesn't exist in a TVec2
+static_assert(CanSwizzleXYZ<TVec3> && !CanSwizzleXYZ<TVec2>);
+static_assert(CanSwizzleIndex2<TVec3> && !CanSwizzleIndex2<TVec2>);
+// a single component is just vec.x
+static_assert(!CanSwizzleX<TVec4>);
+// q isn't a swizzle letter
+static_assert(!CanSwizzleXQ<TVec4>);
+static_assert(!CanSwizzleEmpty<TVec4>);
+
 cppns_main() {
 
     // Out of range indexing throws instead of reading a neighbouring component
@@ -100,6 +135,37 @@ cppns_main() {
         Assert::True(Math::isNearlyEqual(Math::length(vec), 9.0f), "Runtime length of (3, 6, 6) should be 9");
         Assert::True(Math::isNormalized(Math::normalize(vec)), "Runtime normalize should produce a unit vector");
         Assert::True(Math::isNearlyEqual(Math::normalize(vec), TVec3{1, 2, 2} / 3.0f), "Runtime normalize should keep direction");
+    }
+
+    // Component aliases (xyzw, rgba, hsva, hsla) share storage with x/y/z/w. Constant evaluation only allows reading the
+    // union member that was last written, so unlike the checks above these can only be tested at runtime.
+    {
+        TVec4 vec;
+        vec.r = 1; vec.g = 2; vec.b = 3; vec.a = 4;
+        Assert::True(vec.x == 1 && vec.y == 2 && vec.z == 3 && vec.w == 4, "rgba should alias xyzw");
+
+        vec.x = 20;
+        Assert::True(vec.r == 20 && vec.u == 20, "Writing x should be visible through r and u");
+    }
+
+    {
+        TVec3 vec;
+        vec.r = 1; vec.g = 2; vec.b = 3;
+        Assert::True(vec * 2.0f == TVec3{2, 4, 6}, "Arithmetic should see values written through aliases");
+        Assert::True(vec.u == 1 && vec.v == 2, "TVec3 aliases should all match");
+        Assert::True(vec.swizzle<"bgr">() == TVec3{3, 2, 1}, "Swizzle should see values written through aliases");
+    }
+
+    {
+        TVec2 vec;
+        vec.r = 1; vec.g = 2;
+        Assert::True(vec.x == 1 && vec.y == 2 && vec.u == 1 && vec.v == 2, "TVec2 aliases should all match");
+    }
+
+    {
+        TVec<1, float> vec;
+        vec.r = 5;
+        Assert::True(vec.x == 5 && vec.u == 5, "TVec<1> aliases should all match");
     }
 
     // Compound assignment updates in place
