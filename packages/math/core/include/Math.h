@@ -14,28 +14,58 @@ namespace Error::Math {
 }
 
 namespace Math {
-    template <typename TType>
-    requires std::is_arithmetic_v<TType>
-    constexpr TType add(const TType inA, const TType inB) {
-        return inA + inB;
-    }
 
     /*
      * Constants
      */
 
-    template <std::floating_point TType>
+    template <Is::FloatingPoint TType = float>
     inline constexpr TType pi = std::numbers::pi_v<TType>;
 
-    template <std::floating_point TType>
+    template <Is::FloatingPoint TType = float>
     inline constexpr TType tau = TType(2) * std::numbers::pi_v<TType>;
 
-    template <std::floating_point TType>
+    template <Is::FloatingPoint TType = float>
     inline constexpr TType e = std::numbers::e_v<TType>;
 
     // The default tolerance used by isNearlyEqual and isNearlyZero
-    template <std::floating_point TType>
+    // Floating point values have looser tolerance due to accuracy
+    template <Is::FloatingPoint TType = float>
     inline constexpr TType tolerance = std::is_same_v<TType, float> ? TType(1e-5) : TType(1e-9);
+
+    // Note: fallback breaks if using fast-math, use c++23
+    template <Is::Arithmetic TType>
+    [[nodiscard]] constexpr bool isNaN(TType inValue) {
+        if constexpr (Is::FloatingPoint<TType>) {
+#if defined(__cpp_lib_constexpr_cmath) && __cpp_lib_constexpr_cmath >= 202202L
+            return std::isnan(inValue);
+#else
+            return inValue != inValue;
+#endif
+        } else {
+            return false;
+        }
+    }
+
+    // Note: fallback breaks if using fast-math, use c++23
+    template <Is::Arithmetic TType>
+    [[nodiscard]] constexpr bool isInfinity(TType inValue) {
+        if constexpr (Is::FloatingPoint<TType>) {
+#if defined(__cpp_lib_constexpr_cmath) && __cpp_lib_constexpr_cmath >= 202202L
+            return std::isinf(inValue);
+#else
+            constexpr auto infinity = std::numeric_limits<TType>::infinity();
+            return inValue == infinity || inValue == -infinity;
+        } else {
+            return false;
+        }
+#endif
+    }
+
+    template <Is::Arithmetic TType>
+    [[nodiscard]] constexpr bool isReal(TType inValue) {
+        return !isNaN(inValue) && !isInfinity(inValue);
+    }
 
     /*
      * Basic operations
@@ -46,7 +76,11 @@ namespace Math {
         if constexpr (std::is_unsigned_v<TType>) {
             return inValue;
         } else {
-            return inValue < TType(0) ? static_cast<TType>(-inValue) : inValue;
+            if constexpr (Is::FloatingPoint<TType>) {
+                return inValue <= TType(0) ? TType(0) - inValue : inValue;
+            } else {
+                return inValue < TType(0) ? static_cast<TType>(-inValue) : inValue;
+            }
         }
     }
 
@@ -77,7 +111,13 @@ namespace Math {
 
     template <Is::Arithmetic TType>
     [[nodiscard]] constexpr TType square(const TType inValue) {
-        return static_cast<TType>(inValue * inValue);
+        if constexpr (Is::FloatingPoint<TType>) {
+            return inValue * inValue;
+        } else {
+            // Multiply in an unsigned type at least as wide as 'unsigned' to avoid overflow
+            using TWork = std::make_unsigned_t<std::common_type_t<TType, unsigned>>;
+            return static_cast<TType>(static_cast<TWork>(inValue) * static_cast<TWork>(inValue));
+        }
     }
 
     // Linear interpolation, exact at both inT = 0 and inT = 1
@@ -104,12 +144,12 @@ namespace Math {
         }
 
         // NaN or negative
-        if (inValue != inValue || inValue < TType(0)) {
+        if (isNaN(inValue) || inValue < TType(0)) {
             return std::numeric_limits<TType>::quiet_NaN();
         }
 
         // Can't sqrt 0 or infinity
-        if (inValue == TType(0) || inValue == std::numeric_limits<TType>::infinity()) {
+        if (inValue == TType(0) ||  isInfinity(inValue)) {
             return inValue;
         }
 
@@ -172,8 +212,7 @@ namespace Math {
         }
 
         // Otherwise an infinity would make the tolerance infinite too, and NaN is never equal to anything
-        constexpr TType infinity = std::numeric_limits<TType>::infinity();
-        if (inA != inA || inB != inB || abs(inA) == infinity || abs(inB) == infinity) {
+        if (!isReal(inA) || !isReal(inB)) {
             return false;
         }
 
