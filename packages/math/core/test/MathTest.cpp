@@ -14,6 +14,15 @@ static_assert(Math::square(-3) == 9);
 static_assert(Math::lerp(2.0, 6.0, 0.0) == 2.0 && Math::lerp(2.0, 6.0, 1.0) == 6.0 && Math::lerp(2.0, 6.0, 0.5) == 4.0);
 static_assert(Math::sqrt(16.0) == 4.0 && Math::sqrt(0.25f) == 0.5f && Math::sqrt(0.0) == 0.0);
 
+// Lossless conversions: anything the target holds exactly. Narrowing, truncating and sign changes are not.
+static_assert(Math::LosslessConvertible<float, float> && Math::LosslessConvertible<int32, int32>);
+static_assert(Math::LosslessConvertible<float, double> && Math::LosslessConvertible<int8, int32> && Math::LosslessConvertible<uint8, int16>);
+static_assert(Math::LosslessConvertible<int32, double> && Math::LosslessConvertible<int16, float> && Math::LosslessConvertible<uint32, int64>);
+static_assert(!Math::LosslessConvertible<double, float> && !Math::LosslessConvertible<int64, int32>);
+static_assert(!Math::LosslessConvertible<float, int32> && !Math::LosslessConvertible<double, int64>);
+static_assert(!Math::LosslessConvertible<int32, float> && !Math::LosslessConvertible<int64, double>);
+static_assert(!Math::LosslessConvertible<int32, uint32> && !Math::LosslessConvertible<int8, uint64> && !Math::LosslessConvertible<uint32, int32>);
+
 static_assert(Math::isNearlyEqual(Math::sqrt(2.0), 1.4142135623730951));
 static_assert(Math::isNearlyEqual(Math::sqrt(1e300), 1e150));
 

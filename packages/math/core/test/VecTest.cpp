@@ -22,6 +22,21 @@ static_assert(std::is_same_v<decltype(TVec{1, 2}), TVec2i>);
 // Implicit conversion from a scalar would make 'vec == 0' and similar silently compile
 static_assert(!std::is_convertible_v<float, TVec3>);
 
+// Only a same size vector with components that widen without loss converts implicitly
+static_assert(std::is_convertible_v<TVec3, TVec3d>);
+static_assert(std::is_convertible_v<TVec3i, TVec3d>);
+static_assert(!std::is_convertible_v<TVec3d, TVec3>);
+static_assert(!std::is_convertible_v<TVec3, TVec3i>);
+static_assert(!std::is_convertible_v<TVec3i, TVec3u>);
+static_assert(!std::is_convertible_v<TVec4, TVec3>);    // dropping a component is never implicit
+static_assert(!std::is_convertible_v<TVec4, TVec3d>);
+static_assert(!std::is_convertible_v<TVec2, TVec3>);    // and neither is inventing one
+static_assert(std::is_constructible_v<TVec3, TVec3d> && std::is_constructible_v<TVec3, TVec4>);
+
+// Mixed precision arithmetic promotes to the wider type, since the narrower vector converts implicitly
+static_assert(std::is_same_v<decltype(TVec3{} + TVec3d{}), TVec3d>);
+static_assert(TVec3{1, 2, 3} + TVec3d{4, 5, 6} == TVec3d{5, 7, 9});
+
 // Named components and indexing refer to the same values
 static_assert([] {
     TVec4 vec{1, 2, 3, 4};

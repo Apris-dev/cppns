@@ -17,9 +17,9 @@ namespace Error::Math {
     CREATE_ERROR_TYPE(SingularMatrix, "Singular Matrix", "Cannot invert a matrix whose determinant is zero", Error::Runtime);
 }
 
-namespace Math {
+namespace Matrix {
     // How a TMat lays out its elements in memory
-    enum class MatrixOrder : uint8 {
+    enum class Order : uint8 {
         // Each row is contiguous, like a C 2D array
         RowMajor,
         // Each column is contiguous, which is what GLSL, OpenGL, Vulkan and glm expect
@@ -27,7 +27,7 @@ namespace Math {
     };
 }
 
-template <size_t TRows, size_t TCols, Is::Arithmetic TType, Math::MatrixOrder TOrder = Math::MatrixOrder::RowMajor>
+template <size_t TRows, size_t TCols, Is::Arithmetic TType, Matrix::Order TOrder = Matrix::Order::RowMajor>
 requires (TRows > 0 && TCols > 0)
 struct TMat {
 
@@ -35,7 +35,7 @@ struct TMat {
 
     [[nodiscard]] static constexpr size_t rows() { return TRows; }
     [[nodiscard]] static constexpr size_t columns() { return TCols; }
-    [[nodiscard]] static constexpr Math::MatrixOrder order() { return TOrder; }
+    [[nodiscard]] static constexpr Matrix::Order order() { return TOrder; }
 
     /*
      * Construction
@@ -61,10 +61,12 @@ struct TMat {
         ((m_Data[index(element / TCols, element % TCols)] = static_cast<TType>(inElements), ++element), ...);
     }
 
-    // Converts the element type and/or memory order, keeping the same logical matrix
-    template <Is::Arithmetic TOtherType, Math::MatrixOrder TOtherOrder>
+    // Converts the element type and/or memory order, keeping the same logical matrix. Implicit when nothing can be lost
+    // (a change of order, or widening the element type like float to double), explicit when elements could be
+    // truncated or rounded (double to float, float to int32).
+    template <Is::Arithmetic TOtherType, Matrix::Order TOtherOrder>
     requires (!std::is_same_v<TOtherType, TType> || TOtherOrder != TOrder)
-    constexpr explicit TMat(const TMat<TRows, TCols, TOtherType, TOtherOrder>& inOther) {
+    constexpr explicit(!Math::LosslessConvertible<TOtherType, TType>) TMat(const TMat<TRows, TCols, TOtherType, TOtherOrder>& inOther) {
         for (size_t row = 0; row < TRows; ++row) {
             for (size_t column = 0; column < TCols; ++column) {
                 m_Data[index(row, column)] = static_cast<TType>(inOther(row, column));
@@ -212,7 +214,7 @@ struct TMat {
 
 private:
     [[nodiscard]] static constexpr size_t index(const size_t inRow, const size_t inColumn) {
-        if constexpr (TOrder == Math::MatrixOrder::RowMajor) {
+        if constexpr (TOrder == Matrix::Order::RowMajor) {
             return inRow * TCols + inColumn;
         } else {
             return inColumn * TRows + inRow;
@@ -235,7 +237,7 @@ private:
  * Products. Mixed memory orders are allowed; the result uses the left operand's order.
  */
 
-template <size_t TRows, size_t TShared, size_t TCols, Is::Arithmetic TType, Math::MatrixOrder TOrder, Math::MatrixOrder TOtherOrder>
+template <size_t TRows, size_t TShared, size_t TCols, Is::Arithmetic TType, Matrix::Order TOrder, Matrix::Order TOtherOrder>
 [[nodiscard]] constexpr TMat<TRows, TCols, TType, TOrder> operator*(const TMat<TRows, TShared, TType, TOrder>& inA, const TMat<TShared, TCols, TType, TOtherOrder>& inB) {
     TMat<TRows, TCols, TType, TOrder> result;
     for (size_t row = 0; row < TRows; ++row) {
@@ -251,7 +253,7 @@ template <size_t TRows, size_t TShared, size_t TCols, Is::Arithmetic TType, Math
 }
 
 // inVec as a column vector
-template <size_t TRows, size_t TCols, Is::Arithmetic TType, Math::MatrixOrder TOrder>
+template <size_t TRows, size_t TCols, Is::Arithmetic TType, Matrix::Order TOrder>
 [[nodiscard]] constexpr TVec<TRows, TType> operator*(const TMat<TRows, TCols, TType, TOrder>& inMat, const TVec<TCols, TType>& inVec) {
     TVec<TRows, TType> result;
     for (size_t row = 0; row < TRows; ++row) {
@@ -265,7 +267,7 @@ template <size_t TRows, size_t TCols, Is::Arithmetic TType, Math::MatrixOrder TO
 }
 
 // inVec as a row vector
-template <size_t TRows, size_t TCols, Is::Arithmetic TType, Math::MatrixOrder TOrder>
+template <size_t TRows, size_t TCols, Is::Arithmetic TType, Matrix::Order TOrder>
 [[nodiscard]] constexpr TVec<TCols, TType> operator*(const TVec<TRows, TType>& inVec, const TMat<TRows, TCols, TType, TOrder>& inMat) {
     TVec<TCols, TType> result;
     for (size_t column = 0; column < TCols; ++column) {
@@ -277,12 +279,6 @@ template <size_t TRows, size_t TCols, Is::Arithmetic TType, Math::MatrixOrder TO
     }
     return result;
 }
-
-template <size_t TRows, size_t TCols, Is::Arithmetic TType>
-using TMatRowMajor = TMat<TRows, TCols, TType, Math::MatrixOrder::RowMajor>;
-
-template <size_t TRows, size_t TCols, Is::Arithmetic TType>
-using TMatColumnMajor = TMat<TRows, TCols, TType, Math::MatrixOrder::ColumnMajor>;
 
 // Default (row-major) order. Use TMatColumnMajor for GLSL/OpenGL/Vulkan style storage.
 using TMat2 = TMat<2, 2, float>;
@@ -303,7 +299,7 @@ using TMat4x3 = TMat<4, 3, float>;
 
 namespace Math {
 
-    template <size_t TRows, size_t TCols, Is::Arithmetic TType, MatrixOrder TOrder>
+    template <size_t TRows, size_t TCols, Is::Arithmetic TType, Matrix::Order TOrder>
     [[nodiscard]] constexpr TMat<TCols, TRows, TType, TOrder> transpose(const TMat<TRows, TCols, TType, TOrder>& inMat) {
         TMat<TCols, TRows, TType, TOrder> result;
         for (size_t row = 0; row < TRows; ++row) {
@@ -315,7 +311,7 @@ namespace Math {
     }
 
     // inMat without inRow and inColumn, the matrix whose determinant is that element's minor
-    template <size_t TRows, size_t TCols, Is::Arithmetic TType, MatrixOrder TOrder>
+    template <size_t TRows, size_t TCols, Is::Arithmetic TType, Matrix::Order TOrder>
     requires (TRows > 1 && TCols > 1)
     [[nodiscard]] constexpr TMat<TRows - 1, TCols - 1, TType, TOrder> subMatrix(const TMat<TRows, TCols, TType, TOrder>& inMat, const size_t inRow, const size_t inColumn) {
         // Bounds check the removed element so a bad index throws rather than quietly removing nothing
@@ -331,7 +327,7 @@ namespace Math {
     }
 
     // Closed form up to 3x3, cofactor expansion beyond that. Meant for small matrices: the cost grows factorially.
-    template <size_t TSize, Is::Arithmetic TType, MatrixOrder TOrder>
+    template <size_t TSize, Is::Arithmetic TType, Matrix::Order TOrder>
     requires std::is_signed_v<TType>
     [[nodiscard]] constexpr TType determinant(const TMat<TSize, TSize, TType, TOrder>& inMat) {
         const auto& m = inMat;
@@ -356,18 +352,13 @@ namespace Math {
     }
 
     // Whether inMat is singular, or close enough that its inverse would be meaningless.
-    // The determinant is taken with every row scaled to unit length, which bounds it to [-1, 1] and only lets it get
-    // small when the rows are nearly dependent, so tiny or huge (but well-conditioned) matrices aren't flagged.
-    // An exact 'det == 0' test isn't used because compilers may fuse a*b - c*d into an FMA on some targets
-    // (e.g. GCC/Clang on arm64), which changes whether a rounded determinant lands exactly on zero.
-    template <size_t TSize, Is::FloatingPoint TType, MatrixOrder TOrder>
+    template <size_t TSize, Is::FloatingPoint TType, Matrix::Order TOrder>
     [[nodiscard]] constexpr bool isSingular(const TMat<TSize, TSize, TType, TOrder>& inMat, const TType inTolerance = tolerance<TType>) {
         TMat<TSize, TSize, TType, TOrder> unitRows;
         for (size_t row = 0; row < TSize; ++row) {
             TVec<TSize, TType> values = inMat.getRow(row);
 
-            // Dividing by the largest element first keeps the squares inside normalize in [1, TSize], so rows with
-            // huge or tiny elements neither overflow nor underflow. A zero row stays zero, making the determinant zero.
+            // Dividing by the largest element first keeps the squares inside normalize in [1, TSize]
             TType largest = TType(0);
             for (size_t column = 0; column < TSize; ++column) {
                 largest = max(largest, abs(values[column]));
@@ -382,7 +373,7 @@ namespace Math {
     }
 
     // Throws Error::Math::SingularMatrix if inMat isSingular with inTolerance
-    template <size_t TSize, Is::FloatingPoint TType, MatrixOrder TOrder>
+    template <size_t TSize, Is::FloatingPoint TType, Matrix::Order TOrder>
     [[nodiscard]] constexpr TMat<TSize, TSize, TType, TOrder> inverse(const TMat<TSize, TSize, TType, TOrder>& inMat, const TType inTolerance = tolerance<TType>) {
         if (isSingular(inMat, inTolerance)) {
             throw Error::Math::SingularMatrix();
@@ -405,7 +396,7 @@ namespace Math {
         }
     }
 
-    template <size_t TRows, size_t TCols, Is::FloatingPoint TType, MatrixOrder TOrder>
+    template <size_t TRows, size_t TCols, Is::FloatingPoint TType, Matrix::Order TOrder>
     [[nodiscard]] constexpr bool isNearlyEqual(const TMat<TRows, TCols, TType, TOrder>& inA, const TMat<TRows, TCols, TType, TOrder>& inB, const TType inTolerance = tolerance<TType>) {
         for (size_t row = 0; row < TRows; ++row) {
             for (size_t column = 0; column < TCols; ++column) {

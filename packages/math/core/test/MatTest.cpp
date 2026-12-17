@@ -3,27 +3,41 @@
 #include <type_traits>
 #include <utility>
 
-using Math::MatrixOrder;
-
 // Layout and type properties that matter for handing matrices to other APIs
 static_assert(sizeof(TMat4) == 16 * sizeof(float));
-static_assert(sizeof(TMatColumnMajor<3, 2, double>) == 6 * sizeof(double));
+static_assert(sizeof(TMat<3, 2, double, Matrix::Order::ColumnMajor>) == 6 * sizeof(double));
 static_assert(std::is_trivially_copyable_v<TMat4> && std::is_standard_layout_v<TMat4>);
-static_assert(std::is_trivially_copyable_v<TMatColumnMajor<4, 4, float>> && std::is_standard_layout_v<TMatColumnMajor<4, 4, float>>);
+static_assert(std::is_trivially_copyable_v<TMat<4, 4, float, Matrix::Order::ColumnMajor>> && std::is_standard_layout_v<TMat<4, 4, float, Matrix::Order::ColumnMajor>>);
 static_assert(TMat2x3::rows() == 2 && TMat2x3::columns() == 3);
-static_assert(TMat4::order() == MatrixOrder::RowMajor);
+static_assert(TMat4::order() == Matrix::Order::RowMajor);
 
 // Implicit conversion from a scalar would make 'mat == 0' and similar silently compile
 static_assert(!std::is_convertible_v<float, TMat3>);
 
+// Conversions that can't lose anything are implicit, the rest need an explicit conversion
+static_assert(std::is_convertible_v<TMat<2, 3, int32>, TMat<2, 3, int32, Matrix::Order::ColumnMajor>>);
+static_assert(std::is_convertible_v<TMat<2, 3, float>, TMat<2, 3, double>>);
+static_assert(std::is_convertible_v<TMat<2, 3, int32>, TMat<2, 3, double, Matrix::Order::ColumnMajor>>);
+static_assert(!std::is_convertible_v<TMat<2, 3, double>, TMat<2, 3, float>>);
+static_assert(!std::is_convertible_v<TMat<2, 3, float>, TMat<2, 3, int32>>);
+static_assert(!std::is_convertible_v<TMat<2, 3, int32>, TMat<2, 3, uint32>>);
+static_assert(!std::is_convertible_v<TMat<2, 3, double>, TMat<2, 3, float, Matrix::Order::ColumnMajor>>);
+static_assert(std::is_constructible_v<TMat<2, 3, float>, TMat<2, 3, double>>);
+
 // The element list is always written row by row; only data() shows the storage order
 static_assert([] {
-    constexpr TMatRowMajor<2, 3, int32> rowMajor{1, 2, 3,
-                                                 4, 5, 6};
-    constexpr TMatColumnMajor<2, 3, int32> columnMajor{1, 2, 3,
-                                                       4, 5, 6};
+    constexpr TMat<2, 3, int32> rowMajor {
+        1, 2, 3,
+        4, 5, 6
+    };
+    constexpr TMat<2, 3, int32, Matrix::Order::ColumnMajor> columnMajor {
+        1, 2, 3,
+        4, 5, 6
+    };
+
     constexpr int32 rowExpected[] = {1, 2, 3, 4, 5, 6};
     constexpr int32 columnExpected[] = {1, 4, 2, 5, 3, 6};
+
     for (size_t i = 0; i < 6; ++i) {
         if (rowMajor.data()[i] != rowExpected[i] || columnMajor.data()[i] != columnExpected[i]) {
             return false;
@@ -34,25 +48,37 @@ static_assert([] {
 
 // Converting order keeps the logical matrix, and converting back is lossless
 static_assert([] {
-    constexpr TMatRowMajor<2, 3, int32> rowMajor{1, 2, 3, 4, 5, 6};
-    constexpr TMatColumnMajor<2, 3, int32> columnMajor(rowMajor);
-    return columnMajor == TMatColumnMajor<2, 3, int32>{1, 2, 3, 4, 5, 6}
-        && TMatRowMajor<2, 3, int32>(columnMajor) == rowMajor;
+    constexpr TMat<2, 3, int32> rowMajor{
+        1, 2, 3,
+        4, 5, 6
+    };
+    constexpr TMat<2, 3, int32, Matrix::Order::ColumnMajor> columnMajor(rowMajor);
+
+    return columnMajor == TMat<2, 3, int32, Matrix::Order::ColumnMajor>{1, 2, 3, 4, 5, 6}
+        && TMat<2, 3, int32>(columnMajor) == rowMajor;
 }());
 
 // Products with mixed orders give the same matrix as with matching orders
 static_assert([] {
-    constexpr TMatRowMajor<2, 3, int32> a{1, 2, 3, 4, 5, 6};
-    constexpr TMatColumnMajor<3, 2, int32> b{7, 8, 9, 10, 11, 12};
+    constexpr TMat<2, 3, int32> a{
+        1, 2, 3,
+        4, 5, 6
+    };
+    constexpr TMat<3, 2, int32, Matrix::Order::ColumnMajor> b{
+        7, 8, 9,
+        10, 11, 12
+    };
+
     constexpr auto product = a * b;
-    static_assert(std::is_same_v<std::remove_const_t<decltype(product)>, TMatRowMajor<2, 2, int32>>);
-    return product == TMatRowMajor<2, 2, int32>{58, 64, 139, 154}
-        && product == a * TMatRowMajor<3, 2, int32>(b);
+
+    static_assert(std::is_same_v<std::remove_const_t<decltype(product)>, TMat<2, 2, int32>>);
+    return product == TMat<2, 2, int32>{58, 64, 139, 154}
+        && product == a * TMat<3, 2, int32>(b);
 }());
 
 // Everything that doesn't depend on the order must behave identically in both
-template <MatrixOrder TOrder>
-constexpr bool behavesTheSameInOrder() {
+template <Matrix::Order TOrder>
+constexpr static bool behavesTheSameInOrder() {
     using TMat2x3i = TMat<2, 3, int32, TOrder>;
     using TMat3x2i = TMat<3, 2, int32, TOrder>;
     using TMat2i = TMat<2, 2, int32, TOrder>;
@@ -70,8 +96,11 @@ constexpr bool behavesTheSameInOrder() {
     ok = ok && TMat2x3i::fromColumns(TVec2i{1, 4}, TVec2i{2, 5}, TVec2i{3, 6}) == TMat2x3i{1, 2, 3, 4, 5, 6};
 
     // Access
-    TMat2x3i a{1, 2, 3,
-               4, 5, 6};
+    TMat2x3i a{
+        1, 2, 3,
+        4, 5, 6
+    };
+
     ok = ok && a(1, 2) == 6 && a.getRow(1) == TVec3i{4, 5, 6} && a.getColumn(2) == TVec2i{3, 6};
     a.setRow(0, TVec3i{7, 8, 9});
     a.setColumn(1, TVec2i{-1, -2});
@@ -100,20 +129,24 @@ constexpr bool behavesTheSameInOrder() {
     // Determinants
     ok = ok && Math::determinant(TMat2i{4, 7, 2, 6}) == 10;
     ok = ok && Math::determinant(TMat3i{6, 1, 1, 4, -2, 5, 2, 8, 7}) == -306;
-    ok = ok && Math::determinant(TMat4i{1, 0, 2, -1,
-                                        3, 0, 0, 5,
-                                        2, 1, 4, -3,
-                                        1, 0, 5, 0}) == 30;
+    ok = ok && Math::determinant(TMat4i{
+        1, 0, 2, -1,
+        3, 0, 0, 5,
+        2, 1, 4, -3,
+        1, 0, 5, 0
+    }) == 30;
     ok = ok && Math::subMatrix(TMat3i{1, 2, 3, 4, 5, 6, 7, 8, 9}, 1, 0) == TMat2i{2, 3, 8, 9};
 
     // Inverses
     using TMat2f = TMat<2, 2, float, TOrder>;
     using TMat4dOrdered = TMat<4, 4, double, TOrder>;
     ok = ok && Math::isNearlyEqual(Math::inverse(TMat2f{4, 7, 2, 6}), TMat2f{0.6f, -0.7f, -0.2f, 0.4f});
-    const TMat4dOrdered d{1, 0, 2, -1,
-                          3, 0, 0, 5,
-                          2, 1, 4, -3,
-                          1, 0, 5, 0};
+    const TMat4dOrdered d{
+        1, 0, 2, -1,
+        3, 0, 0, 5,
+        2, 1, 4, -3,
+        1, 0, 5, 0
+    };
     ok = ok && Math::isNearlyEqual(d * Math::inverse(d), TMat4dOrdered::identity());
     ok = ok && Math::isNearlyEqual(Math::inverse(Math::inverse(d)), d);
 
@@ -126,16 +159,62 @@ constexpr bool behavesTheSameInOrder() {
     return ok;
 }
 
-static_assert(behavesTheSameInOrder<MatrixOrder::RowMajor>());
-static_assert(behavesTheSameInOrder<MatrixOrder::ColumnMajor>());
+static_assert(behavesTheSameInOrder<Matrix::Order::RowMajor>());
+static_assert(behavesTheSameInOrder<Matrix::Order::ColumnMajor>());
+
+// Input should always be row major order, column major is implicitly converted
+constexpr static bool expectRowMajor(TMat<2, 3, int32> inRowMajor) {
+    constexpr int32 expected[] = {1, 2, 3, 4, 5, 6};
+
+    for (size_t i = 0; i < 6; ++i) {
+        if (inRowMajor.data()[i] != expected[i]) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static_assert(expectRowMajor(TMat<2, 3, int32>{
+    1, 2, 3,
+    4, 5, 6
+}));
+
+static_assert(expectRowMajor(TMat<2, 3, int32, Matrix::Order::ColumnMajor>{
+    1, 2, 3,
+    4, 5, 6
+}));
+
+// Input should always be column major order, row major is implicitly converted
+constexpr static bool expectColumnMajor(TMat<2, 3, int32, Matrix::Order::ColumnMajor> inColumnMajor) {
+    constexpr int32 expected[] = {1, 4, 2, 5, 3, 6};
+
+    for (size_t i = 0; i < 6; ++i) {
+        if (inColumnMajor.data()[i] != expected[i]) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static_assert(expectColumnMajor(TMat<2, 3, int32>{
+    1, 2, 3,
+    4, 5, 6
+}));
+
+static_assert(expectColumnMajor(TMat<2, 3, int32, Matrix::Order::ColumnMajor>{
+    1, 2, 3,
+    4, 5, 6
+}));
 
 cppns_main() {
 
     // The same checks at runtime, where sqrt (used by isSingular through normalize) takes its runtime path and the
     // compiler is free to fuse multiply-adds
     {
-        Assert::True(behavesTheSameInOrder<MatrixOrder::RowMajor>(), "Row-major matrices should pass every runtime check");
-        Assert::True(behavesTheSameInOrder<MatrixOrder::ColumnMajor>(), "Column-major matrices should pass every runtime check");
+        Assert::True(behavesTheSameInOrder<Matrix::Order::RowMajor>(), "Row-major matrices should pass every runtime check");
+        Assert::True(behavesTheSameInOrder<Matrix::Order::ColumnMajor>(), "Column-major matrices should pass every runtime check");
     }
 
     // Inverting a singular matrix throws instead of producing infinities

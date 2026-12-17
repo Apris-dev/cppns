@@ -216,10 +216,12 @@ struct TVec : TVecStorage<TSize, TType> {
         ((this->component(index++) = static_cast<TType>(inRest)), ...);
     }
 
-    // Converts from another component type and/or truncates a larger vector, e.g. TVec3(someVec4)
+    // Converts from another component type and/or truncates a larger vector, e.g. TVec3(someVec4). Only implicit for a
+    // vector of the same size whose components widen without loss (TVec3 to TVec3d). Narrowing components (TVec3d to
+    // TVec3) and dropping components (TVec4 to TVec3) always need an explicit conversion.
     template <size_t TOtherSize, Is::Arithmetic TOtherType>
     requires (TOtherSize >= TSize && (TOtherSize != TSize || !std::is_same_v<TOtherType, TType>))
-    constexpr explicit TVec(const TVec<TOtherSize, TOtherType>& inOther) {
+    constexpr explicit(TOtherSize != TSize || !Math::LosslessConvertible<TOtherType, TType>) TVec(const TVec<TOtherSize, TOtherType>& inOther) {
         for (size_t i = 0; i < TSize; ++i) {
             this->component(i) = static_cast<TType>(inOther[i]);
         }

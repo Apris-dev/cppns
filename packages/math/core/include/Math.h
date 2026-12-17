@@ -68,6 +68,34 @@ namespace Math {
     }
 
     /*
+     * Conversions
+     */
+
+    // Whether every value of TFrom is held exactly by TTo, so converting can never lose information (float to double,
+    // int16 to int32, int32 to double, ...). Used to decide which implicit conversions TVec and TMat allow.
+    template <Is::Arithmetic TFrom, Is::Arithmetic TTo>
+    [[nodiscard]] constexpr bool isLosslessConversion() {
+        using FromLimits = std::numeric_limits<TFrom>;
+        using ToLimits = std::numeric_limits<TTo>;
+
+        if constexpr (Is::FloatingPoint<TFrom>) {
+            // A floating point value can only be held exactly by an equal or wider floating point type
+            return Is::FloatingPoint<TTo>
+                && ToLimits::digits >= FromLimits::digits
+                && ToLimits::max_exponent >= FromLimits::max_exponent;
+        } else if constexpr (Is::FloatingPoint<TTo>) {
+            // The mantissa must be able to hold every bit of the integer
+            return ToLimits::digits >= FromLimits::digits;
+        } else {
+            // A signed value can't be held by an unsigned type, and the target needs at least as many value bits
+            return (!FromLimits::is_signed || ToLimits::is_signed) && ToLimits::digits >= FromLimits::digits;
+        }
+    }
+
+    template <typename TFrom, typename TTo>
+    concept LosslessConvertible = Is::Arithmetic<TFrom> && Is::Arithmetic<TTo> && isLosslessConversion<TFrom, TTo>();
+
+    /*
      * Basic operations
      */
 
