@@ -38,19 +38,20 @@
 #endif
 
 #if USING_WINDOWS
-    // On Windows, only two compilers are supported
     #ifdef _MSC_VER
         #define USING_MSVC 1
     #else
         #define USING_MSVC 0
     #endif
 
-        // MinGW uses either GCC or Clang under the hood
-    #if USING_GCC || USING_CLANG
+    #if defined(__MINGW32__) || defined(__MINGW64__)
         #define USING_MINGW 1
     #else
         #define USING_MINGW 0
     #endif
+#else
+    #define USING_MSVC 0
+    #define USING_MINGW 0
 #endif
 
 #if defined(__x86_64__) || defined(__amd64__) || defined(_M_X64)
@@ -67,6 +68,34 @@
     #define USING_32_BIT 1
 #else
     #error "Unsupported CPU architecture"
+#endif
+
+#ifndef USING_WINDOWS
+    #define USING_WINDOWS 0
+#endif
+
+#ifndef USING_LINUX
+    #define USING_LINUX 0
+#endif
+
+#ifndef USING_APPLE
+    #define USING_APPLE 0
+#endif
+
+#ifndef USING_CLANG
+    #define USING_CLANG 0
+#endif
+
+#ifndef USING_GCC
+    #define USING_GCC 0
+#endif
+
+#ifndef USING_MSVC
+    #define USING_MSVC 0
+#endif
+
+#ifndef USING_MINGW
+    #define USING_MINGW 0
 #endif
 
 #ifndef USING_64_BIT

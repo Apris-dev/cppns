@@ -61,6 +61,8 @@ Code that only works on the compiler in front of you is not done.
   instead of reconstructing the commands by hand.
 - MSVC is out of scope for Claude here — the toolset needs an interactive Visual Studio developer environment that
   isn't available non-interactively, and the user verifies MSVC themselves natively. Don't attempt `msvc-*` presets.
+  The same applies to `clang-cl-*` presets: `clang-cl` links the MSVC CRT/Windows SDK, not a self-contained runtime,
+  so it needs the same native Visual Studio environment and is verified the same way.
 - Other compiler-arch presets (`gcc-arm64`, `clang-arm`, `mingw-x64`, …) exist but their cross toolchains aren't
   confirmed installed in WSL; check before assuming one works (see `/test-package`).
 - `CMakeUserPresets.json` holds personal CLion presets and is not tracked.
