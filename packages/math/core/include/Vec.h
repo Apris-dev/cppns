@@ -149,7 +149,7 @@ namespace Vec::Swizzle {
 
     inline constexpr size_t invalidIndex = static_cast<size_t>(-1);
 
-    // The component a swizzle letter refers to: x/r = 0, y/g = 1, z/b = 2, w/a = 3
+    // The component a swizzle letter refers to: x/r/u = 0, y/g/v = 1, z/b = 2, w/a = 3
     [[nodiscard]] constexpr size_t getIndex(const char inLetter) {
         switch (inLetter) {
             case 'x': case 'r': case 'u': return 0;

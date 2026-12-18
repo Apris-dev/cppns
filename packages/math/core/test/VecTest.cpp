@@ -152,7 +152,7 @@ cppns_main() {
         Assert::True(Math::isNearlyEqual(Math::normalize(vec), TVec3{1, 2, 2} / 3.0f), "Runtime normalize should keep direction");
     }
 
-    // Component aliases (xyzw, rgba, hsva, hsla) share storage with x/y/z/w. Constant evaluation only allows reading the
+    // Component aliases (rgba, uv) share storage with x/y/z/w. Constant evaluation only allows reading the
     // union member that was last written, so unlike the checks above these can only be tested at runtime.
     {
         TVec4 vec;
