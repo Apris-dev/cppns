@@ -45,6 +45,83 @@ static_assert(isSqrtAccurateAtExtremes<float>());
 static_assert(isSqrtAccurateAtExtremes<double>());
 static_assert(isSqrtAccurateAtExtremes<long double>());
 
+// Trigonometry. Everything here is constant evaluated, so it runs the Math::Portable implementations.
+template <typename TType>
+constexpr static bool areTrigValuesCorrect() {
+    constexpr TType piValue = Math::pi<TType>;
+    return Math::sin(TType(0)) == TType(0) && Math::cos(TType(0)) == TType(1)
+        && Math::isNearlyEqual(Math::sin(piValue / 6), TType(0.5))
+        && Math::isNearlyEqual(Math::cos(piValue / 3), TType(0.5))
+        && Math::isNearlyEqual(Math::sin(piValue / 2), TType(1))
+        && Math::isNearlyEqual(Math::sin(-piValue / 2), TType(-1))
+        && Math::isNearlyEqual(Math::cos(piValue), TType(-1))
+        && Math::isNearlyZero(Math::sin(piValue))
+        && Math::isNearlyEqual(Math::tan(piValue / 4), TType(1))
+        && Math::isNearlyEqual(Math::tan(-piValue / 3), -Math::sqrt(TType(3)))
+        && Math::isNearlyEqual(Math::asin(TType(1)), piValue / 2)
+        && Math::isNearlyEqual(Math::asin(TType(-0.5)), -piValue / 6)
+        && Math::acos(TType(1)) == TType(0)
+        && Math::isNearlyEqual(Math::acos(TType(-1)), piValue)
+        && Math::isNearlyEqual(Math::acos(TType(0.5)), piValue / 3)
+        && Math::isNearlyEqual(Math::atan(TType(1)), piValue / 4)
+        && Math::isNearlyEqual(Math::atan(TType(-1e30)), -piValue / 2)
+        && Math::isNearlyEqual(Math::atan2(TType(1), TType(-1)), TType(3) * piValue / 4)
+        && Math::isNearlyEqual(Math::atan2(TType(-2), TType(-2)), TType(-3) * piValue / 4)
+        && Math::isNearlyEqual(Math::atan2(TType(3), TType(0)), piValue / 2);
+}
+static_assert(areTrigValuesCorrect<float>());
+static_assert(areTrigValuesCorrect<double>());
+static_assert(areTrigValuesCorrect<long double>());
+
+template <typename TType>
+constexpr static bool areTrigIdentitiesHeld() {
+    for (int i = -20; i <= 20; ++i) {
+        const TType angle = TType(i) * TType(0.73);
+        const TType sinValue = Math::sin(angle);
+        const TType cosValue = Math::cos(angle);
+
+        // sin is odd and cos is even, exactly, because the range reduction is symmetric
+        if (Math::sin(-angle) != -sinValue || Math::cos(-angle) != cosValue) {
+            return false;
+        }
+        if (!Math::isNearlyEqual(sinValue * sinValue + cosValue * cosValue, TType(1))) {
+            return false;
+        }
+
+        // atan2 recovers the angle, wrapped into [-pi, pi]
+        TType wrapped = angle;
+        while (wrapped > Math::pi<TType>) {
+            wrapped -= Math::tau<TType>;
+        }
+        while (wrapped < -Math::pi<TType>) {
+            wrapped += Math::tau<TType>;
+        }
+        if (!Math::isNearlyEqual(Math::atan2(sinValue, cosValue), wrapped)) {
+            return false;
+        }
+    }
+    return true;
+}
+static_assert(areTrigIdentitiesHeld<float>());
+static_assert(areTrigIdentitiesHeld<double>());
+static_assert(areTrigIdentitiesHeld<long double>());
+
+// Signed zeros and special values match std::
+static_assert(std::bit_cast<uint64>(Math::sin(-0.0)) == std::bit_cast<uint64>(-0.0));
+static_assert(std::bit_cast<uint64>(Math::tan(-0.0)) == std::bit_cast<uint64>(-0.0));
+static_assert(std::bit_cast<uint64>(Math::asin(-0.0)) == std::bit_cast<uint64>(-0.0));
+static_assert(std::bit_cast<uint64>(Math::atan(-0.0)) == std::bit_cast<uint64>(-0.0));
+static_assert(std::bit_cast<uint64>(Math::atan2(-0.0, 1.0)) == std::bit_cast<uint64>(-0.0));
+static_assert(Math::atan2(0.0, 0.0) == 0.0);
+static_assert(Math::atan2(0.0, -0.0) == Math::pi<double> && Math::atan2(-0.0, -1.0) == -Math::pi<double>);
+static_assert(Math::isNearlyEqual(Math::atan(std::numeric_limits<double>::infinity()), Math::pi<double> / 2));
+static_assert(Math::isNearlyEqual(Math::atan2(std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity()), 3 * Math::pi<double> / 4));
+static_assert(Math::isNearlyEqual(Math::atan2(-1.0, -std::numeric_limits<double>::infinity()), -Math::pi<double>));
+static_assert(Math::isNaN(Math::sin(std::numeric_limits<double>::infinity())));
+static_assert(Math::isNaN(Math::cos(std::numeric_limits<float>::quiet_NaN())));
+static_assert(Math::isNaN(Math::asin(1.5)) && Math::isNaN(Math::acos(-1.0001f)));
+static_assert(Math::isNaN(Math::atan2(std::numeric_limits<double>::quiet_NaN(), 1.0)));
+
 // Infinity and NaN are never nearly equal to a finite value
 static_assert(Math::isNearlyEqual(std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity()));
 static_assert(!Math::isNearlyEqual(std::numeric_limits<double>::infinity(), 1.0));
@@ -60,7 +137,104 @@ static_assert(Math::isNearlyEqual(Math::tau<double>, 2.0 * Math::pi<double>));
 static_assert(!Math::isNearlyEqual(1.0, 1.001));
 static_assert(Math::isNearlyZero(1e-12) && !Math::isNearlyZero(1e-3));
 
+// The difference between two results in units of TType's epsilon, relative to the expected result (absolute below 1)
+template <typename TType>
+static double getErrorInEpsilons(const TType inActual, const TType inExpected) {
+    // Calculated in long double, or TType if that's wider
+    using TWide = std::conditional_t<(std::numeric_limits<TType>::digits > std::numeric_limits<long double>::digits), TType, long double>;
+    const TWide difference = Math::abs(static_cast<TWide>(inActual) - static_cast<TWide>(inExpected));
+    const TWide scale = Math::max(TWide(1), Math::abs(static_cast<TWide>(inExpected)));
+    return static_cast<double>(difference / (scale * static_cast<TWide>(std::numeric_limits<TType>::epsilon())));
+}
+
+// std:: is only a useful reference where it's more accurate than the code it checks. Some platforms implement long
+// double trig with x87 instructions instead: MinGW, and 32-bit x86, whose fsin QEMU (used by CI) only emulates in
+// double precision. So long double is compared on Linux x64 and arm64 (whose glibc is accurate), and wherever long
+// double is just double.
+constexpr bool isLongDoubleStdAccurate = sizeof(long double) == sizeof(double) || (USING_LINUX && (USING_X64 || USING_ARM64));
+
+// MinGW's runtime may use x87 instructions for sin/cos too, which lose accuracy for large angles
+constexpr bool isLargeAngleStdAccurate = !USING_MINGW;
+
+// Runs the compile-time implementations at runtime and compares them to std:: across each function's range. With a
+// wider type to work in, the result is rounded once and lands within about an epsilon. Without one (long double, and
+// double where long double is the same size, like MSVC), rounding builds up inside the series to a few epsilon.
+template <typename TType>
+static void checkPortableTrigAgainstStd(const char* inTypeName) {
+    constexpr bool hasWiderWorkType = std::numeric_limits<Math::Portable::TWork<TType>>::digits > std::numeric_limits<TType>::digits;
+    constexpr double allowedError = hasWiderWorkType ? 2.0 : 8.0;
+
+    double sinError = 0.0;
+    double cosError = 0.0;
+    double tanError = 0.0;
+    double asinError = 0.0;
+    double acosError = 0.0;
+    double atanError = 0.0;
+    double atan2Error = 0.0;
+
+    const auto checkAngle = [&](const TType inAngle) {
+        sinError = Math::max(sinError, getErrorInEpsilons(Math::Portable::sin(inAngle), std::sin(inAngle)));
+        cosError = Math::max(cosError, getErrorInEpsilons(Math::Portable::cos(inAngle), std::cos(inAngle)));
+        tanError = Math::max(tanError, getErrorInEpsilons(Math::Portable::tan(inAngle), std::tan(inAngle)));
+    };
+
+    for (int i = -20000; i <= 20000; ++i) {
+        // About [-1034, 1034] radians
+        checkAngle(static_cast<TType>(i) * TType(0.0517));
+
+        // [-1, 1]
+        const TType unit = static_cast<TType>(i) / TType(20000);
+        asinError = Math::max(asinError, getErrorInEpsilons(Math::Portable::asin(unit), std::asin(unit)));
+        acosError = Math::max(acosError, getErrorInEpsilons(Math::Portable::acos(unit), std::acos(unit)));
+
+        // Up to about 1e9 in magnitude, to reach every branch of the reduction
+        const TType wide = static_cast<TType>(i) * static_cast<TType>(i) * static_cast<TType>(i) / TType(8000);
+        atanError = Math::max(atanError, getErrorInEpsilons(Math::Portable::atan(wide), std::atan(wide)));
+
+        // A grid over every quadrant, including both axes
+        const TType y = static_cast<TType>(i % 201 - 100) * TType(0.37);
+        const TType x = static_cast<TType>(i / 201) * TType(0.41);
+        atan2Error = Math::max(atan2Error, getErrorInEpsilons(Math::Portable::atan2(y, x), std::atan2(y, x)));
+    }
+
+    // Large angles, up to the compile-time limit of 2^22
+    if constexpr (isLargeAngleStdAccurate) {
+        for (int i = 1; i <= 2000; ++i) {
+            const TType angle = static_cast<TType>(i) * TType(2097.15);
+            checkAngle(angle);
+            checkAngle(-angle);
+        }
+    }
+
+    print << inTypeName << " compile-time trig vs std::, worst error in epsilons: sin " << sinError << ", cos " << cosError
+        << ", tan " << tanError << ", asin " << asinError << ", acos " << acosError << ", atan " << atanError
+        << ", atan2 " << atan2Error << EOL;
+
+    const double worst = Math::max(Math::max(Math::max(sinError, cosError), Math::max(tanError, asinError)),
+                                   Math::max(Math::max(acosError, atanError), atan2Error));
+    Assert::True(worst <= allowedError, "Compile-time trig should match std:: to within a few epsilon");
+}
+
 cppns_main() {
+
+    // The compile-time trig implementations must agree with the runtime std:: ones
+    checkPortableTrigAgainstStd<float>("float");
+    checkPortableTrigAgainstStd<double>("double");
+    if constexpr (isLongDoubleStdAccurate) {
+        checkPortableTrigAgainstStd<long double>("long double");
+    } else {
+        print << "long double compile-time trig not compared: std:: long double trig is less accurate on this platform" << EOL;
+    }
+    // Compile-time sin/cos/tan reject angles they can't reduce accurately, instead of returning a wrong value
+    {
+        bool threw = false;
+        try {
+            [[maybe_unused]] const double value = Math::Portable::sin(1e7);
+        } catch (const Error::Math::TrigArgumentTooLarge&) {
+            threw = true;
+        }
+        Assert::True(threw, "Compile-time sin of 1e7 should throw TrigArgumentTooLarge");
+    }
 
     // Since sqrt uses different methods depending on if it is constexpr, both methods should agree
     {

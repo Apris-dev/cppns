@@ -1,5 +1,6 @@
 #pragma once
 
+#include <bit>
 #include <cmath>
 #include <concepts>
 #include <limits>
@@ -11,6 +12,7 @@
 
 namespace Error::Math {
     CREATE_ERROR_TYPE(IndexOutOfRange, "Index Out Of Range", "Index {} is out of range for a size of {}", Error::Runtime);
+    CREATE_ERROR_TYPE(TrigArgumentTooLarge, "Trig Argument Too Large", "{} is too large for compile-time sin/cos/tan, which supports magnitudes up to {}", Error::Runtime);
 }
 
 namespace Math {
@@ -56,10 +58,10 @@ namespace Math {
 #else
             constexpr auto infinity = std::numeric_limits<TType>::infinity();
             return inValue == infinity || inValue == -infinity;
+#endif
         } else {
             return false;
         }
-#endif
     }
 
     template <Is::Arithmetic TType>
@@ -225,6 +227,332 @@ namespace Math {
         }
 
         return current * scale;
+    }
+
+    /*
+     * Trigonometry, in radians. At runtime these call std::, the platform's own implementation. std:: trig isn't
+     * constexpr until C++26, so during constant evaluation they use the portable versions in Math::Portable instead.
+     * The two can differ in the last bit or so, so compare compile-time and runtime results with isNearlyEqual.
+     */
+
+    namespace Portable {
+
+        // The type the compile-time versions calculate in. Working wider than TType means the result only rounds once,
+        // at the end: float works in double, and double in long double (which is only wider on some platforms). Other
+        // types, like long double or C++23's std::float128_t, work in themselves since nothing standard is wider.
+        template <Is::FloatingPoint TType>
+        using TWork = std::conditional_t<std::is_same_v<TType, float>, double,
+                      std::conditional_t<std::is_same_v<TType, double>, long double, TType>>;
+
+        // The largest magnitude sin, cos and tan accept during constant evaluation (2^22, about 4 million radians).
+        // Beyond it the multiple of pi/2 removed by reduceHalfPi can no longer be subtracted exactly.
+        inline constexpr double maxTrigArgument = 4194304.0;
+
+        // Whether inValue has its sign bit set, which unlike inValue < 0 is also true for -0
+        template <Is::FloatingPoint TType>
+        [[nodiscard]] constexpr bool hasSignBit(const TType inValue) {
+            if (inValue != TType(0)) {
+                return inValue < TType(0);
+            }
+
+            // Only a zero needs its bits read. Converting to double keeps the sign of a zero, and double has a fixed
+            // layout to bit_cast (long double can contain padding).
+            return (std::bit_cast<uint64>(static_cast<double>(inValue)) >> 63) != 0;
+        }
+
+        // The exact pi/2 minus TWorkType's rounded pi/2, for each IEEE format's significand size (calculated exactly from
+        // 100 digits of pi with rational arithmetic)
+        template <Is::FloatingPoint TType>
+        [[nodiscard]] consteval TType getHalfPiError() {
+            constexpr int digits = std::numeric_limits<TType>::digits;
+            if constexpr (digits == 53) {
+                // double, and long double on MSVC, Apple arm64 and 32-bit ARM
+                return static_cast<TType>(6.1232339957367658861303296613750053e-17L);
+            } else if constexpr (digits == 64) {
+                // 80-bit x87 long double (x86 Linux, MinGW, Intel macOS)
+                return static_cast<TType>(-2.5082788063341660117786635401653785e-20L);
+            } else if constexpr (digits == 113) {
+                // 128-bit long double (arm64 Linux) and std::float128_t
+                return static_cast<TType>(4.3359050650618905123985220130216760e-35L);
+            } else {
+                // An unknown format. Without the correction, sin/cos/tan lose accuracy as the angle grows, by about
+                // TWorkType's precision of pi/2 for every multiple of pi/2 removed.
+                return TType(0);
+            }
+        }
+
+        template <Is::FloatingPoint TWorkType>
+        struct SReducedAngle {
+            // In about [-pi/4, pi/4]
+            TWorkType mRemainder;
+            // Which multiple of pi/2 was removed, modulo 4
+            int64 mQuadrant;
+        };
+
+        // Removes the nearest multiple of pi/2 from inValue (Cody-Waite reduction). pi/2 is split into a high part with
+        // 31 significant bits, so k * high is exact for any k below 2^22, the rest of TWorkType's pi/2, and that
+        // value's own rounding error. Subtracting them in turn keeps the remainder accurate.
+        template <Is::FloatingPoint TWorkType>
+        [[nodiscard]] constexpr SReducedAngle<TWorkType> reduceHalfPi(const TWorkType inValue) {
+            constexpr TWorkType halfPi = std::numbers::pi_v<TWorkType> / TWorkType(2);
+            constexpr TWorkType scale = TWorkType(1073741824.0); // 2^30
+            constexpr TWorkType high = static_cast<TWorkType>(static_cast<int64>(halfPi * scale)) / scale;
+            constexpr TWorkType middle = halfPi - high;
+            constexpr TWorkType low = getHalfPiError<TWorkType>();
+
+            const TWorkType quotient = inValue * (TWorkType(2) / std::numbers::pi_v<TWorkType>);
+            const int64 multiple = static_cast<int64>(quotient < TWorkType(0) ? quotient - TWorkType(0.5) : quotient + TWorkType(0.5));
+            const auto multipleValue = static_cast<TWorkType>(multiple);
+
+            // Two's complement, so this is also correct for negative multiples
+            return {((inValue - multipleValue * high) - multipleValue * middle) - multipleValue * low, multiple & 3};
+        }
+
+        // Taylor series, for |inValue| <= pi/4. Adds terms until they stop changing the result.
+        template <Is::FloatingPoint TWorkType>
+        [[nodiscard]] constexpr TWorkType sinSeries(const TWorkType inValue) {
+            const TWorkType negativeSquared = -(inValue * inValue);
+            TWorkType term = inValue;
+            TWorkType sum = inValue;
+            for (int n = 1; n < 64; ++n) {
+                term *= negativeSquared / static_cast<TWorkType>((2 * n) * (2 * n + 1));
+                const TWorkType next = sum + term;
+                if (next == sum) {
+                    break;
+                }
+                sum = next;
+            }
+            return sum;
+        }
+
+        template <Is::FloatingPoint TWorkType>
+        [[nodiscard]] constexpr TWorkType cosSeries(const TWorkType inValue) {
+            const TWorkType negativeSquared = -(inValue * inValue);
+            TWorkType term = TWorkType(1);
+            TWorkType sum = TWorkType(1);
+            for (int n = 1; n < 64; ++n) {
+                term *= negativeSquared / static_cast<TWorkType>((2 * n - 1) * (2 * n));
+                const TWorkType next = sum + term;
+                if (next == sum) {
+                    break;
+                }
+                sum = next;
+            }
+            return sum;
+        }
+
+        // Taylor series, for |inValue| <= tan(pi/8)
+        template <Is::FloatingPoint TWorkType>
+        [[nodiscard]] constexpr TWorkType atanSeries(const TWorkType inValue) {
+            const TWorkType negativeSquared = -(inValue * inValue);
+            TWorkType power = inValue;
+            TWorkType sum = inValue;
+            for (int n = 1; n < 256; ++n) {
+                power *= negativeSquared;
+                const TWorkType next = sum + power / static_cast<TWorkType>(2 * n + 1);
+                if (next == sum) {
+                    break;
+                }
+                sum = next;
+            }
+            return sum;
+        }
+
+        // atan for inValue >= 0, reduced into the series' range by atan(x) = pi/2 - atan(1/x) and
+        // atan(x) = pi/4 + atan((x - 1) / (x + 1))
+        template <Is::FloatingPoint TWorkType>
+        [[nodiscard]] constexpr TWorkType atanPositive(const TWorkType inValue) {
+            constexpr TWorkType tanEighthPi = std::numbers::sqrt2_v<TWorkType> - TWorkType(1);
+
+            if (inValue > TWorkType(1)) {
+                return std::numbers::pi_v<TWorkType> / TWorkType(2) - atanPositive(TWorkType(1) / inValue);
+            }
+            if (inValue > tanEighthPi) {
+                return std::numbers::pi_v<TWorkType> / TWorkType(4) + atanSeries((inValue - TWorkType(1)) / (inValue + TWorkType(1)));
+            }
+            return atanSeries(inValue);
+        }
+
+        // atan2 in the work type, following std::atan2 for zeros, infinities and the signs of zero
+        template <Is::FloatingPoint TWorkType>
+        [[nodiscard]] constexpr TWorkType atan2Work(const TWorkType inY, const TWorkType inX) {
+            constexpr TWorkType piValue = std::numbers::pi_v<TWorkType>;
+
+            if (isNaN(inY) || isNaN(inX)) {
+                return std::numeric_limits<TWorkType>::quiet_NaN();
+            }
+
+            const TWorkType y = abs(inY);
+            TWorkType result;
+            if (y == TWorkType(0)) {
+                result = hasSignBit(inX) ? piValue : TWorkType(0);
+            } else if (inX == TWorkType(0)) {
+                result = piValue / TWorkType(2);
+            } else if (isInfinity(y)) {
+                if (isInfinity(inX)) {
+                    result = inX > TWorkType(0) ? piValue / TWorkType(4) : TWorkType(3) * piValue / TWorkType(4);
+                } else {
+                    result = piValue / TWorkType(2);
+                }
+            } else if (isInfinity(inX)) {
+                result = inX > TWorkType(0) ? TWorkType(0) : piValue;
+            } else if (inX > TWorkType(0)) {
+                result = atanPositive(y / inX);
+            } else {
+                result = piValue - atanPositive(y / -inX);
+            }
+            return hasSignBit(inY) ? -result : result;
+        }
+
+        template <Is::FloatingPoint TType>
+        constexpr void checkTrigArgument(const TType inValue) {
+            if (abs(inValue) > static_cast<TType>(maxTrigArgument)) {
+                throw Error::Math::TrigArgumentTooLarge(inValue, maxTrigArgument);
+            }
+        }
+
+        template <Is::FloatingPoint TType>
+        [[nodiscard]] constexpr TType sin(const TType inValue) {
+            if (!isReal(inValue)) {
+                return std::numeric_limits<TType>::quiet_NaN();
+            }
+            // Keeps the sign of -0, which the reduction's correction terms can otherwise flip
+            if (inValue == TType(0)) {
+                return inValue;
+            }
+            checkTrigArgument(inValue);
+
+            const auto [remainder, quadrant] = reduceHalfPi(static_cast<TWork<TType>>(inValue));
+            switch (quadrant) {
+                case 0: return static_cast<TType>(sinSeries(remainder));
+                case 1: return static_cast<TType>(cosSeries(remainder));
+                case 2: return static_cast<TType>(-sinSeries(remainder));
+                default: return static_cast<TType>(-cosSeries(remainder));
+            }
+        }
+
+        template <Is::FloatingPoint TType>
+        [[nodiscard]] constexpr TType cos(const TType inValue) {
+            if (!isReal(inValue)) {
+                return std::numeric_limits<TType>::quiet_NaN();
+            }
+            checkTrigArgument(inValue);
+
+            const auto [remainder, quadrant] = reduceHalfPi(static_cast<TWork<TType>>(inValue));
+            switch (quadrant) {
+                case 0: return static_cast<TType>(cosSeries(remainder));
+                case 1: return static_cast<TType>(-sinSeries(remainder));
+                case 2: return static_cast<TType>(-cosSeries(remainder));
+                default: return static_cast<TType>(sinSeries(remainder));
+            }
+        }
+
+        template <Is::FloatingPoint TType>
+        [[nodiscard]] constexpr TType tan(const TType inValue) {
+            if (!isReal(inValue)) {
+                return std::numeric_limits<TType>::quiet_NaN();
+            }
+            if (inValue == TType(0)) {
+                return inValue;
+            }
+            checkTrigArgument(inValue);
+
+            const auto [remainder, quadrant] = reduceHalfPi(static_cast<TWork<TType>>(inValue));
+            const auto sinValue = sinSeries(remainder);
+            const auto cosValue = cosSeries(remainder);
+
+            // Shifting by an odd multiple of pi/2 turns tan into -cot
+            return static_cast<TType>(quadrant % 2 == 0 ? sinValue / cosValue : -cosValue / sinValue);
+        }
+
+        template <Is::FloatingPoint TType>
+        [[nodiscard]] constexpr TType asin(const TType inValue) {
+            if (isNaN(inValue) || abs(inValue) > TType(1)) {
+                return std::numeric_limits<TType>::quiet_NaN();
+            }
+            const auto value = static_cast<TWork<TType>>(inValue);
+            return static_cast<TType>(atan2Work(value, sqrt((TWork<TType>(1) - value) * (TWork<TType>(1) + value))));
+        }
+
+        template <Is::FloatingPoint TType>
+        [[nodiscard]] constexpr TType acos(const TType inValue) {
+            if (isNaN(inValue) || abs(inValue) > TType(1)) {
+                return std::numeric_limits<TType>::quiet_NaN();
+            }
+            const auto value = static_cast<TWork<TType>>(inValue);
+            return static_cast<TType>(atan2Work(sqrt((TWork<TType>(1) - value) * (TWork<TType>(1) + value)), value));
+        }
+
+        template <Is::FloatingPoint TType>
+        [[nodiscard]] constexpr TType atan(const TType inValue) {
+            if (isNaN(inValue)) {
+                return std::numeric_limits<TType>::quiet_NaN();
+            }
+            const auto value = static_cast<TWork<TType>>(inValue);
+            return static_cast<TType>(hasSignBit(value) ? -atanPositive(-value) : atanPositive(value));
+        }
+
+        template <Is::FloatingPoint TType>
+        [[nodiscard]] constexpr TType atan2(const TType inY, const TType inX) {
+            return static_cast<TType>(atan2Work(static_cast<TWork<TType>>(inY), static_cast<TWork<TType>>(inX)));
+        }
+    }
+
+    template <Is::FloatingPoint TType>
+    [[nodiscard]] constexpr TType sin(const TType inRadians) {
+        if (!std::is_constant_evaluated()) {
+            return std::sin(inRadians);
+        }
+        return Portable::sin(inRadians);
+    }
+
+    template <Is::FloatingPoint TType>
+    [[nodiscard]] constexpr TType cos(const TType inRadians) {
+        if (!std::is_constant_evaluated()) {
+            return std::cos(inRadians);
+        }
+        return Portable::cos(inRadians);
+    }
+
+    template <Is::FloatingPoint TType>
+    [[nodiscard]] constexpr TType tan(const TType inRadians) {
+        if (!std::is_constant_evaluated()) {
+            return std::tan(inRadians);
+        }
+        return Portable::tan(inRadians);
+    }
+
+    template <Is::FloatingPoint TType>
+    [[nodiscard]] constexpr TType asin(const TType inValue) {
+        if (!std::is_constant_evaluated()) {
+            return std::asin(inValue);
+        }
+        return Portable::asin(inValue);
+    }
+
+    template <Is::FloatingPoint TType>
+    [[nodiscard]] constexpr TType acos(const TType inValue) {
+        if (!std::is_constant_evaluated()) {
+            return std::acos(inValue);
+        }
+        return Portable::acos(inValue);
+    }
+
+    template <Is::FloatingPoint TType>
+    [[nodiscard]] constexpr TType atan(const TType inValue) {
+        if (!std::is_constant_evaluated()) {
+            return std::atan(inValue);
+        }
+        return Portable::atan(inValue);
+    }
+
+    // The angle of the point (inX, inY) from the positive x axis, in [-pi, pi]
+    template <Is::FloatingPoint TType>
+    [[nodiscard]] constexpr TType atan2(const TType inY, const TType inX) {
+        if (!std::is_constant_evaluated()) {
+            return std::atan2(inY, inX);
+        }
+        return Portable::atan2(inY, inX);
     }
 
     /*
