@@ -15,3 +15,7 @@ add_package_test(VecTest
 add_package_test(MatTest
         MatTest.cpp
 )
+
+add_package_test(QuatTest
+        QuatTest.cpp
+)

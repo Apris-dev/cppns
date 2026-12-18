@@ -2,6 +2,7 @@ add_interface_package(core
         include/Math.h
         include/Vec.h
         include/Mat.h
+        include/Quat.h
 )
 
 public_links(

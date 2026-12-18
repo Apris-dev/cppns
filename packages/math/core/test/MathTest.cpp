@@ -248,8 +248,8 @@ cppns_main() {
         constexpr double compileTime = Math::sqrt(-1.0);
         volatile double input = -1.0;
         const double runtime = Math::sqrt(input);
-        Assert::True(compileTime != compileTime, "constexpr sqrt of a negative should be NaN");
-        Assert::True(runtime != runtime, "Runtime sqrt of a negative should be NaN");
+        Assert::True(Math::isNaN(compileTime), "constexpr sqrt of a negative should be NaN");
+        Assert::True(Math::isNaN(runtime), "Runtime sqrt of a negative should be NaN");
     }
 
     // isNearlyEqual is relative for large values, so a tiny relative error passes
