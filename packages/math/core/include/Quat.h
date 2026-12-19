@@ -332,12 +332,12 @@ namespace Math {
 
         // -q gives the same rotation with both half angles shifted by pi, so wrap back into [-pi, pi]
         const auto wrap = [](const TType inAngle) {
-            return inAngle > pi<TType> ? inAngle - tau<TType> : inAngle < -pi<TType> ? inAngle + tau<TType> : inAngle;
+            return inAngle > Constants::pi<TType> ? inAngle - Constants::tau<TType> : inAngle < -Constants::pi<TType> ? inAngle + Constants::tau<TType> : inAngle;
         };
 
         return {
             wrap(halfSum - halfDifference),
-            TType(2) * atan2(sumScale, differenceScale) - pi<TType> / TType(2),
+            TType(2) * atan2(sumScale, differenceScale) - Constants::pi<TType> / TType(2),
             wrap(halfSum + halfDifference)
         };
     }

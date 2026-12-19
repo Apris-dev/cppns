@@ -191,7 +191,7 @@ cppns_main() {
 
     // Parameters that can't form a projection throw instead of producing infinities or NaN
     Assert::True(doesThrowInvalidProjection([] { return Math::perspective(0.0f, 1.0f, 0.1f, 100.0f); }), "A zero field of view should throw");
-    Assert::True(doesThrowInvalidProjection([] { return Math::perspective(Math::pi<float>, 1.0f, 0.1f, 100.0f); }), "A field of view of pi should throw");
+    Assert::True(doesThrowInvalidProjection([] { return Math::perspective(Constants::pi<float>, 1.0f, 0.1f, 100.0f); }), "A field of view of pi should throw");
     Assert::True(doesThrowInvalidProjection([] { return Math::perspective(1.0f, 0.0f, 0.1f, 100.0f); }), "A zero aspect ratio should throw");
     Assert::True(doesThrowInvalidProjection([] { return Math::perspective(1.0f, 1.0f, 0.0f, 100.0f); }), "A near plane at the camera should throw");
     Assert::True(doesThrowInvalidProjection([] { return Math::perspective(1.0f, 1.0f, -1.0f, 100.0f); }), "A near plane behind the camera should throw");

@@ -48,7 +48,7 @@ static_assert(isSqrtAccurateAtExtremes<long double>());
 // Trigonometry. Everything here is constant evaluated, so it runs the Math::Portable implementations.
 template <typename TType>
 constexpr static bool areTrigValuesCorrect() {
-    constexpr TType piValue = Math::pi<TType>;
+    constexpr TType piValue = Constants::pi<TType>;
     return Math::sin(TType(0)) == TType(0) && Math::cos(TType(0)) == TType(1)
         && Math::isNearlyEqual(Math::sin(piValue / 6), TType(0.5))
         && Math::isNearlyEqual(Math::cos(piValue / 3), TType(0.5))
@@ -90,11 +90,11 @@ constexpr static bool areTrigIdentitiesHeld() {
 
         // atan2 recovers the angle, wrapped into [-pi, pi]
         TType wrapped = angle;
-        while (wrapped > Math::pi<TType>) {
-            wrapped -= Math::tau<TType>;
+        while (wrapped > Constants::pi<TType>) {
+            wrapped -= Constants::tau<TType>;
         }
-        while (wrapped < -Math::pi<TType>) {
-            wrapped += Math::tau<TType>;
+        while (wrapped < -Constants::pi<TType>) {
+            wrapped += Constants::tau<TType>;
         }
         if (!Math::isNearlyEqual(Math::atan2(sinValue, cosValue), wrapped)) {
             return false;
@@ -113,10 +113,10 @@ static_assert(std::bit_cast<uint64>(Math::asin(-0.0)) == std::bit_cast<uint64>(-
 static_assert(std::bit_cast<uint64>(Math::atan(-0.0)) == std::bit_cast<uint64>(-0.0));
 static_assert(std::bit_cast<uint64>(Math::atan2(-0.0, 1.0)) == std::bit_cast<uint64>(-0.0));
 static_assert(Math::atan2(0.0, 0.0) == 0.0);
-static_assert(Math::atan2(0.0, -0.0) == Math::pi<double> && Math::atan2(-0.0, -1.0) == -Math::pi<double>);
-static_assert(Math::isNearlyEqual(Math::atan(std::numeric_limits<double>::infinity()), Math::pi<double> / 2));
-static_assert(Math::isNearlyEqual(Math::atan2(std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity()), 3 * Math::pi<double> / 4));
-static_assert(Math::isNearlyEqual(Math::atan2(-1.0, -std::numeric_limits<double>::infinity()), -Math::pi<double>));
+static_assert(Math::atan2(0.0, -0.0) == Constants::pi<double> && Math::atan2(-0.0, -1.0) == -Constants::pi<double>);
+static_assert(Math::isNearlyEqual(Math::atan(std::numeric_limits<double>::infinity()), Constants::pi<double> / 2));
+static_assert(Math::isNearlyEqual(Math::atan2(std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity()), 3 * Constants::pi<double> / 4));
+static_assert(Math::isNearlyEqual(Math::atan2(-1.0, -std::numeric_limits<double>::infinity()), -Constants::pi<double>));
 static_assert(Math::isNaN(Math::sin(std::numeric_limits<double>::infinity())));
 static_assert(Math::isNaN(Math::cos(std::numeric_limits<float>::quiet_NaN())));
 static_assert(Math::isNaN(Math::asin(1.5)) && Math::isNaN(Math::acos(-1.0001f)));
@@ -131,9 +131,9 @@ static_assert(!Math::isNearlyEqual(std::numeric_limits<double>::quiet_NaN(), 1.0
 // Plain char's signedness is platform dependent, so character types are not Arithmetic; int8/uint8 are
 static_assert(!Is::Arithmetic<char> && !Is::Arithmetic<char32> && !Is::Arithmetic<bool>);
 static_assert(Is::Arithmetic<int8> && Is::Arithmetic<uint8> && Is::Arithmetic<float>);
-static_assert(Math::isNearlyEqual(Math::degrees(Math::pi<double>), 180.0));
-static_assert(Math::isNearlyEqual(Math::radians(90.0f), Math::pi<float> / 2.0f));
-static_assert(Math::isNearlyEqual(Math::tau<double>, 2.0 * Math::pi<double>));
+static_assert(Math::isNearlyEqual(Math::degrees(Constants::pi<double>), 180.0));
+static_assert(Math::isNearlyEqual(Math::radians(90.0f), Constants::pi<float> / 2.0f));
+static_assert(Math::isNearlyEqual(Constants::tau<double>, 2.0 * Constants::pi<double>));
 static_assert(!Math::isNearlyEqual(1.0, 1.001));
 static_assert(Math::isNearlyZero(1e-12) && !Math::isNearlyZero(1e-3));
 

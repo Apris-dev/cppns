@@ -23,3 +23,7 @@ add_package_test(QuatTest
 add_package_test(TransformTest
         TransformTest.cpp
 )
+
+add_package_test(NumberTest
+        NumberTest.cpp
+)

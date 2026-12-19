@@ -1,4 +1,5 @@
 add_interface_package(core
+        include/Number.h
         include/Math.h
         include/Vec.h
         include/Mat.h

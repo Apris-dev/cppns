@@ -95,7 +95,7 @@ static_assert(Math::toMat3(TQuat()) == TMat3::identity() && Math::toMat4(TQuat()
 static_assert(Math::isNearlyEqual(TQuat::fromTo(xAxis, yAxis) * xAxis, yAxis));
 static_assert(Math::isNearlyEqual(TQuat::fromTo(TVec3{2, 0, 0}, TVec3{0, 0, 7}) * xAxis, zAxis));
 static_assert(Math::isNearlyEqual(Math::axis(TQuat::fromTo(xAxis, yAxis)), zAxis));
-static_assert(Math::isNearlyEqual(Math::angle(TQuat::fromTo(xAxis, yAxis)), Math::pi<float> / 2));
+static_assert(Math::isNearlyEqual(Math::angle(TQuat::fromTo(xAxis, yAxis)), Constants::pi<float> / 2));
 static_assert(Math::isNearlyEqual(TQuat::fromTo(TVec3{1, 2, 3}, TVec3{1, 2, 3}), TQuat()));
 static_assert(TQuat::fromTo(TVec3(), yAxis) == TQuat());
 
@@ -118,16 +118,16 @@ static_assert(Math::isNearlyEqual(Math::toEuler(-TQuat::fromEuler(TVec3{-2.9f, 1
 
 // At gimbal lock only X - Z (Y = pi/2) or X + Z (Y = -pi/2) is defined, so X becomes 0 and Z takes the rest
 static_assert([] {
-    const TQuatd locked = TQuatd::fromEuler(TVec3d{0.3, Math::pi<double> / 2, 0.2});
+    const TQuatd locked = TQuatd::fromEuler(TVec3d{0.3, Constants::pi<double> / 2, 0.2});
     const TVec3d angles = Math::toEuler(locked);
-    return angles.x == 0.0 && Math::isNearlyEqual(angles.y, Math::pi<double> / 2) && Math::isNearlyEqual(angles.z, -0.1)
+    return angles.x == 0.0 && Math::isNearlyEqual(angles.y, Constants::pi<double> / 2) && Math::isNearlyEqual(angles.z, -0.1)
         && Math::isSameRotation(TQuatd::fromEuler(angles), locked);
 }());
 
 static_assert([] {
-    const TQuatd locked = TQuatd::fromEuler(TVec3d{0.3, -Math::pi<double> / 2, 0.2});
+    const TQuatd locked = TQuatd::fromEuler(TVec3d{0.3, -Constants::pi<double> / 2, 0.2});
     const TVec3d angles = Math::toEuler(locked);
-    return angles.x == 0.0 && Math::isNearlyEqual(angles.y, -Math::pi<double> / 2) && Math::isNearlyEqual(angles.z, 0.5)
+    return angles.x == 0.0 && Math::isNearlyEqual(angles.y, -Constants::pi<double> / 2) && Math::isNearlyEqual(angles.z, 0.5)
         && Math::isSameRotation(TQuatd::fromEuler(angles), locked);
 }());
 
@@ -138,7 +138,7 @@ static_assert(Math::isNearlyEqual(Math::angle(-quarterX), Math::angle(quarterX))
 static_assert(Math::angle(TQuat()) == 0.0f && Math::axis(TQuat()) == zAxis);
 
 // More than half a turn is the shorter rotation the other way
-static_assert(Math::isNearlyEqual(Math::angle(TQuat::fromAxisAngle(zAxis, 4.0f)), Math::tau<float> - 4.0f));
+static_assert(Math::isNearlyEqual(Math::angle(TQuat::fromAxisAngle(zAxis, 4.0f)), Constants::tau<float> - 4.0f));
 static_assert(Math::isNearlyEqual(Math::axis(TQuat::fromAxisAngle(zAxis, 4.0f)), -zAxis));
 
 // Interpolation
@@ -178,7 +178,7 @@ static bool doNearLockRotationsRoundTrip() {
     for (const TType offset : offsets) {
         for (const TType sign : {TType(1), TType(-1)}) {
             for (int step = -6; step <= 6; ++step) {
-                const TVec<3, TType> angles{TType(step) * TType(0.5), sign * (Math::pi<TType> / TType(2) - offset), TType(0.7) - TType(step) * TType(0.3)};
+                const TVec<3, TType> angles{TType(step) * TType(0.5), sign * (Constants::pi<TType> / TType(2) - offset), TType(0.7) - TType(step) * TType(0.3)};
                 const auto quat = TQuaternion<TType>::fromEuler(angles);
                 if (!Math::isSameRotation(TQuaternion<TType>::fromEuler(Math::toEuler(quat)), quat)) {
                     return false;

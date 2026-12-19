@@ -144,7 +144,7 @@ namespace Math {
                                                                   const Transform::Handedness inHandedness = Transform::Handedness::Right,
                                                                   const Transform::DepthRange inDepthRange = Transform::DepthRange::ZeroToOne) {
         // Written as !(a > b) so NaN fails too
-        if (!(inFovY > TType(0)) || !(inFovY < pi<TType>) || !(inAspect > TType(0)) || !(inNear > TType(0)) || !(inFar > TType(0)) || inNear == inFar) {
+        if (!(inFovY > TType(0)) || !(inFovY < Constants::pi<TType>) || !(inAspect > TType(0)) || !(inNear > TType(0)) || !(inFar > TType(0)) || inNear == inFar) {
             throw Error::Math::InvalidProjection();
         }
 

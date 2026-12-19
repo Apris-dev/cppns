@@ -9,6 +9,7 @@
 
 #include "cppns/util/traits/Traits.h"
 #include "cppns/util/core/ErrorHandling.h"
+#include "cppns/math/core/Number.h"
 
 namespace Error::Math {
     CREATE_ERROR_TYPE(IndexOutOfRange, "Index Out Of Range", "Index {} is out of range for a size of {}", Error::Runtime);
@@ -16,19 +17,6 @@ namespace Error::Math {
 }
 
 namespace Math {
-
-    /*
-     * Constants
-     */
-
-    template <Is::FloatingPoint TType = float>
-    inline constexpr TType pi = std::numbers::pi_v<TType>;
-
-    template <Is::FloatingPoint TType = float>
-    inline constexpr TType tau = TType(2) * std::numbers::pi_v<TType>;
-
-    template <Is::FloatingPoint TType = float>
-    inline constexpr TType e = std::numbers::e_v<TType>;
 
     // The default tolerance used by isNearlyEqual and isNearlyZero
     // Floating point values have looser tolerance due to accuracy
@@ -158,12 +146,12 @@ namespace Math {
 
     template <Is::FloatingPoint TType>
     [[nodiscard]] constexpr TType radians(const TType inDegrees) {
-        return inDegrees * (pi<TType> / TType(180));
+        return inDegrees * (Constants::pi<TType> / TType(180));
     }
 
     template <Is::FloatingPoint TType>
     [[nodiscard]] constexpr TType degrees(const TType inRadians) {
-        return inRadians * (TType(180) / pi<TType>);
+        return inRadians * (TType(180) / Constants::pi<TType>);
     }
 
     template <Is::FloatingPoint TType>
