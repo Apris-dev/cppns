@@ -3,6 +3,7 @@ add_interface_package(core
         include/Vec.h
         include/Mat.h
         include/Quat.h
+        include/Transform.h
 )
 
 public_links(

@@ -19,3 +19,7 @@ add_package_test(MatTest
 add_package_test(QuatTest
         QuatTest.cpp
 )
+
+add_package_test(TransformTest
+        TransformTest.cpp
+)
