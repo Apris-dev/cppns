@@ -245,6 +245,16 @@ namespace Math {
             return (std::bit_cast<uint64>(static_cast<double>(inValue)) >> 63) != 0;
         }
 
+        // pi/2 to more decimal digits than any supported TWorkType needs (enough for well beyond 113-bit quad
+        // precision). Deliberately not Constants::pi<TWorkType> / 2: a numeric literal is converted to TWorkType by
+        // the compiler's own arbitrary-precision frontend arithmetic, so it's correctly rounded for whatever format
+        // long double has on the target, regardless of whether the standard library's std::numbers implementation for
+        // long double is fully precise. It isn't on every platform (see getHalfPiError below).
+        template <Is::FloatingPoint TWorkType>
+        [[nodiscard]] consteval TWorkType getHalfPi() {
+            return static_cast<TWorkType>(1.570796326794896619231321691639751442098584699687552910487472296153908203143104L);
+        }
+
         // The exact pi/2 minus TWorkType's rounded pi/2, for each IEEE format's significand size (calculated exactly from
         // 100 digits of pi with rational arithmetic)
         template <Is::FloatingPoint TType>
@@ -279,13 +289,13 @@ namespace Math {
         // value's own rounding error. Subtracting them in turn keeps the remainder accurate.
         template <Is::FloatingPoint TWorkType>
         [[nodiscard]] constexpr SReducedAngle<TWorkType> reduceHalfPi(const TWorkType inValue) {
-            constexpr TWorkType halfPi = Constants::pi<TWorkType> / TWorkType(2);
+            constexpr TWorkType halfPi = getHalfPi<TWorkType>();
             constexpr TWorkType scale = TWorkType(1073741824.0); // 2^30
             constexpr TWorkType high = static_cast<TWorkType>(static_cast<int64>(halfPi * scale)) / scale;
             constexpr TWorkType middle = halfPi - high;
             constexpr TWorkType low = getHalfPiError<TWorkType>();
 
-            const TWorkType quotient = inValue * (TWorkType(2) / Constants::pi<TWorkType>);
+            const TWorkType quotient = inValue / halfPi;
             const int64 multiple = static_cast<int64>(quotient < TWorkType(0) ? quotient - TWorkType(0.5) : quotient + TWorkType(0.5));
             const auto multipleValue = static_cast<TWorkType>(multiple);
 
