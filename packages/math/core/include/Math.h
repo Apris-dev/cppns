@@ -249,7 +249,7 @@ namespace Math {
         // 100 digits of pi with rational arithmetic)
         template <Is::FloatingPoint TType>
         [[nodiscard]] consteval TType getHalfPiError() {
-            constexpr int digits = std::numeric_limits<TType>::digits;
+            constexpr int digits = Limits::digits<TType>;
             if constexpr (digits == 53) {
                 // double, and long double on MSVC, Apple arm64 and 32-bit ARM
                 return static_cast<TType>(6.1232339957367658861303296613750053e-17L);
@@ -279,13 +279,13 @@ namespace Math {
         // value's own rounding error. Subtracting them in turn keeps the remainder accurate.
         template <Is::FloatingPoint TWorkType>
         [[nodiscard]] constexpr SReducedAngle<TWorkType> reduceHalfPi(const TWorkType inValue) {
-            constexpr TWorkType halfPi = std::numbers::pi_v<TWorkType> / TWorkType(2);
+            constexpr TWorkType halfPi = Constants::pi<TWorkType> / TWorkType(2);
             constexpr TWorkType scale = TWorkType(1073741824.0); // 2^30
             constexpr TWorkType high = static_cast<TWorkType>(static_cast<int64>(halfPi * scale)) / scale;
             constexpr TWorkType middle = halfPi - high;
             constexpr TWorkType low = getHalfPiError<TWorkType>();
 
-            const TWorkType quotient = inValue * (TWorkType(2) / std::numbers::pi_v<TWorkType>);
+            const TWorkType quotient = inValue * (TWorkType(2) / Constants::pi<TWorkType>);
             const int64 multiple = static_cast<int64>(quotient < TWorkType(0) ? quotient - TWorkType(0.5) : quotient + TWorkType(0.5));
             const auto multipleValue = static_cast<TWorkType>(multiple);
 
@@ -347,13 +347,13 @@ namespace Math {
         // atan(x) = pi/4 + atan((x - 1) / (x + 1))
         template <Is::FloatingPoint TWorkType>
         [[nodiscard]] constexpr TWorkType atanPositive(const TWorkType inValue) {
-            constexpr TWorkType tanEighthPi = std::numbers::sqrt2_v<TWorkType> - TWorkType(1);
+            constexpr TWorkType tanEighthPi = Constants::sqrt2<TWorkType> - TWorkType(1);
 
             if (inValue > TWorkType(1)) {
-                return std::numbers::pi_v<TWorkType> / TWorkType(2) - atanPositive(TWorkType(1) / inValue);
+                return Constants::pi<TWorkType> / TWorkType(2) - atanPositive(TWorkType(1) / inValue);
             }
             if (inValue > tanEighthPi) {
-                return std::numbers::pi_v<TWorkType> / TWorkType(4) + atanSeries((inValue - TWorkType(1)) / (inValue + TWorkType(1)));
+                return Constants::pi<TWorkType> / TWorkType(4) + atanSeries((inValue - TWorkType(1)) / (inValue + TWorkType(1)));
             }
             return atanSeries(inValue);
         }
@@ -361,10 +361,10 @@ namespace Math {
         // atan2 in the work type, following std::atan2 for zeros, infinities and the signs of zero
         template <Is::FloatingPoint TWorkType>
         [[nodiscard]] constexpr TWorkType atan2Work(const TWorkType inY, const TWorkType inX) {
-            constexpr TWorkType piValue = std::numbers::pi_v<TWorkType>;
+            constexpr TWorkType piValue = Constants::pi<TWorkType>;
 
             if (isNaN(inY) || isNaN(inX)) {
-                return std::numeric_limits<TWorkType>::quiet_NaN();
+                return Limits::nan<TWorkType>;
             }
 
             const TWorkType y = abs(inY);

@@ -11,5 +11,9 @@ public_links(
         PACKAGE core
 
         PROJECT cppns
+        GROUP math
+        PACKAGE core
+
+        PROJECT cppns
         PACKAGE container
 )
