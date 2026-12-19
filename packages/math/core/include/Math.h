@@ -44,7 +44,7 @@ namespace Math {
 #if defined(__cpp_lib_constexpr_cmath) && __cpp_lib_constexpr_cmath >= 202202L
             return std::isinf(inValue);
 #else
-            constexpr auto infinity = std::numeric_limits<TType>::infinity();
+            constexpr auto infinity = Limits::infinity<TType>;
             return inValue == infinity || inValue == -infinity;
 #endif
         } else {
@@ -65,20 +65,17 @@ namespace Math {
     // int16 to int32, int32 to double, ...). Used to decide which implicit conversions TVec and TMat allow.
     template <Is::Arithmetic TFrom, Is::Arithmetic TTo>
     [[nodiscard]] constexpr bool isLosslessConversion() {
-        using FromLimits = std::numeric_limits<TFrom>;
-        using ToLimits = std::numeric_limits<TTo>;
-
         if constexpr (Is::FloatingPoint<TFrom>) {
             // A floating point value can only be held exactly by an equal or wider floating point type
             return Is::FloatingPoint<TTo>
-                && ToLimits::digits >= FromLimits::digits
-                && ToLimits::max_exponent >= FromLimits::max_exponent;
+                && Limits::digits<TTo> >= Limits::digits<TFrom>
+                && Limits::maxExponent<TTo> >= Limits::maxExponent<TFrom>;
         } else if constexpr (Is::FloatingPoint<TTo>) {
             // The mantissa must be able to hold every bit of the integer
-            return ToLimits::digits >= FromLimits::digits;
+            return Limits::digits<TTo> >= Limits::digits<TFrom>;
         } else {
             // A signed value can't be held by an unsigned type, and the target needs at least as many value bits
-            return (!FromLimits::is_signed || ToLimits::is_signed) && ToLimits::digits >= FromLimits::digits;
+            return (!Limits::isSigned<TFrom> || Limits::isSigned<TTo>) && Limits::digits<TTo> >= Limits::digits<TFrom>;
         }
     }
 
@@ -163,7 +160,7 @@ namespace Math {
 
         // NaN or negative
         if (isNaN(inValue) || inValue < TType(0)) {
-            return std::numeric_limits<TType>::quiet_NaN();
+            return Limits::nan<TType>;
         }
 
         // Can't sqrt 0 or infinity
@@ -402,7 +399,7 @@ namespace Math {
         template <Is::FloatingPoint TType>
         [[nodiscard]] constexpr TType sin(const TType inValue) {
             if (!isReal(inValue)) {
-                return std::numeric_limits<TType>::quiet_NaN();
+                return Limits::nan<TType>;
             }
             // Keeps the sign of -0, which the reduction's correction terms can otherwise flip
             if (inValue == TType(0)) {
@@ -422,7 +419,7 @@ namespace Math {
         template <Is::FloatingPoint TType>
         [[nodiscard]] constexpr TType cos(const TType inValue) {
             if (!isReal(inValue)) {
-                return std::numeric_limits<TType>::quiet_NaN();
+                return Limits::nan<TType>;
             }
             checkTrigArgument(inValue);
 
@@ -438,7 +435,7 @@ namespace Math {
         template <Is::FloatingPoint TType>
         [[nodiscard]] constexpr TType tan(const TType inValue) {
             if (!isReal(inValue)) {
-                return std::numeric_limits<TType>::quiet_NaN();
+                return Limits::nan<TType>;
             }
             if (inValue == TType(0)) {
                 return inValue;
@@ -456,7 +453,7 @@ namespace Math {
         template <Is::FloatingPoint TType>
         [[nodiscard]] constexpr TType asin(const TType inValue) {
             if (isNaN(inValue) || abs(inValue) > TType(1)) {
-                return std::numeric_limits<TType>::quiet_NaN();
+                return Limits::nan<TType>;
             }
             const auto value = static_cast<TWork<TType>>(inValue);
             return static_cast<TType>(atan2Work(value, sqrt((TWork<TType>(1) - value) * (TWork<TType>(1) + value))));
@@ -465,7 +462,7 @@ namespace Math {
         template <Is::FloatingPoint TType>
         [[nodiscard]] constexpr TType acos(const TType inValue) {
             if (isNaN(inValue) || abs(inValue) > TType(1)) {
-                return std::numeric_limits<TType>::quiet_NaN();
+                return Limits::nan<TType>;
             }
             const auto value = static_cast<TWork<TType>>(inValue);
             return static_cast<TType>(atan2Work(sqrt((TWork<TType>(1) - value) * (TWork<TType>(1) + value)), value));
@@ -474,7 +471,7 @@ namespace Math {
         template <Is::FloatingPoint TType>
         [[nodiscard]] constexpr TType atan(const TType inValue) {
             if (isNaN(inValue)) {
-                return std::numeric_limits<TType>::quiet_NaN();
+                return Limits::nan<TType>;
             }
             const auto value = static_cast<TWork<TType>>(inValue);
             return static_cast<TType>(hasSignBit(value) ? -atanPositive(-value) : atanPositive(value));

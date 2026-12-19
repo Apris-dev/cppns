@@ -196,7 +196,7 @@ cppns_main() {
     Assert::True(doesThrowInvalidProjection([] { return Math::perspective(1.0f, 1.0f, 0.0f, 100.0f); }), "A near plane at the camera should throw");
     Assert::True(doesThrowInvalidProjection([] { return Math::perspective(1.0f, 1.0f, -1.0f, 100.0f); }), "A near plane behind the camera should throw");
     Assert::True(doesThrowInvalidProjection([] { return Math::perspective(1.0f, 1.0f, 5.0f, 5.0f); }), "Equal near and far planes should throw");
-    Assert::True(doesThrowInvalidProjection([] { return Math::perspective(std::numeric_limits<float>::quiet_NaN(), 1.0f, 0.1f, 100.0f); }), "A NaN field of view should throw");
+    Assert::True(doesThrowInvalidProjection([] { return Math::perspective(Limits::nan<float>, 1.0f, 0.1f, 100.0f); }), "A NaN field of view should throw");
     Assert::True(doesThrowInvalidProjection([] { return Math::ortho(1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f); }), "A zero width should throw");
     Assert::True(doesThrowInvalidProjection([] { return Math::ortho(0.0f, 1.0f, 2.0f, 2.0f, 0.0f, 1.0f); }), "A zero height should throw");
     Assert::True(doesThrowInvalidProjection([] { return Math::ortho(0.0f, 1.0f, 0.0f, 1.0f, 3.0f, 3.0f); }), "A zero depth should throw");

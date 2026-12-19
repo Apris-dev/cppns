@@ -11,20 +11,18 @@
 
 template <typename TType>
 constexpr static bool matchesNumericLimits() {
-    using StdLimits = std::numeric_limits<TType>;
-
-    bool matches = Limits::highest<TType> == StdLimits::max()
-        && Limits::lowest<TType> == StdLimits::lowest()
-        && Limits::digits<TType> == StdLimits::digits
-        && Limits::digits10<TType> == StdLimits::digits10
-        && Limits::isSigned<TType> == StdLimits::is_signed;
+    bool matches = Limits::highest<TType> == std::numeric_limits<TType>::max()
+        && Limits::lowest<TType> == std::numeric_limits<TType>::lowest()
+        && Limits::digits<TType> == std::numeric_limits<TType>::digits
+        && Limits::digits10<TType> == std::numeric_limits<TType>::digits10
+        && Limits::isSigned<TType> == std::numeric_limits<TType>::is_signed;
 
     if constexpr (Is::FloatingPoint<TType>) {
         matches = matches
-            && Limits::epsilon<TType> == StdLimits::epsilon()
-            && Limits::infinity<TType> == StdLimits::infinity()
-            && Limits::min<TType> == StdLimits::min()
-            && Limits::maxDigits10<TType> == StdLimits::max_digits10
+            && Limits::epsilon<TType> == std::numeric_limits<TType>::epsilon()
+            && Limits::infinity<TType> == std::numeric_limits<TType>::infinity()
+            && Limits::min<TType> == std::numeric_limits<TType>::min()
+            && Limits::maxDigits10<TType> == std::numeric_limits<TType>::max_digits10
             && Math::isNaN(Limits::nan<TType>);
     }
     return matches;

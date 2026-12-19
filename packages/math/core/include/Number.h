@@ -39,6 +39,22 @@ namespace Limits {
     template <Is::FloatingPoint TType>
     inline constexpr TType max = std::numeric_limits<TType>::max();
 
+    // min binary exponent
+    template <Is::FloatingPoint TType>
+    inline constexpr TType minExponent = std::numeric_limits<TType>::min_exponent();
+
+    // max binary exponent
+    template <Is::FloatingPoint TType>
+    inline constexpr TType maxExponent = std::numeric_limits<TType>::max_exponent();
+
+    // min decimal exponent
+    template <Is::FloatingPoint TType>
+    inline constexpr TType minExponent10 = std::numeric_limits<TType>::min_exponent10();
+
+    // max decimal exponent
+    template <Is::FloatingPoint TType>
+    inline constexpr TType maxExponent10 = std::numeric_limits<TType>::max_exponent10();
+
     // The number of bits in the value: the significand's bits for floating point (including the implicit one), and
     // the non-sign bits for integers. long double's varies between platforms: 53, 64 or 113.
     template <Is::Arithmetic TType>

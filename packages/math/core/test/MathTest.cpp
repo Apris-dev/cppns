@@ -33,8 +33,8 @@ static_assert(Math::isNearlyEqual(Math::sqrt(1e-300) * 1e150, 1.0));
 // long double (GCC/Clang on x86 and Linux arm64) is far wider than double's
 template <typename TType>
 constexpr static bool isSqrtAccurateAtExtremes() {
-    constexpr TType largest = std::numeric_limits<TType>::max();
-    constexpr TType smallest = std::numeric_limits<TType>::min();
+    constexpr TType largest = Limits::max<TType>;
+    constexpr TType smallest = Limits::min<TType>;
     constexpr TType largestRoot = Math::sqrt(largest);
     constexpr TType smallestRoot = Math::sqrt(smallest);
     // (root / x) * root == 1 without ever squaring past the representable range
@@ -114,19 +114,19 @@ static_assert(std::bit_cast<uint64>(Math::atan(-0.0)) == std::bit_cast<uint64>(-
 static_assert(std::bit_cast<uint64>(Math::atan2(-0.0, 1.0)) == std::bit_cast<uint64>(-0.0));
 static_assert(Math::atan2(0.0, 0.0) == 0.0);
 static_assert(Math::atan2(0.0, -0.0) == Constants::pi<double> && Math::atan2(-0.0, -1.0) == -Constants::pi<double>);
-static_assert(Math::isNearlyEqual(Math::atan(std::numeric_limits<double>::infinity()), Constants::pi<double> / 2));
-static_assert(Math::isNearlyEqual(Math::atan2(std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity()), 3 * Constants::pi<double> / 4));
-static_assert(Math::isNearlyEqual(Math::atan2(-1.0, -std::numeric_limits<double>::infinity()), -Constants::pi<double>));
-static_assert(Math::isNaN(Math::sin(std::numeric_limits<double>::infinity())));
-static_assert(Math::isNaN(Math::cos(std::numeric_limits<float>::quiet_NaN())));
+static_assert(Math::isNearlyEqual(Math::atan(Limits::infinity<double>), Constants::pi<double> / 2));
+static_assert(Math::isNearlyEqual(Math::atan2(Limits::infinity<double>, -Limits::infinity<double>), 3 * Constants::pi<double> / 4));
+static_assert(Math::isNearlyEqual(Math::atan2(-1.0, -Limits::infinity<double>), -Constants::pi<double>));
+static_assert(Math::isNaN(Math::sin(Limits::infinity<double>)));
+static_assert(Math::isNaN(Math::cos(Limits::nan<float>)));
 static_assert(Math::isNaN(Math::asin(1.5)) && Math::isNaN(Math::acos(-1.0001f)));
-static_assert(Math::isNaN(Math::atan2(std::numeric_limits<double>::quiet_NaN(), 1.0)));
+static_assert(Math::isNaN(Math::atan2(Limits::nan<double>, 1.0)));
 
 // Infinity and NaN are never nearly equal to a finite value
-static_assert(Math::isNearlyEqual(std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity()));
-static_assert(!Math::isNearlyEqual(std::numeric_limits<double>::infinity(), 1.0));
-static_assert(!Math::isNearlyEqual(-std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity()));
-static_assert(!Math::isNearlyEqual(std::numeric_limits<double>::quiet_NaN(), 1.0));
+static_assert(Math::isNearlyEqual(Limits::infinity<double>, Limits::infinity<double>));
+static_assert(!Math::isNearlyEqual(Limits::infinity<double>, 1.0));
+static_assert(!Math::isNearlyEqual(-Limits::infinity<double>, Limits::infinity<double>));
+static_assert(!Math::isNearlyEqual(Limits::nan<double>, 1.0));
 
 // Plain char's signedness is platform dependent, so character types are not Arithmetic; int8/uint8 are
 static_assert(!Is::Arithmetic<char> && !Is::Arithmetic<char32> && !Is::Arithmetic<bool>);
@@ -141,10 +141,10 @@ static_assert(Math::isNearlyZero(1e-12) && !Math::isNearlyZero(1e-3));
 template <typename TType>
 static double getErrorInEpsilons(const TType inActual, const TType inExpected) {
     // Calculated in long double, or TType if that's wider
-    using TWide = std::conditional_t<(std::numeric_limits<TType>::digits > std::numeric_limits<long double>::digits), TType, long double>;
+    using TWide = std::conditional_t<(Limits::digits<TType> > Limits::digits<long double>), TType, long double>;
     const TWide difference = Math::abs(static_cast<TWide>(inActual) - static_cast<TWide>(inExpected));
     const TWide scale = Math::max(TWide(1), Math::abs(static_cast<TWide>(inExpected)));
-    return static_cast<double>(difference / (scale * static_cast<TWide>(std::numeric_limits<TType>::epsilon())));
+    return static_cast<double>(difference / (scale * static_cast<TWide>(Limits::epsilon<TType>)));
 }
 
 // std:: is only a useful reference where it's more accurate than the code it checks. Some platforms implement long
@@ -161,7 +161,7 @@ constexpr bool isLargeAngleStdAccurate = !USING_MINGW;
 // double where long double is the same size, like MSVC), rounding builds up inside the series to a few epsilon.
 template <typename TType>
 static void checkPortableTrigAgainstStd(const char* inTypeName) {
-    constexpr bool hasWiderWorkType = std::numeric_limits<Math::Portable::TWork<TType>>::digits > std::numeric_limits<TType>::digits;
+    constexpr bool hasWiderWorkType = Limits::digits<Math::Portable::TWork<TType>> > Limits::digits<TType>;
     constexpr double allowedError = hasWiderWorkType ? 2.0 : 8.0;
 
     double sinError = 0.0;

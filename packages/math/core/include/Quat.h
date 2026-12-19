@@ -118,7 +118,7 @@ struct TQuaternion {
         // (from x to, |from||to| + from . to) is the rotation by twice the angle between them, so normalizing it gives
         // the rotation by the angle itself. Its w is zero for opposite vectors, where the cross product is too.
         const TType halfAngleTerm = lengths + Math::dot(inFrom, inTo);
-        if (halfAngleTerm <= TType(16) * std::numeric_limits<TType>::epsilon() * lengths) {
+        if (halfAngleTerm <= TType(16) * Limits::epsilon<TType> * lengths) {
             // Any perpendicular axis works. Crossing with the world axis inFrom is least aligned with is never close
             // to zero.
             const TVec<3, TType> magnitude = Math::abs(inFrom);
@@ -299,7 +299,7 @@ namespace Math {
         const TType sinTheta = sin(theta);
 
         // The same rotation, or close enough that dividing by sin(theta) would lose accuracy, and nlerp is as good
-        if (sinTheta <= std::numeric_limits<TType>::epsilon()) {
+        if (sinTheta <= Limits::epsilon<TType>) {
             return nlerp(inA, target, inT);
         }
 
@@ -323,7 +323,7 @@ namespace Math {
         TType halfSum = atan2(q.z + q.x, q.w - q.y);                                // (Z + X) / 2
 
         // At gimbal lock one pair is zero and its angle is meaningless, so take X as 0
-        constexpr TType lockTolerance = TType(4) * std::numeric_limits<TType>::epsilon();
+        constexpr TType lockTolerance = TType(4) * Limits::epsilon<TType>;
         if (differenceScale <= lockTolerance * sumScale) {
             halfSum = halfDifference;
         } else if (sumScale <= lockTolerance * differenceScale) {
