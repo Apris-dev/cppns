@@ -86,6 +86,9 @@ namespace Math {
      * Basic operations
      */
 
+    // Like std::abs, the most negative value of a signed integer type has no positive counterpart, so abs of it
+    // overflows: undefined for int32 and int64 (a compile error during constant evaluation), and wraps back to itself
+    // for int8 and int16.
     template <Is::Arithmetic TType>
     [[nodiscard]] constexpr TType abs(const TType inValue) {
         if constexpr (std::is_unsigned_v<TType>) {
@@ -245,18 +248,8 @@ namespace Math {
             return (std::bit_cast<uint64>(static_cast<double>(inValue)) >> 63) != 0;
         }
 
-        // pi/2 to more decimal digits than any supported TWorkType needs (enough for well beyond 113-bit quad
-        // precision). Deliberately not Constants::pi<TWorkType> / 2: a numeric literal is converted to TWorkType by
-        // the compiler's own arbitrary-precision frontend arithmetic, so it's correctly rounded for whatever format
-        // long double has on the target, regardless of whether the standard library's std::numbers implementation for
-        // long double is fully precise. It isn't on every platform (see getHalfPiError below).
-        template <Is::FloatingPoint TWorkType>
-        [[nodiscard]] consteval TWorkType getHalfPi() {
-            return static_cast<TWorkType>(1.570796326794896619231321691639751442098584699687552910487472296153908203143104L);
-        }
-
-        // The exact pi/2 minus TWorkType's rounded pi/2, for each IEEE format's significand size (calculated exactly from
-        // 100 digits of pi with rational arithmetic)
+        // The exact pi/2 minus TWorkType's correctly rounded pi/2 (Constants::halfPi), for each IEEE format's significand
+        // size (calculated exactly from 100 digits of pi with rational arithmetic)
         template <Is::FloatingPoint TType>
         [[nodiscard]] consteval TType getHalfPiError() {
             constexpr int digits = Limits::digits<TType>;
@@ -289,7 +282,8 @@ namespace Math {
         // value's own rounding error. Subtracting them in turn keeps the remainder accurate.
         template <Is::FloatingPoint TWorkType>
         [[nodiscard]] constexpr SReducedAngle<TWorkType> reduceHalfPi(const TWorkType inValue) {
-            constexpr TWorkType halfPi = getHalfPi<TWorkType>();
+            // This needs halfPi correctly rounded, since getHalfPiError corrects for exactly that rounding
+            constexpr TWorkType halfPi = Constants::halfPi<TWorkType>;
             constexpr TWorkType scale = TWorkType(1073741824.0); // 2^30
             constexpr TWorkType high = static_cast<TWorkType>(static_cast<int64>(halfPi * scale)) / scale;
             constexpr TWorkType middle = halfPi - high;

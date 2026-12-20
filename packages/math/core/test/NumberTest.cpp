@@ -54,7 +54,35 @@ constexpr static bool allMatchNumericLimits() {
 }
 
 static_assert(allMatchNumericLimits<int8, uint8, int16, uint16, int32, uint32, int64, uint64, float, double, long double>());
-static_assert(matchesStdNumbers<float>() && matchesStdNumbers<double>() && matchesStdNumbers<long double>());
+static_assert(matchesStdNumbers<float>() && matchesStdNumbers<double>());
+
+// long double's constants come from Number.h's own literals. Where std::numbers is precise (everywhere but Apple), they
+// must match it exactly, which checks the literals' digits on each long double format CI covers (53, 64 and 113 bits).
+#if !USING_APPLE
+static_assert(matchesStdNumbers<long double>());
+#endif
+
+// Where long double is wider than double, its constants must actually carry the extra precision rather than being
+// double values widened, which is what std::numbers gives on Intel macOS
+template <typename TType>
+constexpr static bool isMorePreciseThanDouble(const TType inValue, const double inDoubleValue) {
+    return inValue != static_cast<TType>(inDoubleValue);
+}
+
+static_assert(Limits::digits<long double> == Limits::digits<double> || (
+    isMorePreciseThanDouble(Constants::pi<long double>, Constants::pi<double>)
+    && isMorePreciseThanDouble(Constants::invPi<long double>, Constants::invPi<double>)
+    && isMorePreciseThanDouble(Constants::invSqrtPi<long double>, Constants::invSqrtPi<double>)
+    && isMorePreciseThanDouble(Constants::e<long double>, Constants::e<double>)
+    && isMorePreciseThanDouble(Constants::log2e<long double>, Constants::log2e<double>)
+    && isMorePreciseThanDouble(Constants::log10e<long double>, Constants::log10e<double>)
+    && isMorePreciseThanDouble(Constants::ln2<long double>, Constants::ln2<double>)
+    && isMorePreciseThanDouble(Constants::ln10<long double>, Constants::ln10<double>)
+    && isMorePreciseThanDouble(Constants::sqrt2<long double>, Constants::sqrt2<double>)
+    && isMorePreciseThanDouble(Constants::sqrt3<long double>, Constants::sqrt3<double>)
+    && isMorePreciseThanDouble(Constants::invSqrt3<long double>, Constants::invSqrt3<double>)
+    && isMorePreciseThanDouble(Constants::phi<long double>, Constants::phi<double>)
+    && isMorePreciseThanDouble(Constants::eulerGamma<long double>, Constants::eulerGamma<double>)));
 
 /*
  * The values mean what their names say (IEEE 754 floats, which every CI platform uses)

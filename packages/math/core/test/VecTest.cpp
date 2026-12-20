@@ -74,6 +74,15 @@ static_assert(Math::distance(TVec3{1, 1, 1}, TVec3{1, 4, 5}) == 5);
 static_assert(Math::isNearlyEqual(Math::normalize(TVec3{0, 3, 4}), TVec3{0, 0.6f, 0.8f}));
 static_assert(Math::isNormalized(Math::normalize(TVec4d{1, -2, 3, -4})));
 static_assert(Math::normalize(TVec3()) == TVec3());
+
+// Components whose squares would overflow or underflow still give the right length and direction
+static_assert(Math::isNearlyEqual(Math::length(TVec3d{3e200, 4e200, 0}), 5e200));
+static_assert(Math::isNearlyEqual(Math::length(TVec3{3e30f, 4e30f, 0}), 5e30f));
+static_assert(Math::isNormalized(Math::normalize(TVec2d{1e300, 1e300})));
+static_assert(Math::isNearlyEqual(Math::length(TVec2d{3e-200, 4e-200}) / 5e-200, 1.0));
+static_assert(Math::isNormalized(Math::normalize(TVec3d{1e-300, 0, 0})));
+static_assert(Math::isNaN(Math::length(TVec2{Limits::nan<float>, 0})));
+static_assert(Math::length(TVec2{Limits::infinity<float>, 1}) == Limits::infinity<float>);
 static_assert(Math::reflect(TVec2{1, -1}, TVec2{0, 1}) == TVec2{1, 1});
 
 // Component-wise
@@ -150,6 +159,11 @@ cppns_main() {
         Assert::True(Math::isNearlyEqual(Math::length(vec), 9.0f), "Runtime length of (3, 6, 6) should be 9");
         Assert::True(Math::isNormalized(Math::normalize(vec)), "Runtime normalize should produce a unit vector");
         Assert::True(Math::isNearlyEqual(Math::normalize(vec), TVec3{1, 2, 2} / 3.0f), "Runtime normalize should keep direction");
+
+        volatile double huge = 3e200;
+        const TVec3d hugeVec{static_cast<double>(huge), 4e200, 0};
+        Assert::True(Math::isNearlyEqual(Math::length(hugeVec), 5e200), "Runtime length shouldn't overflow for huge components");
+        Assert::True(Math::isNormalized(Math::normalize(hugeVec)), "Runtime normalize of a huge vector should be unit length");
     }
 
     // Component aliases (rgba, uv) share storage with x/y/z/w. Constant evaluation only allows reading the

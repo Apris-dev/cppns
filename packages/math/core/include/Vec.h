@@ -257,7 +257,7 @@ struct TVec : TVecStorage<TSize, TType> {
         return TVec<sizeof...(TIndices), TType>{this->component(TIndices)...};
     }
 
-    // By letter, e.g. TVec3{1, 2, 3}.swizzle<"zyx">() is TVec3{3, 2, 1}. Letters are xyzw or rgba and can be mixed.
+    // By letter, e.g. TVec3{1, 2, 3}.swizzle<"zyx">() is TVec3{3, 2, 1}. Letters are xyzw, rgba or uv and can be mixed.
     template <TSwizzleMask TLetters>
     requires (Vec::Swizzle::isValid(TLetters, TSize))
     [[nodiscard]] constexpr auto swizzle() const {
@@ -381,8 +381,38 @@ namespace Math {
         return dot(inVec, inVec);
     }
 
+    namespace Internal {
+        // Computed once per type rather than on every constant-evaluated call to length
+        template <Is::FloatingPoint TType>
+        inline constexpr TType sqrtMax = sqrt(Limits::max<TType>);
+
+        template <Is::FloatingPoint TType>
+        inline constexpr TType sqrtMin = sqrt(Limits::min<TType>);
+    }
+
     template <size_t TSize, Is::FloatingPoint TType>
     [[nodiscard]] constexpr TType length(const TVec<TSize, TType>& inVec) {
+        // Checked before any squaring: constant evaluation rejects arithmetic that overflows (GCC) or produces NaN
+        // (Clang), so a NaN or infinite component has to return without doing any
+        TType largest = TType(0);
+        for (size_t i = 0; i < TSize; ++i) {
+            const TType component = abs(inVec[i]);
+            if (isNaN(component)) {
+                return component;
+            }
+            largest = max(largest, component);
+        }
+        if (isInfinity(largest)) {
+            return largest;
+        }
+
+        // The sum of squares can overflow to infinity once the largest component passes sqrt(max) / TSize, and
+        // underflows to 0 (or loses precision) below sqrt(min). Outside that range, dividing by the largest component
+        // first keeps the squares in [0, TSize].
+        if (largest > Internal::sqrtMax<TType> / static_cast<TType>(TSize) || (largest < Internal::sqrtMin<TType> && largest > TType(0))) {
+            return largest * sqrt(lengthSquared(inVec / largest));
+        }
+
         return sqrt(lengthSquared(inVec));
     }
 

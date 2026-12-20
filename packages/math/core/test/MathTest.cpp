@@ -1,6 +1,15 @@
 #include "cppns/math/core/Math.h"
 #include "cppns/io/core/Printer.h"
 
+// C++23's std::float128_t is wider than long double on most platforms, so it takes a different path in the
+// compile-time trig. Checked where its std:: functions are known to be accurate: glibc on x64 and arm64 Linux.
+#if USING_CXX23 && USING_LINUX && (USING_X64 || USING_ARM64) && defined(__STDCPP_FLOAT128_T__)
+    #include <stdfloat>
+    #define CPPNS_TEST_FLOAT128 1
+#else
+    #define CPPNS_TEST_FLOAT128 0
+#endif
+
 // Everything in Math that can be constexpr should be tested here
 
 // Everything in Math.h must work at compile time
@@ -225,6 +234,9 @@ cppns_main() {
     } else {
         print << "long double compile-time trig not compared: std:: long double trig is less accurate on this platform" << EOL;
     }
+#if CPPNS_TEST_FLOAT128
+    checkPortableTrigAgainstStd<std::float128_t>("float128_t");
+#endif
     // Compile-time sin/cos/tan reject angles they can't reduce accurately, instead of returning a wrong value
     {
         bool threw = false;
