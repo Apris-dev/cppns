@@ -2,7 +2,7 @@
 
 #include <algorithm>
 #include "SequenceContainer.h"
-#include "cppns/util/InitializerList.h"
+#include "cppns/util/core/InitializerList.h"
 
 /*
  * Min Heap does not have limited access like a queue or stack but rather always orders itself in a particular way

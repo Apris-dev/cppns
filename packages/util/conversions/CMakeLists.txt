@@ -1,7 +1,11 @@
-add_interface_package(cppns-util-conversions
+add_interface_package(conversions
         include/fast_float.h
         include/UTF.h
         include/Conversion.h
 )
 
-link_package(INTERFACE cppns-util)
+public_links(
+        PROJECT cppns
+        GROUP util
+        PACKAGE core
+)

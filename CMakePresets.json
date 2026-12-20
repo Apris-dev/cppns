@@ -56,6 +56,16 @@
       }
     },
     {
+      "name": "ninja-multi-clang-cl-x64",
+      "inherits": "ninja-multi-msvc",
+      "displayName": "Ninja Multi-Config (clang-cl x64)",
+      "toolchainFile": "${sourceDir}/scripts/toolchains/clang-cl-x64.cmake",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      }
+    },
+    {
       "name": "ninja-multi-mingw-x64",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "displayName": "Ninja Multi-Config (MinGW x64)",
@@ -166,6 +176,18 @@
       "name": "ninja-release-msvc-arm",
       "configurePreset": "ninja-multi-msvc-arm",
       "displayName": "Build (MSVC-Release)",
+      "configuration": "Release"
+    },
+    {
+      "name": "ninja-debug-clang-cl-x64",
+      "configurePreset": "ninja-multi-clang-cl-x64",
+      "displayName": "Build (clang-cl-Debug x64)",
+      "configuration": "Debug"
+    },
+    {
+      "name": "ninja-release-clang-cl-x64",
+      "configurePreset": "ninja-multi-clang-cl-x64",
+      "displayName": "Build (clang-cl-Release x64)",
       "configuration": "Release"
     },
     {
@@ -324,6 +346,18 @@
       "name": "test-release-msvc-arm",
       "configurePreset": "ninja-multi-msvc-arm",
       "displayName": "Test (MSVC-Release ARM)",
+      "configuration": "Release"
+    },
+    {
+      "name": "test-debug-clang-cl-x64",
+      "configurePreset": "ninja-multi-clang-cl-x64",
+      "displayName": "Test (clang-cl-Debug x64)",
+      "configuration": "Debug"
+    },
+    {
+      "name": "test-release-clang-cl-x64",
+      "configurePreset": "ninja-multi-clang-cl-x64",
+      "displayName": "Test (clang-cl-Release x64)",
       "configuration": "Release"
     },
     {

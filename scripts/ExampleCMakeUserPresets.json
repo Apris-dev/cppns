@@ -54,6 +54,17 @@
       }
     },
     {
+      "name": "Debug-MSVC-Clang-cl",
+      "generator": "Ninja",
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/scripts/toolchains/clang-cl-x64.cmake",
+      "vendor": {
+        "jetbrains.com/clion": {
+          "toolchain": "MSVC"
+        }
+      }
+    },
+    {
       "name": "Debug-MinGW",
       "inherits": "base",
       "generator": "Ninja",

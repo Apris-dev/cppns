@@ -1,0 +1,6 @@
+!*.cmake
+!*.ps1
+!*.sh
+!*.bat
+!*.json
+!*.in

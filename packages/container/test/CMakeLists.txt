@@ -3,24 +3,42 @@
         TestSequenced.cpp
 )
 
-link_package_test(cppns-io)
-link_package_test(cppns-memory)
+private_links(
+        PROJECT cppns
+        GROUP io
+        PACKAGE archive
+
+        PROJECT cppns
+        PACKAGE memory
+)
 
 add_package_test(TestAssociative
         TestShared.h
         TestAssociative.cpp
 )
 
-link_package_test(cppns-io)
-link_package_test(cppns-memory)
+private_links(
+        PROJECT cppns
+        GROUP io
+        PACKAGE archive
+
+        PROJECT cppns
+        PACKAGE memory
+)
 
 add_package_test(TestSelfAssociative
         TestShared.h
         TestSelfAssociative.cpp
 )
 
-link_package_test(cppns-io)
-link_package_test(cppns-memory)
+private_links(
+        PROJECT cppns
+        GROUP io
+        PACKAGE archive
+
+        PROJECT cppns
+        PACKAGE memory
+)
 
 add_package_test(TestItr
         TestItr.cpp

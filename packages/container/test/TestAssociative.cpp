@@ -28,7 +28,7 @@ enum class MapEnum : uint8_t {
 	NINE
 };
 
-#ifdef USING_CPPNS_IO
+#ifdef USING_CPPNS_IO_CORE
 static CBinaryWriter& operator<<(CBinaryWriter& inArchive, const MapEnum& obj) {
 	inArchive << (size_t)obj;
 	return inArchive;

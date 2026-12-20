@@ -2,7 +2,7 @@
 
 #include <array>
 #include "SequenceContainer.h"
-#include "cppns/util/InitializerList.h"
+#include "cppns/util/core/InitializerList.h"
 
 template <typename TType, size_t TSize>
 struct TArray : TSequenceContainer<TArray<TType, TSize>> {

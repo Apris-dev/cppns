@@ -326,7 +326,7 @@ struct TUnfurled<TShared<TType>> {
 	}
 };
 
-#ifndef USING_CPPNS_IO
+#ifndef USING_CPPNS_IO_ARCHIVE
 template<typename TType>
 struct std::hash<TShared<TType>> {
 	size_t operator()(const TShared<TType>& obj) const noexcept {

@@ -10,6 +10,7 @@
 
 #include "cppns/io/core/Store.h"
 #include "cppns/io/core/BinaryArchive.h"
+#include "cppns/math/core/Number.h"
 
 namespace Hash {
 
@@ -21,9 +22,9 @@ namespace Hash {
 
         void operator+=(const size_t inHash) {
     #ifdef __cpp_lib_bitops
-            hash = std::rotl(hash, std::numeric_limits<size_t>::digits / 3) ^ distribute(inHash);
+            hash = std::rotl(hash, Limits::digits<size_t> / 3) ^ distribute(inHash);
     #else
-            hash = rotl(hash, std::numeric_limits<size_t>::digits / 3) ^ distribute(inHash);
+            hash = rotl(hash, Limits::digits<size_t> / 3) ^ distribute(inHash);
     #endif
         }
 
@@ -75,7 +76,7 @@ namespace Hash {
         template <typename TType>
 	    requires std::is_unsigned_v<TType>
         constexpr static TType rotl(const TType& n, const int rotation) noexcept {
-            const TType m = (std::numeric_limits<TType>::digits - 1);
+            const TType m = (Limits::digits<TType> - 1);
             const TType c = rotation & m;
             return (n << c) | (n >> ((TType(0) - c) & m));
         }

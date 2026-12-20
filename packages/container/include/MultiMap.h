@@ -3,9 +3,9 @@
 #include <unordered_map>
 #include "AssociativeContainer.h"
 #include "Utils.h"
-#include "cppns/util/InitializerList.h"
+#include "cppns/util/core/InitializerList.h"
 
-#ifdef USING_CPPNS_IO
+#ifdef USING_CPPNS_IO_ARCHIVE
 #include "cppns/io/archive/HashArchive.h"
 #endif
 

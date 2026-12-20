@@ -1,6 +1,13 @@
-add_interface_package(cppns-util-text
+add_interface_package(text
         include/String.h
 )
 
-link_package(INTERFACE cppns-util-conversions)
-link_package(INTERFACE cppns-util-traits)
+public_links(
+        PROJECT cppns
+        GROUP util
+        PACKAGE conversions
+
+        PROJECT cppns
+        GROUP util
+        PACKAGE traits
+)
