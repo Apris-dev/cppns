@@ -176,11 +176,11 @@ namespace Convert {
 
     template <std::same_as<wchar_t> TFrom>
     constexpr std::string convert(const TFrom& inType, Tag<std::string>) {
-    	std::string str;
-    	str.reserve(sizeof(wchar_t));
-    	const auto c = Convert::to<char32>(inType);
-    	UTF::appendUTF(str, c);
-    	return str;
+        std::string str;
+        str.reserve(sizeof(wchar_t));
+        const auto c = Convert::to<char32>(inType);
+        UTF::appendUTF(str, c);
+        return str;
     }
 
     template <std::same_as<wchar_t> TFrom>
@@ -190,11 +190,11 @@ namespace Convert {
 
     template <std::same_as<wchar_t> TFrom>
     constexpr std::u8string convert(const TFrom& inType, Tag<std::u8string>) {
-    	std::u8string str;
-    	str.reserve(sizeof(wchar_t));
-    	const auto c = Convert::to<char32>(inType);
-    	UTF::appendUTF(str, c);
-    	return str;
+        std::u8string str;
+        str.reserve(sizeof(wchar_t));
+        const auto c = Convert::to<char32>(inType);
+        UTF::appendUTF(str, c);
+        return str;
     }
 
     template <std::same_as<wchar_t> TFrom>

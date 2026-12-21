@@ -1,0 +1,11 @@
+# Line endings, charset, final newlines and trailing whitespace are left as they are: Git converts line endings, and
+# enforcing the rest would rewrite whole files whenever an editor saves them.
+root = true
+
+[*]
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+[*.{json,yaml,yml}]
+indent_size = 2

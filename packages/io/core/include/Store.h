@@ -7,9 +7,9 @@ class CSource {
 
 public:
 
-	virtual ~CSource() = default;
+    virtual ~CSource() = default;
 
-	virtual size_t read(void* outValue, size_t inBytes) = 0;
+    virtual size_t read(void* outValue, size_t inBytes) = 0;
 };
 
 // Where bytes go
@@ -27,18 +27,18 @@ class CRandomSource : public CSource {
 
 public:
 
-	using CSource::read;
+    using CSource::read;
 
-	virtual size_t read(size_t inOffset, void* outValue, size_t inBytes) = 0;
+    virtual size_t read(size_t inOffset, void* outValue, size_t inBytes) = 0;
 };
 
 class CRandomSink : public CSink {
 
 public:
 
-	using CSink::write;
+    using CSink::write;
 
-	virtual size_t write(size_t inOffset, const void* inValue, size_t inBytes) = 0;
+    virtual size_t write(size_t inOffset, const void* inValue, size_t inBytes) = 0;
 };
 
 // Both a source and a sink, so what's written can be read back, like a file opened for both
