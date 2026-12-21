@@ -30,8 +30,10 @@ macro(define_project
         PROJECT_NAME
         PACKAGE_SUBDIRECTORY
 )
+    clear_scope()
+
     # Set the project of the current scope
-    set(CURRENT_SCOPE_PROJECT ${PROJECT_NAME})
+    set_project_scope(${PROJECT_NAME})
 
     cmake_parse_arguments(_DEFINE_PROJECT "" "CPU_LEVEL" "" ${ARGN})
     if (_DEFINE_PROJECT_UNPARSED_ARGUMENTS)
@@ -94,7 +96,7 @@ macro(define_project
     set_property(GLOBAL APPEND PROPERTY CPPNS_PROJECTS ${PROJECT_NAME})
 
     # Set the scope for this group
-    set(CURRENT_SCOPE_GROUP ${PROJECT_NAME})
+    set_group_scope(${GROUP_TARGET})
 
     project_message(STATUS "Using compiler ${CMAKE_CXX_COMPILER_ID} on ${CMAKE_SYSTEM}!")
 

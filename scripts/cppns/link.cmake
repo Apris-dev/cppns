@@ -21,10 +21,10 @@ function (_link_package_impl LINK_TARGET LINK_VISIBILITY)
     # The link type this package supports for the requested one, always INTERFACE for interfaces
     get_target_property(INCLUDE_SCOPE ${CURRENT_SCOPE_PACKAGE} "${LINK_VISIBILITY}_INCLUDE_SCOPE")
     if (NOT INCLUDE_SCOPE)
-        package_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${CURRENT_SCOPE_PACKAGE} doesn't support that link type!")
+        project_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${CURRENT_SCOPE_PACKAGE} doesn't support that link type!")
     endif ()
 
-    package_message(STATUS "Linked To: ${INCLUDE_SCOPE} ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
+    project_message(STATUS "Linked To: ${INCLUDE_SCOPE} ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
     target_link_libraries(${CURRENT_SCOPE_PACKAGE} ${INCLUDE_SCOPE} ${LINK_TARGET})
 
     # Append the link for the verification check
@@ -39,10 +39,10 @@ function (_link_test_impl LINK_TARGET LINK_VISIBILITY)
     # The link type this package supports for the requested one, always INTERFACE for interfaces
     get_target_property(INCLUDE_SCOPE ${TEST_TARGET} "${LINK_VISIBILITY}_INCLUDE_SCOPE")
     if (NOT INCLUDE_SCOPE)
-        package_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${TEST_TARGET} doesn't support that link type!")
+        project_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${TEST_TARGET} doesn't support that link type!")
     endif ()
 
-    package_message(STATUS "Linked To: ${INCLUDE_SCOPE} ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
+    project_message(STATUS "Linked To: ${INCLUDE_SCOPE} ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
     target_link_libraries(${TEST_TARGET} ${INCLUDE_SCOPE} ${LINK_TARGET})
 
     # Append the link for the verification check

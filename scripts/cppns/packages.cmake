@@ -102,6 +102,11 @@ macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
     _ensure_not_package_scope("Package ${TARGET_NAME} was created in the scope of another package!")
     _ensure_is_not_package(${TARGET_NAME} "Package ${TARGET_NAME} already exists!")
 
+    project_message(STATUS "Configuring ${LIBRARY_TYPE} Package: ${TARGET_NAME}")
+
+    # Set the package of the current scope
+    set_package_scope(${TARGET_NAME})
+
     # Create library with headers and sources
     add_library(${TARGET_NAME} ${LIBRARY_TYPE}
             ${ARGN}
@@ -122,9 +127,6 @@ macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
     # Add to list of project packages
     # Prepend to ensure that the lowest dependency is at the bottom
     set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
-
-    # Set the package of the current scope
-    set(CURRENT_SCOPE_PACKAGE ${TARGET_NAME} PARENT_SCOPE)
 endmacro()
 
 function(add_interface_package TARGET_NAME)
@@ -261,6 +263,11 @@ function(add_package_executable TARGET_NAME)
     _ensure_not_package_scope("Executable ${TARGET_NAME} was created in the scope of another package!")
     _ensure_is_not_package(${TARGET_NAME} "Executable ${TARGET_NAME} already exists!")
 
+    project_message(STATUS "Configuring Executable: ${TARGET_NAME}")
+
+    # Set the package of the current scope
+    set_package_scope(${TARGET_NAME})
+
     _add_exec(${TARGET_NAME} ${ARGN})
 
     # Get Packages
@@ -283,9 +290,6 @@ function(add_package_executable TARGET_NAME)
     # Add to list of project packages
     # Prepend to ensure that the lowest dependency is at the bottom
     set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
-
-    # Set the package of the current scope
-    set(CURRENT_SCOPE_PACKAGE ${TARGET_NAME} PARENT_SCOPE)
 endfunction()
 
 # Quickly add an option with a message to a package
@@ -295,7 +299,7 @@ function(package_option OPTION_NAME OPTION_DESCRIPTION OPTION_DEFAULT)
     option(${OPTION_NAME} ${OPTION_DESCRIPTION} ${OPTION_DEFAULT})
 
     if(${OPTION_NAME})
-        package_message(STATUS "${OPTION_NAME} Is On")
+        project_message(STATUS "${OPTION_NAME} Is On")
         target_compile_definitions(${CURRENT_SCOPE_PACKAGE} INTERFACE ${OPTION_NAME})
     endif()
 endfunction()

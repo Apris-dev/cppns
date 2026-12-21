@@ -232,7 +232,7 @@ endfunction()
 function(_add_exec TARGET_NAME)
     # MinGW doesn't export symbols from executables even with ENABLE_EXPORTS set to ON, it is unsupported
     if (USE_BOOTSTRAPPER)
-        project_message(STATUS "Bootstrapper is ENABLED on executable ${TARGET_NAME}")
+        project_message(STATUS "Bootstrapper is ENABLED" ${TARGET_NAME})
         if (NOT CMAKE_CXX_COMPILER_ID MATCHES "MSVC" AND CMAKE_SYSTEM_NAME MATCHES "Windows")
             project_message(WARNING "Cannot use Bootstrapper with MinGW, either use MSVC or disable the bootstrapper in the future")
         else ()
@@ -258,7 +258,7 @@ function(_add_exec TARGET_NAME)
             target_compile_definitions(${TARGET_NAME} PRIVATE USING_BOOTSTRAPPER)
         endif ()
     else ()
-        project_message(STATUS "Bootstrapper is DISABLED on executable ${TARGET_NAME}")
+        project_message(STATUS "Bootstrapper is DISABLED" ${TARGET_NAME})
     endif ()
 
     # If target was not created above, make a simple executable

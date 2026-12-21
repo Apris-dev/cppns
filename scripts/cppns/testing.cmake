@@ -4,6 +4,11 @@ include(${CMAKE_CURRENT_LIST_DIR}/util.cmake)
 function(add_package_test TEST_NAME)
     _ensure_package_scope("Tried to add test ${TEST_NAME} while not inside package scope.")
 
+    project_message(STATUS "Configuring Test: ${TEST_NAME}")
+
+    # Set the test of the current scope
+    set_test_scope(${TEST_NAME})
+
     set(TEST_TARGET ${CURRENT_SCOPE_PACKAGE}-${TEST_NAME})
 
     # Add test as executable and link to package
@@ -23,7 +28,4 @@ function(add_package_test TEST_NAME)
 
     # Append to the list of tests
     set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY TESTS ${TEST_TARGET})
-
-    # Set the test of the current scope
-    set(CURRENT_SCOPE_TEST ${TEST_NAME} PARENT_SCOPE)
 endfunction()

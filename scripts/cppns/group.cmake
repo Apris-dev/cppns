@@ -11,6 +11,8 @@ function(add_group GROUP_NAME)
 
     _ensure_is_not_target(${GROUP_TARGET} "Group ${GROUP_NAME} already exists!")
 
+    project_message(STATUS "Configuring Group: ${GROUP_NAME}")
+
     # Create empty library to link with children
     add_library(${GROUP_TARGET} INTERFACE)
 
@@ -24,7 +26,7 @@ function(add_group GROUP_NAME)
     set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY GROUPS ${GROUP_TARGET})
 
     # Set the scope for this group
-    set(CURRENT_SCOPE_GROUP ${GROUP_TARGET})
+    set_group_scope(${GROUP_TARGET})
 
     # Add each supplied subdirectory (packages or subgroups)
     foreach (CHILD IN LISTS ARGN)
