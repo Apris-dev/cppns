@@ -28,8 +28,19 @@ Code that only works on the compiler in front of you is not done.
 
 ## Conventions
 
-- Formatting follows `.clang-format` and `.editorconfig` (4 spaces, 120 columns). Format only the lines you change with
-  `git clang-format` (clang-format 19 is installed in WSL), never whole files, so diffs stay about the change.
+- WSL has clang-format and clang-tidy 22, under versioned names only (`clang-format-22`, `clang-tidy-22`,
+  `git-clang-format-22`, `run-clang-tidy-22`, `clang-tidy-diff-22.py`). Run git in WSL as `git -c core.autocrlf=true ...`:
+  plain WSL git doesn't convert line endings, so it sees every CRLF file as changed.
+- Formatting follows `.clang-format` and `.editorconfig` (4 spaces, 120 columns). Format only the lines you change, never
+  whole files, so diffs stay about the change: `git -c core.autocrlf=true clang-format-22 --binary clang-format-22`.
+- `.clang-tidy` enforces the naming rules below, `virtual ... override` on overriders (custom checks, which need
+  clang-tidy 21+ and `--experimental-custom-checks`, so always run it through `scripts/clang-tidy.sh`) and catches common
+  bugs. The existing code still has ~1,400 warnings, mostly parameter names, so don't fix old ones as a side effect of an
+  unrelated change, but don't add new ones either. It needs a compile database from the GCC toolchain (Clang's precompiled
+  header flags need the PCH built first):
+  `cmake -S . -B bin/tidy -G Ninja -DCMAKE_TOOLCHAIN_FILE=scripts/toolchains/gcc-x64.cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
+  Check a change: `git -c core.autocrlf=true diff -U0 | clang-tidy-diff-22.py -p1 -path bin/tidy -quiet -clang-tidy-binary "$PWD/scripts/clang-tidy.sh"`.
+  The whole codebase: `run-clang-tidy-22 -p bin/tidy -quiet -clang-tidy-binary "$PWD/scripts/clang-tidy.sh"`.
 - Type prefixes: `C` classes (`CPrinter`), `T` templates and type aliases (`TVector`, `TType`), `S` plain structs
   (`SLineBuffer`), `E` free-standing enums (`EContainerType`). Enums scoped in a domain namespace drop the prefix
   (`File::OpenType`, `Path::Filter`).
