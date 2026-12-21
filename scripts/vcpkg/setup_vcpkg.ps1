@@ -7,17 +7,17 @@ $VCPKG_DIR = Join-Path $HOME ".vcpkg"
 # Finds VCPKG_ROOT, if exists do not bother installing
 $CurrentRoot = [System.Environment]::GetEnvironmentVariable("VCPKG_ROOT", "User")
 if ($CurrentRoot -and (Test-Path "$CurrentRoot/.vcpkg-root")) {
-	Write-Host "VCPKG_ROOT is already defined at $CurrentRoot, attempting to add to path."
+    Write-Host "VCPKG_ROOT is already defined at $CurrentRoot, attempting to add to path."
 } else {
-	# Installs vcpkg to ~/.vcpkg
-	iex (iwr -useb https://aka.ms/vcpkg-init.ps1)
+    # Installs vcpkg to ~/.vcpkg
+    iex (iwr -useb https://aka.ms/vcpkg-init.ps1)
 
-	# Set VCPKG_ROOT for the User
-	if (!$CurrentRoot -or $CurrentRoot -ne $VCPKG_DIR) {
-		[System.Environment]::SetEnvironmentVariable("VCPKG_ROOT", $VCPKG_DIR, "User")
-		$env:VCPKG_ROOT = $VCPKG_DIR # Set for current session too
-		Write-Host "Set VCPKG_ROOT to $VCPKG_DIR" -ForegroundColor Green
-	}
+    # Set VCPKG_ROOT for the User
+    if (!$CurrentRoot -or $CurrentRoot -ne $VCPKG_DIR) {
+        [System.Environment]::SetEnvironmentVariable("VCPKG_ROOT", $VCPKG_DIR, "User")
+        $env:VCPKG_ROOT = $VCPKG_DIR # Set for current session too
+        Write-Host "Set VCPKG_ROOT to $VCPKG_DIR" -ForegroundColor Green
+    }
 }
 
 $UserPath = [System.Environment]::GetEnvironmentVariable("Path", "User")

@@ -12,82 +12,82 @@
 
 cppns_main() {
 
-	/*{
-		CWorker worker;
+    /*{
+        CWorker worker;
 
-		for (int i = 0; i < 10; ++i) {
-			worker.add([] {
-				print << "Hello World" << EOL;
-			});
-		}
+        for (int i = 0; i < 10; ++i) {
+            worker.add([] {
+                print << "Hello World" << EOL;
+            });
+        }
 
 
-		const CPersistentThread thread{worker};
+        const CPersistentThread thread{worker};
 
-		thread.wait();
+        thread.wait();
 
-		thread.sleep(5000);
+        thread.sleep(5000);
 
-		for (int i = 0; i < 10; ++i) {
-			worker.add([] {
-				print << "Hello World (2)" << EOL;
-			});
-		}
+        for (int i = 0; i < 10; ++i) {
+            worker.add([] {
+                print << "Hello World (2)" << EOL;
+            });
+        }
 
-		thread.wait();
+        thread.wait();
 
-		return 0;
-	}*/
+        return 0;
+    }*/
 
-	CWorker worker;
-	const CThreadPool pool{worker, 10};
+    CWorker worker;
+    const CThreadPool pool{worker, 10};
 
-	for (int i = 0; i < 10; ++i) {
-		worker.add([] {
-			print << "Hello World!" << EOL;
-		});
-	}
+    for (int i = 0; i < 10; ++i) {
+        worker.add([] {
+            print << "Hello World!" << EOL;
+        });
+    }
 
-	pool.wait();
+    pool.wait();
 
-	pool.sleep(1000);
+    pool.sleep(1000);
 
-	for (int i = 0; i < 10; ++i) {
-		worker.add([] {
-			print << "Hello World! (2)" << EOL;
-		});
-	}
+    for (int i = 0; i < 10; ++i) {
+        worker.add([] {
+            print << "Hello World! (2)" << EOL;
+        });
+    }
 
-	pool.wait();
+    pool.wait();
 
-	return 0;
+    return 0;
 
-	TThreadSafe<TVector<TUnique<SObject>>> vec;
+    TThreadSafe<TVector<TUnique<SObject>>> vec;
 
-	char c = 'y';
-	while (c != 'n') {
-		std::thread threadOne([&] {
-			vec->push(TUnique<SObject>{100, "Thread One"});
-			vec->top()->display();
-			//vec->doFor(0, [](const TUnique<SObject>& obj) { obj->display(); });
-			vec->popAt(static_cast<size_t>(0));
-		});
-		vec->push(TUnique<SObject>{101, "Thread Two"});
-		vec->top()->display();
-		//vec->doFor(0, [](TUnique<SObject>& obj) { obj->display(); });
-		vec->popAt(static_cast<size_t>(0));
+    char c = 'y';
+    while (c != 'n') {
+        std::thread threadOne([&] {
+            vec->push(TUnique<SObject>{100, "Thread One"});
+            vec->top()->display();
+            //vec->doFor(0, [](const TUnique<SObject>& obj) { obj->display(); });
+            vec->popAt(static_cast<size_t>(0));
+        });
+        vec->push(TUnique<SObject>{101, "Thread Two"});
+        vec->top()->display();
+        //vec->doFor(0, [](TUnique<SObject>& obj) { obj->display(); });
+        vec->popAt(static_cast<size_t>(0));
 
-		print << "Continue?" << EOL;
-		std::cin >> c;
+        print << "Continue?" << EOL;
+        std::cin >> c;
 
-		threadOne.join();
-	}
+        threadOne.join();
+    }
 
-	vec->clear();
+    vec->clear();
 
-	TPair pair{0, 50};
+    TPair pair{0, 50};
 
-	print << "pair first: " << pair.first() << "pair second: " << pair.second() << EOL;
+    print << "pair first: " << pair.first() << "pair second: " << pair.second() << EOL;
 
-	return 0;
+    return 0;
 }
