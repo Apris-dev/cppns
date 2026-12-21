@@ -21,6 +21,7 @@ include(scripts/packages.cmake)
 define_project(
         cppns # Name
         packages
+        CPU_LEVEL 1
 )
 
 add_subdirectory(scripts/cppns/test)

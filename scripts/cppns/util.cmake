@@ -34,6 +34,8 @@ macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
         target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} cppns-pch)
     endif ()
 
+    target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} cppns-cpu-level)
+
     # Add precompiled headers from project pch if exists
     if (TARGET ${CURRENT_SCOPE_PROJECT}-pch AND (NOT ${TARGET_NAME} STREQUAL ${CURRENT_SCOPE_PROJECT}-pch))
         target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} ${CURRENT_SCOPE_PROJECT}-pch)

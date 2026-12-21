@@ -25,12 +25,32 @@ function(prune_forwarding_includes)
     file(WRITE "${FORWARDING_MANIFEST}" "${MANIFEST_CONTENT}")
 endfunction()
 
+# define_project(<name> <package subdirectory> [CPU_LEVEL <1-4>])
 macro(define_project
         PROJECT_NAME
         PACKAGE_SUBDIRECTORY
 )
     # Set the project of the current scope
     set(CURRENT_SCOPE_PROJECT ${PROJECT_NAME})
+
+    cmake_parse_arguments(_DEFINE_PROJECT "" "CPU_LEVEL" "" ${ARGN})
+    if (_DEFINE_PROJECT_UNPARSED_ARGUMENTS)
+        project_message(FATAL_ERROR "Unexpected arguments to define_project: ${_DEFINE_PROJECT_UNPARSED_ARGUMENTS}")
+    endif ()
+    if (_DEFINE_PROJECT_KEYWORDS_MISSING_VALUES)
+        project_message(FATAL_ERROR "define_project: ${_DEFINE_PROJECT_KEYWORDS_MISSING_VALUES} needs a value")
+    endif ()
+
+    # The whole build has to share one level, so only the top level project picks it, and CPPNS_CPU_LEVEL overrides that
+    if (DEFINED _DEFINE_PROJECT_CPU_LEVEL)
+        if (NOT PROJECT_IS_TOP_LEVEL)
+            project_message(STATUS "Ignoring CPU_LEVEL ${_DEFINE_PROJECT_CPU_LEVEL}, only the top level project chooses the CPU level")
+        elseif (NOT CPPNS_CPU_LEVEL STREQUAL "")
+            project_message(STATUS "CPPNS_CPU_LEVEL=${CPPNS_CPU_LEVEL} overrides CPU_LEVEL ${_DEFINE_PROJECT_CPU_LEVEL}")
+        else ()
+            _cppns_apply_cpu_level("${_DEFINE_PROJECT_CPU_LEVEL}" "define_project(${PROJECT_NAME} CPU_LEVEL)")
+        endif ()
+    endif ()
 
     # If CXX Standard is not defined, fallback to c++20
     if(NOT CMAKE_CXX_STANDARD)
