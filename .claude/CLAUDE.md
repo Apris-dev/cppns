@@ -18,8 +18,8 @@ Code that only works on the compiler in front of you is not done.
 
 ## Conventions
 
-- Indentation: 4 spaces. Some older files use tabs. When editing one, stay consistent within that file rather than
-  reindenting it. New files always use 4 spaces.
+- Formatting follows `.clang-format` and `.editorconfig` (4 spaces, 120 columns). Format only the lines you change with
+  `git clang-format` (clang-format 19 is installed in WSL), never whole files, so diffs stay about the change.
 - Type prefixes: `C` classes (`CPrinter`), `T` templates and type aliases (`TVector`, `TType`), `S` plain structs
   (`SLineBuffer`), `E` free-standing enums (`EContainerType`). Enums scoped in a domain namespace drop the prefix
   (`File::OpenType`, `Path::Filter`).

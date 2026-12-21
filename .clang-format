@@ -1,0 +1,64 @@
+# Matches the existing code where it was consistent, plus the choices made where it wasn't (120 columns, case labels
+# level with the switch, short functions on one line). Format only the lines you change: git clang-format.
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: Latest
+
+# Indentation and width
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+ColumnLimit: 120
+AlignAfterOpenBracket: DontAlign
+NamespaceIndentation: All
+AccessModifierOffset: -4
+IndentCaseLabels: false
+IndentPPDirectives: BeforeHash
+PPIndentWidth: 4
+LambdaBodyIndentation: OuterScope
+
+# Braces and short statements
+BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: All
+AllowShortBlocksOnASingleLine: Empty
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortEnumsOnASingleLine: false
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortLambdasOnASingleLine: All
+
+# Templates, concepts and constructors
+BreakTemplateDeclarations: Leave
+SpaceAfterTemplateKeyword: true
+RequiresClausePosition: OwnLine
+IndentRequiresClause: false
+RequiresExpressionIndentation: OuterScope
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 0
+PackConstructorInitializers: CurrentLine
+SpaceBeforeCtorInitializerColon: false
+
+# Spacing
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+DerivePointerAlignment: false
+Cpp11BracedListStyle: true
+SpaceBeforeParens: Custom
+SpaceBeforeParensOptions:
+  AfterControlStatements: true
+  AfterRequiresInClause: true
+SpacesInLineCommentPrefix:
+  Minimum: 0
+  Maximum: -1
+
+# Leave these as written
+SortIncludes: Never
+IncludeBlocks: Preserve
+FixNamespaceComments: false
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: true
+EmptyLineAfterAccessModifier: Leave
+EmptyLineBeforeAccessModifier: Leave
+...
