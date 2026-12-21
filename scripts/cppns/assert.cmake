@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 include(${CMAKE_CURRENT_LIST_DIR}/scope.cmake)
 
 function(project_message TYPE MESSAGE)
@@ -11,48 +13,55 @@ function(project_message TYPE MESSAGE)
     elseif ("${SCOPE}" STREQUAL "GROUP")
         message(${TYPE} "  ${MESSAGE}")
     else ()
-        message(${TYPE} "${CURRENT_SCOPE_PROJECT}: ${MESSAGE}")
+        get_project_scope(PROJECT)
+        message(${TYPE} "${PROJECT}: ${MESSAGE}")
     endif ()
 endfunction()
 
 function(_ensure_project_scope MESSAGE)
     # Ensure we are in project scope
-    if (NOT DEFINED CURRENT_SCOPE_PROJECT)
+    _is_in_scope(PROJECT IN_PROJECT)
+    if (NOT IN_PROJECT)
         message(FATAL_ERROR "${MESSAGE}")
     endif ()
 endfunction()
 
 function(_ensure_package_scope MESSAGE)
     # Ensure we are in package scope
-    if (NOT DEFINED CURRENT_SCOPE_PACKAGE)
+    _is_in_scope(PACKAGE IN_PACKAGE)
+    if (NOT IN_PACKAGE)
         project_message(FATAL_ERROR ${MESSAGE})
     endif ()
 endfunction()
 
 function(_ensure_not_package_scope MESSAGE)
-    # Ensure we are not in package scope
-    if (DEFINED CURRENT_SCOPE_PACKAGE)
+    # Ensure we are not in the scope of another package, one set earlier in this directory is not in the way
+    _is_in_ancestor_package(IS_IN)
+    if (IS_IN)
         project_message(FATAL_ERROR ${MESSAGE})
     endif ()
 endfunction()
 
 function(_ensure_group_scope MESSAGE)
     # Ensure we are in group scope
-    if (NOT DEFINED CURRENT_SCOPE_GROUP)
+    _is_in_scope(GROUP IN_GROUP)
+    if (NOT IN_GROUP)
         project_message(FATAL_ERROR ${MESSAGE})
     endif ()
 endfunction()
 
 function(_ensure_not_group_scope MESSAGE)
     # Ensure we are not in group scope
-    if (DEFINED CURRENT_SCOPE_GROUP)
+    _is_in_scope(GROUP IN_GROUP)
+    if (IN_GROUP)
         project_message(FATAL_ERROR ${MESSAGE})
     endif ()
 endfunction()
 
 function(_ensure_test_scope MESSAGE)
     # Ensure we are in test scope
-    if (NOT DEFINED CURRENT_SCOPE_TEST)
+    _is_in_scope(TEST IN_TEST)
+    if (NOT IN_TEST)
         project_message(FATAL_ERROR ${MESSAGE})
     endif ()
 endfunction()

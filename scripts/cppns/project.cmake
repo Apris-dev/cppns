@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 include(${CMAKE_CURRENT_LIST_DIR}/assert.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/link.cmake)
 
@@ -23,6 +25,19 @@ function(prune_forwarding_includes)
 
     list(JOIN WRITTEN_HEADERS "\n" MANIFEST_CONTENT)
     file(WRITE "${FORWARDING_MANIFEST}" "${MANIFEST_CONTENT}")
+endfunction()
+
+# Adds the test directory of a package, if it has one.
+function(_add_package_test_directory PACKAGE)
+    get_target_property(PACKAGE_SOURCE_DIR ${PACKAGE} PACKAGE_DIR)
+    if (NOT EXISTS "${PACKAGE_SOURCE_DIR}/test")
+        return()
+    endif ()
+
+    get_package_scope(PREVIOUS_PACKAGE)
+    set_package_scope(${PACKAGE})
+    add_subdirectory(${PACKAGE_SOURCE_DIR}/test)
+    set_package_scope("${PREVIOUS_PACKAGE}")
 endfunction()
 
 # define_project(<name> <package subdirectory> [CPU_LEVEL <1-4>])
@@ -96,7 +111,7 @@ macro(define_project
     set_property(GLOBAL APPEND PROPERTY CPPNS_PROJECTS ${PROJECT_NAME})
 
     # Set the scope for this group
-    set_group_scope(${GROUP_TARGET})
+    set_group_scope(${PROJECT_NAME})
 
     project_message(STATUS "Using compiler ${CMAKE_CXX_COMPILER_ID} on ${CMAKE_SYSTEM}!")
 
@@ -121,13 +136,7 @@ macro(define_project
     # We do this after creating the packages so the tests dont need to be ordered
     if (${PROJECT_NAME_UPPER}_TEST)
         foreach(PACKAGE IN LISTS PROJECT_PACKAGES)
-            get_target_property(TARGET_PACKAGE_DIR ${PACKAGE} PACKAGE_DIR)
-            if (EXISTS "${TARGET_PACKAGE_DIR}/test")
-                block()
-                    set(CURRENT_SCOPE_PACKAGE ${PACKAGE})
-                    add_subdirectory(${TARGET_PACKAGE_DIR}/test)
-                endblock()
-            endif ()
+            _add_package_test_directory(${PACKAGE})
         endforeach ()
     endif ()
 

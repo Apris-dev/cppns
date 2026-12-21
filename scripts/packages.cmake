@@ -2,7 +2,7 @@ include(${CMAKE_CURRENT_LIST_DIR}/cppns/assert.cmake)
 
 # The bootstrapper gives package executables the ability to dynamically load all dlls before launching
 if (NOT CMAKE_CXX_COMPILER_ID MATCHES "MSVC" AND CMAKE_SYSTEM_NAME MATCHES "Windows")
-    message(WARNING "Bootstrapper is disabled on MinGW by default when testing.")
+    message(WARNING "Bootstrapper is disabled on ${CMAKE_CXX_COMPILER_ID} on Windows by default when testing.")
     option(USE_BOOTSTRAPPER "" OFF)
 else ()
     option(USE_BOOTSTRAPPER "" ON)

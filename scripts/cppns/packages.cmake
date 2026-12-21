@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 include(${CMAKE_CURRENT_LIST_DIR}/util.cmake)
 
 function(_generate_forwarding_includes TARGET_NAME)
@@ -16,7 +18,8 @@ function(_generate_forwarding_includes TARGET_NAME)
     set_target_properties(${TARGET_NAME} PROPERTIES FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
 
     # Make the forwarding includes directory for this directory
-    set(CURRENT_FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/${CURRENT_SCOPE_PROJECT}/${RELATIVE_DIR}")
+    get_project_scope(PROJECT)
+    set(CURRENT_FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT}/${RELATIVE_DIR}")
     file(MAKE_DIRECTORY ${CURRENT_FORWARDING_INCLUDE_DIR})
 
     # Every forwarding header this package writes, so ones that stop being written can be pruned once all packages are added
@@ -102,6 +105,9 @@ macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
     _ensure_not_package_scope("Package ${TARGET_NAME} was created in the scope of another package!")
     _ensure_is_not_package(${TARGET_NAME} "Package ${TARGET_NAME} already exists!")
 
+    # A directory can hold several packages, each one ends the one before it
+    end_package_scope()
+
     project_message(STATUS "Configuring ${LIBRARY_TYPE} Package: ${TARGET_NAME}")
 
     # Set the package of the current scope
@@ -121,18 +127,21 @@ macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
     target_compile_definitions(${TARGET_NAME} INTERFACE USING_${MACRO_NAME})
 
     # Link parent group with child package
-    target_link_libraries(${CURRENT_SCOPE_GROUP} INTERFACE ${TARGET_NAME})
-    set_target_properties(${TARGET_NAME} PROPERTIES PARENT_GROUP ${CURRENT_SCOPE_GROUP})
+    get_group_scope(PACKAGE_PARENT_GROUP)
+    target_link_libraries(${PACKAGE_PARENT_GROUP} INTERFACE ${TARGET_NAME})
+    set_target_properties(${TARGET_NAME} PROPERTIES PARENT_GROUP ${PACKAGE_PARENT_GROUP})
 
     # Add to list of project packages
     # Prepend to ensure that the lowest dependency is at the bottom
-    set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
+    get_project_scope(PACKAGE_PROJECT)
+    set_property(TARGET ${PACKAGE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
 endmacro()
 
 function(add_interface_package TARGET_NAME)
     _ensure_group_scope("Package ${TARGET_NAME} cannot be created outside of a group!")
 
-    set(PACKAGE_TARGET ${CURRENT_SCOPE_GROUP}-${TARGET_NAME})
+    get_group_scope(PARENT_GROUP)
+    set(PACKAGE_TARGET ${PARENT_GROUP}-${TARGET_NAME})
     _add_package_impl(${PACKAGE_TARGET} INTERFACE ${ARGN})
 
     set_target_properties(${PACKAGE_TARGET} PROPERTIES
@@ -165,7 +174,8 @@ endfunction()
 function(add_static_package TARGET_NAME)
     _ensure_group_scope("Package ${TARGET_NAME} cannot be created outside of a group!")
 
-    set(PACKAGE_TARGET ${CURRENT_SCOPE_GROUP}-${TARGET_NAME})
+    get_group_scope(PARENT_GROUP)
+    set(PACKAGE_TARGET ${PARENT_GROUP}-${TARGET_NAME})
     _add_package_impl(${PACKAGE_TARGET} STATIC ${ARGN})
 
     set_target_properties(${PACKAGE_TARGET} PROPERTIES
@@ -202,7 +212,8 @@ endfunction()
 function(add_shared_package TARGET_NAME)
     _ensure_group_scope("Package ${TARGET_NAME} cannot be created outside of a group!")
 
-    set(PACKAGE_TARGET ${CURRENT_SCOPE_GROUP}-${TARGET_NAME})
+    get_group_scope(PARENT_GROUP)
+    set(PACKAGE_TARGET ${PARENT_GROUP}-${TARGET_NAME})
     _add_package_impl(${PACKAGE_TARGET} SHARED ${ARGN})
 
     set_target_properties(${PACKAGE_TARGET} PROPERTIES
@@ -237,7 +248,8 @@ function(add_shared_package TARGET_NAME)
 endfunction()
 
 function(add_project_precompiled_package)
-    set(TARGET_NAME ${CURRENT_SCOPE_PROJECT}-pch)
+    get_project_scope(PROJECT)
+    set(TARGET_NAME ${PROJECT}-pch)
 
     _ensure_project_scope("Precompiled Package ${TARGET_NAME} was not created in the scope of a project!")
     _ensure_not_package_scope("Precompiled Package ${TARGET_NAME} was created in the scope of another package!")
@@ -263,6 +275,11 @@ function(add_package_executable TARGET_NAME)
     _ensure_not_package_scope("Executable ${TARGET_NAME} was created in the scope of another package!")
     _ensure_is_not_package(${TARGET_NAME} "Executable ${TARGET_NAME} already exists!")
 
+    get_project_scope(PROJECT)
+
+    # A directory can hold several packages, each one ends the one before it
+    end_package_scope()
+
     project_message(STATUS "Configuring Executable: ${TARGET_NAME}")
 
     # Set the package of the current scope
@@ -271,7 +288,7 @@ function(add_package_executable TARGET_NAME)
     _add_exec(${TARGET_NAME} ${ARGN})
 
     # Get Packages
-    get_target_property(PROJECT_PACKAGES ${CURRENT_SCOPE_PROJECT}-settings PACKAGES)
+    get_target_property(PROJECT_PACKAGES ${PROJECT}-settings PACKAGES)
 
     # Ensure all packages get compiled regardless of link status
     foreach (PACKAGE IN LISTS PROJECT_PACKAGES)
@@ -289,7 +306,7 @@ function(add_package_executable TARGET_NAME)
 
     # Add to list of project packages
     # Prepend to ensure that the lowest dependency is at the bottom
-    set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
+    set_property(TARGET ${PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
 endfunction()
 
 # Quickly add an option with a message to a package
@@ -300,6 +317,7 @@ function(package_option OPTION_NAME OPTION_DESCRIPTION OPTION_DEFAULT)
 
     if(${OPTION_NAME})
         project_message(STATUS "${OPTION_NAME} Is On")
-        target_compile_definitions(${CURRENT_SCOPE_PACKAGE} INTERFACE ${OPTION_NAME})
+        get_package_scope(CURRENT_PACKAGE)
+        target_compile_definitions(${CURRENT_PACKAGE} INTERFACE ${OPTION_NAME})
     endif()
 endfunction()

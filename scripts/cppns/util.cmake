@@ -1,9 +1,12 @@
+include_guard(GLOBAL)
+
 include(${CMAKE_CURRENT_LIST_DIR}/assert.cmake)
 
 # Set target properties and other sorts of variables
 macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
     # Get cpp version from project and set target properties
-    get_target_property(CXX_VERSION ${CURRENT_SCOPE_PROJECT}-settings CXX_STANDARD)
+    get_project_scope(DEFAULTS_PROJECT)
+    get_target_property(CXX_VERSION ${DEFAULTS_PROJECT}-settings CXX_STANDARD)
 
     set_target_properties(${TARGET_NAME} PROPERTIES
             # Set default presets to hidden for MSVC-like behavior
@@ -37,12 +40,12 @@ macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
     target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} cppns-cpu-level)
 
     # Add precompiled headers from project pch if exists
-    if (TARGET ${CURRENT_SCOPE_PROJECT}-pch AND (NOT ${TARGET_NAME} STREQUAL ${CURRENT_SCOPE_PROJECT}-pch))
-        target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} ${CURRENT_SCOPE_PROJECT}-pch)
+    if (TARGET ${DEFAULTS_PROJECT}-pch AND (NOT ${TARGET_NAME} STREQUAL ${DEFAULTS_PROJECT}-pch))
+        target_link_libraries(${TARGET_NAME} ${INCLUDE_SCOPE} ${DEFAULTS_PROJECT}-pch)
     endif ()
 
     # This tells other libraries that this target has been linked downstream to enable cross-package compatibility without hard requirements
-    string(REPLACE "-" "_" MACRO_NAME ${CURRENT_SCOPE_PROJECT})
+    string(REPLACE "-" "_" MACRO_NAME ${DEFAULTS_PROJECT})
     string(TOUPPER ${MACRO_NAME} MACRO_NAME)
     target_compile_definitions(${TARGET_NAME} INTERFACE USING_${MACRO_NAME})
 
