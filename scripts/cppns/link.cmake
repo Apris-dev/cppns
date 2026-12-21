@@ -29,7 +29,7 @@ function (_link_package_impl LINK_TARGET LINK_VISIBILITY)
         project_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${CURRENT_PACKAGE} doesn't support that link type!")
     endif ()
 
-    project_message(STATUS "Linked To: ${INCLUDE_SCOPE} ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
+    project_message(STATUS "${INCLUDE_SCOPE} link to ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
     target_link_libraries(${CURRENT_PACKAGE} ${INCLUDE_SCOPE} ${LINK_TARGET})
 
     # Append the link for the verification check
@@ -50,7 +50,7 @@ function (_link_test_impl LINK_TARGET LINK_VISIBILITY)
         project_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${TEST_TARGET} doesn't support that link type!")
     endif ()
 
-    project_message(STATUS "Linked To: ${INCLUDE_SCOPE} ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
+    project_message(STATUS "${INCLUDE_SCOPE} link to ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
     target_link_libraries(${TEST_TARGET} ${INCLUDE_SCOPE} ${LINK_TARGET})
 
     # Append the link for the verification check
