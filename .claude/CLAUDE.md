@@ -18,8 +18,8 @@ Code that only works on the compiler in front of you is not done.
 
 ## Conventions
 
-- Indentation: 4 spaces. Some older files use tabs. When editing one, stay consistent within that file rather than
-  reindenting it. New files always use 4 spaces.
+- Formatting follows `.clang-format` and `.editorconfig` (4 spaces, 120 columns). Format only the lines you change with
+  `git clang-format` (clang-format 19 is installed in WSL), never whole files, so diffs stay about the change.
 - Type prefixes: `C` classes (`CPrinter`), `T` templates and type aliases (`TVector`, `TType`), `S` plain structs
   (`SLineBuffer`), `E` free-standing enums (`EContainerType`). Enums scoped in a domain namespace drop the prefix
   (`File::OpenType`, `Path::Filter`).
@@ -70,7 +70,11 @@ Code that only works on the compiler in front of you is not done.
 ## Git
 
 - Work on `feature/<name>` branches and open PRs into `dev`.  Only open a PR into `main` from `dev`.
-- Commit messages are plain sentence-style summaries with no conventional-commit prefixes.
+- Edit code directly on the branch the user has checked out (`git branch --show-current`). Never create worktrees or
+  branches, and never switch branches. If a change belongs on a different branch, say so and let the user switch.
+- Never commit, push or open PRs yourself; the user does all of that. When work is ready, say what changed and stop.
+  Before suggesting a commit, run the `cross-platform-reviewer` if the change needs it (see Review).
+- Commit messages (written by the user) are plain sentence-style summaries with no conventional-commit prefixes.
 - The root `.gitignore` ignores everything not whitelisted by extension (`.h`, `.cpp`, `.md`, `CMakeLists.txt`, …).
   Files with other extensions are silently untracked, so check `git status` after adding files.
 - Use the Bash tool for git/cmake/ctest; the read-only and build commands are pre-approved in `.claude/settings.json`.

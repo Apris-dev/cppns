@@ -74,7 +74,7 @@ namespace Hash {
 
     #ifndef __cpp_lib_bitops
         template <typename TType>
-	    requires std::is_unsigned_v<TType>
+        requires std::is_unsigned_v<TType>
         constexpr static TType rotl(const TType& n, const int rotation) noexcept {
             const TType m = (Limits::digits<TType> - 1);
             const TType c = rotation & m;

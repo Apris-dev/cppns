@@ -15,5 +15,10 @@ bin/
 !CMakeLists.txt
 !CMakePresets.json
 
+# Formatting
+!.editorconfig
+!.clang-format
+!.clang-format-ignore
+
 # Documentation
 README.md

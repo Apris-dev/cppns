@@ -15,7 +15,7 @@ struct TSpan {
     TSpan() = delete;
 
     template <typename TOtherContainerType>
-	requires std::is_same_v<TTrueType, typename TContainerTraits<TOtherContainerType>::Type>
+    requires std::is_same_v<TTrueType, typename TContainerTraits<TOtherContainerType>::Type>
     TSpan(const TSequenceContainer<TOtherContainerType>& inContainer) {
         for (const auto& elem : inContainer) {
             m_Container.push(elem);
@@ -34,7 +34,7 @@ struct TSpan {
     }
 
     template <typename TOtherContainerType>
-	requires std::is_same_v<TTrueType, typename TContainerTraits<TOtherContainerType>::Type>
+    requires std::is_same_v<TTrueType, typename TContainerTraits<TOtherContainerType>::Type>
     TSpan(const TSelfAssociativeContainer<TOtherContainerType>& inContainer) {
         for (const auto& elem : inContainer) {
             m_Container.push(elem);

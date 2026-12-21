@@ -7,7 +7,7 @@ include(FetchContent)
 
 function(setup_vcpkg)
 
-	# If the target computer has vcpkg already installed, use that version
+    # If the target computer has vcpkg already installed, use that version
     if (DEFINED ENV{VCPKG_ROOT} AND NOT DEFINED VCPKG_DIR)
         message("Setting vcpkg root to $ENV{VCPKG_ROOT}")
         set(VCPKG_DIR $ENV{VCPKG_ROOT} CACHE PATH "")
