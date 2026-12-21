@@ -1,7 +1,7 @@
 ---
 name: test-package
 description: Build and run the tests for one cppns package (or all of them) through WSL using the CMake presets. Use after changing a package to verify it compiles and its tests pass.
-argument-hint: <package-name|all> [debug|release] [compiler-arch, default gcc-x64]
+argument-hint: <package path with dashes, e.g. io-archive|all> [debug|release] [compiler-arch, default gcc-x64]
 ---
 
 Build and test: $ARGUMENTS
@@ -25,22 +25,24 @@ no syncing needed). Every command is prefixed with `cd /mnt/c/Repos/cppns &&` fo
 2. Configure if `bin/ninja-multi-<compiler-arch>/CMakeCache.txt` doesn't exist:
    `wsl.exe -- bash -lc "cd /mnt/c/Repos/cppns && cmake --preset ninja-multi-<compiler-arch>"`
 
-3. Build. For a single package, build only its test targets. Their names are `cppns-<package>-<TestName>`, with
-   `<TestName>` taken from each `add_package_test(...)` in `packages/<package>/test/CMakeLists.txt`:
+3. Build. For a single package, build only its test targets. Their names are `cppns-<package>-<TestName>`, where
+   `<package>` is the package's path under `packages/` with dashes (`io-archive`, `container`) and `<TestName>` comes
+   from each `add_package_test(...)` in `packages/<path>/test/CMakeLists.txt`:
    `wsl.exe -- bash -lc "cd /mnt/c/Repos/cppns && cmake --build --preset ninja-<mode>-<compiler-arch> --target cppns-<package>-<TestName>"`
    For `all`, omit `--target`.
 
 4. Run:
    `wsl.exe -- bash -lc "cd /mnt/c/Repos/cppns && ctest --preset test-<mode>-<compiler-arch> -R '^cppns-<package>-' --output-on-failure"`
-   For `all`, omit `-R`.
+   For `all`, omit `-R`. "No tests were found!!!" exits 0 but is a failure: report it, don't call the run a pass.
 
 5. If the change touches standard-sensitive code (`constexpr_23`, `USING_CXX23`, newer library features), also build
    once on C++20 since CI runs both standards, then reconfigure back to C++23 so the build directory is left as it
    was — same commands, with `-DCMAKE_CXX_STANDARD=20` then `-DCMAKE_CXX_STANDARD=23` appended to the configure step.
 
-6. Other `<compiler-arch>` values (e.g. `gcc-arm64`, `clang-arm`, `mingw-x64`) exist as presets but their cross
-   toolchains aren't confirmed installed in this WSL distro (CI installs them per-job via `qemu`/cross-gcc packages).
-   If asked to use one, check it the same way as step 1 first and tell the user what to install rather than assuming.
+6. The `x86`, `arm` and `arm64` presets for `gcc` and `clang` also work in WSL: the cross compilers and QEMU are
+   installed, and the tests run under emulation, which is slower. `mingw-x64` isn't installed; tell the user rather
+   than trying to install it. Commands with `$`, loops or variables break when passed inline through `wsl.exe` (see
+   Building in `.claude/CLAUDE.md`): put them in a script under `bin/` and run that.
 
 7. Report each test as passed or failed. For failures, quote the first compiler error or the thrown assertion
    message, with file:line, and say whether it looks platform-specific.

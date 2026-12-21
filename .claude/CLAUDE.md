@@ -6,15 +6,25 @@ Code that only works on the compiler in front of you is not done.
 
 ## Layout
 
-- `packages/<name>/include/cppns/<name>/*.h`: public headers (exception: `dependencyGraph` uses `cppns/dg/`).
-- `packages/<name>/CMakeLists.txt`: `add_interface_package(cppns-<name> <headers...>)` then `link_package(INTERFACE cppns-<dep>)`.
-- `packages/<name>/test/`: auto-discovered when `CPPNS_TEST` is on. `add_package_test(<Name>Test <Name>Test.cpp)`
-  links the owning package automatically; use `link_package_test(cppns-<dep>)` only for packages it doesn't already pull in.
-- `packages/CMakeLists.txt`: the `PACKAGES` list. New packages go here, **after** everything they depend on.
+- Packages live in `packages/`, optionally inside groups. `packages/io/CMakeLists.txt` is `add_group(io core archive)`,
+  which adds `core` and `archive` as packages of the `io` group. Target names follow the path: `cppns-io-core`,
+  `cppns-container`.
+- A package's `CMakeLists.txt`: `add_interface_package(<name> include/<Header>.h ...)` (`add_static_package`/
+  `add_shared_package` only for compiled sources), then `public_links(...)`/`private_links(...)` with paths such as
+  `PROJECT cppns GROUP util PACKAGE core`, one `PROJECT ...` per link. A path that stops at `GROUP` or `PROJECT` links
+  the whole group or project. `package_option(NAME "description" default)` adds an option that becomes a compile
+  definition. Use these helpers rather than raw `add_library`/`target_link_libraries`.
+- Headers live in `<package dir>/include/<Header>.h`. They are included through generated forwarding headers as
+  `"cppns/<path under packages>/<Header>.h"`, e.g. `packages/io/core/include/Printer.h` → `"cppns/io/core/Printer.h"`.
+- `<package dir>/test/`: added automatically, after every package exists, when `CPPNS_TEST` is on.
+  `add_package_test(<Name> <Name>.cpp)` links the owning package. Follow it with `private_links(...)` for anything else
+  the test uses.
+- `packages/CMakeLists.txt` adds each top-level package or group with `add_subdirectory`, after everything it depends on.
 - `packages/cppns/`: precompiled-header package (`Common.h`, `PlatformDefinition.h`, `Types.h`, `Paths.h`) applied to
   every target. Its macros (`USING_*`, `LINE_ENDING`, `cppns_main`, `constexpr_20/23`, `EXPORT`) and types
-  (`uint8`…`int64`, `char8/16/32`) are available everywhere; don't include these headers explicitly.
-- `scripts/packages.cmake`: all CMake helpers. Use them instead of raw `add_library`/`target_link_libraries`.
+  (`uint8`…`int64`, `char8/16/32`) are available everywhere, so don't include these headers explicitly.
+- `scripts/packages.cmake` pulls in the helpers in `scripts/cppns/`. CPU levels (`define_project(... CPU_LEVEL n)` or
+  `-DCPPNS_CPU_LEVEL=n`) are in `scripts/cppns/cpu.cmake` and documented in `README.md`.
 
 ## Conventions
 
@@ -27,6 +37,8 @@ Code that only works on the compiler in front of you is not done.
   new and edited code, but don't mass-rename.
 - Parameters: `inName` for inputs, `outName` for outputs.
 - Functions are camelCase with `get`/`is`/`can` prefixes; mark getters `[[nodiscard]]`.
+- One purpose per function, in any language: split a long function into functions that each do one thing, named for
+  that thing, so the names read like comments. Reuse is welcome but not required for a split.
 - Group free functions, enums and errors in domain namespaces: `File::`, `Path::`, `String::`, `Error::<Domain>::`, `Assert::`.
 - Headers use `#pragma once`. Globals defined in headers must be `inline` (e.g. `inline class CPrinter {...} print;`).
 - Platform branches use the project macros: `#if USING_WINDOWS` / `USING_MSVC` / `USING_MINGW` / `USING_APPLE` /
@@ -42,39 +54,66 @@ Code that only works on the compiler in front of you is not done.
 - Check invariants with `Assert::True(cond, "reason")`, `Assert::False`, `Assert::NoError(errno)` and `Assert::FileOK(file)`.
   They always run (they are not stripped by `NDEBUG`) and throw `Error::Runtime`.
 - Don't use, include or redefine the standard `assert`/`<cassert>`. CI tests run in **Release**, where `NDEBUG`
-  removes standard asserts entirely. The vendored `util/fast_float.h` is the only exception; leave it as-is.
+  removes standard asserts entirely. The vendored `util/conversions/include/fast_float.h` is the only exception; leave it as-is.
 
 ## Tests
 
 - A test is an executable: `cppns_main() { ...; return 0; }`. A thrown exception (e.g. a failed `Assert::True`) fails it.
-- CTest names are `cppns-<package>-<TestName>` (e.g. `cppns-io-IoTest`).
-- Print with `print << ... << EOL;` (`cppns-io`). `CPrinter` writes via `fwrite(stdout)`, so tests that check output
-  must redirect `stdout` itself. See `captureStdout` in `packages/io/test/IoTest.cpp`.
+- CTest names are `<package target>-<TestName>` (e.g. `cppns-io-archive-IoTest`, `cppns-container-TestSequenced`).
+- Print with `print << ... << EOL;` (`cppns-io-core`). `CPrinter` writes via `fwrite(stdout)`, so tests that check output
+  must redirect `stdout` itself. See `captureStdout` in `packages/io/archive/test/IoTest.cpp`.
+- `ctest` prints "No tests were found!!!" and still exits 0, so a run that finds 0 tests counts as a failure.
+
+## CMake scripts (`scripts/cppns/`)
+
+- Prefer `function()` to `macro()`. A macro's parameters and variables land in the caller and overwrite its variables
+  of the same name. `set(... PARENT_SCOPE)` reaches exactly one function up, never further.
+- Commands that work by setting a variable only affect the function they run in. `enable_testing()` (which sets
+  `CMAKE_TESTING_ENABLED`) or `set(CMAKE_CXX_STANDARD ...)` inside a function are gone once it returns.
+- The current project, group, package and test ("scope") are inherited DIRECTORY properties (`scope.cmake`). Read them
+  with `get_project_scope`/`get_group_scope`/`get_package_scope`/`get_test_scope`/`get_current_scope`, never as
+  variables. They follow `add_subdirectory`, not the call stack. `block()` doesn't end a package; creating the next
+  package in the same directory does.
+- To check that a refactor of these scripts changes nothing, configure the same preset into a build directory before
+  and after, then diff the configure output and the generated `*.ninja` files with the directory name normalized.
+  Identical files mean identical targets, flags and links. Also check `ctest -N` (see Tests).
 
 ## Building
 
 - Presets: configure `ninja-multi-<compiler>-<arch>`, build `ninja-<debug|release>-<compiler>-<arch>`, test
-  `test-<debug|release>-<compiler>-<arch>`. Output goes to `bin/<configure-preset>/` (gitignored).
-- Claude builds and tests through **WSL** (`gcc-x64`/`clang-x64`, both confirmed installed there — `cmake`, `ninja`,
-  `gcc`/`g++`, `clang`/`clang++`), via `wsl.exe -- bash -lc "cd /mnt/c/Repos/cppns && <command>"`. This is the same
-  repo checkout, mounted at `/mnt/c/Repos/cppns` — no separate clone. The `/test-package` skill wraps this; use it
-  instead of reconstructing the commands by hand.
-- MSVC is out of scope for Claude here — the toolset needs an interactive Visual Studio developer environment that
+  `test-<debug|release>-<compiler>-<arch>`. Output goes to `bin/<configure-preset>/` (gitignored). Use `-B bin/<name>`
+  for experiments with other cache options, so the preset directories stay as the user left them.
+- Claude builds and tests through **WSL**, the same checkout mounted at `/mnt/c/Repos/cppns`, via
+  `wsl.exe -- bash -lc "cd /mnt/c/Repos/cppns && <command>"`. The `/test-package` skill wraps this. For long runs or
+  several presets, use the `build-runner` agent, which keeps the build output out of your context.
+- WSL has GCC 14 and Clang 19, plus cross compilers and QEMU for x86, arm and arm64. Every `gcc-*` and `clang-*` preset
+  configures, builds and runs its tests there. MinGW isn't installed. The WSL CPU has AVX2 but not AVX-512, so CPU
+  level 4 x86 builds compile but their tests can't run.
+- Quoting: the Bash tool is Git Bash, and `wsl.exe` runs its arguments through another shell. A `$` is expanded at
+  least once before `bash -lc` sees it, and Git Bash rewrites bare `/mnt/c/...` arguments into Windows paths. Keep inline
+  commands free of `$`. For loops or variables, write a script into `bin/` and run it with the PowerShell tool:
+  `wsl.exe -- bash /mnt/c/Repos/cppns/bin/<script>.sh`. The Write tool can't write to `%TEMP%`.
+- MSVC is out of scope for Claude here: the toolset needs an interactive Visual Studio developer environment that
   isn't available non-interactively, and the user verifies MSVC themselves natively. Don't attempt `msvc-*` presets.
-  The same applies to `clang-cl-*` presets: `clang-cl` links the MSVC CRT/Windows SDK, not a self-contained runtime,
-  so it needs the same native Visual Studio environment and is verified the same way.
-- Other compiler-arch presets (`gcc-arm64`, `clang-arm`, `mingw-x64`, …) exist but their cross toolchains aren't
-  confirmed installed in WSL; check before assuming one works (see `/test-package`).
+  The same applies to `clang-cl-*` presets, since `clang-cl` links the MSVC CRT/Windows SDK and needs the same environment.
 - `CMakeUserPresets.json` holds personal CLion presets and is not tracked.
 
 ## Git
 
 - Work on `feature/<name>` branches and open PRs into `dev`.  Only open a PR into `main` from `dev`.
 - Commit messages are plain sentence-style summaries with no conventional-commit prefixes.
-- The root `.gitignore` ignores everything not whitelisted by extension (`.h`, `.cpp`, `.md`, `CMakeLists.txt`, …).
-  Files with other extensions are silently untracked, so check `git status` after adding files.
+- The root `.gitignore` ignores everything except `CMakeLists.txt`/`CMakePresets.json`. Each directory's own
+  `.gitignore` re-includes its extensions: C/C++ sources in `packages/`, `.cmake`/`.sh`/`.json`/`.in` in `scripts/`,
+  `.yaml`/`.md` in `.github/`, `.md`/`settings.json` in `.claude/`. Anything else is silently untracked, so check
+  `git status` after adding files.
 - Use the Bash tool for git/cmake/ctest; the read-only and build commands are pre-approved in `.claude/settings.json`.
 
-## Review
+## Review and agents
 
-Run the `cross-platform-reviewer` agent after non-trivial changes to headers, platform code or CMake, before committing.
+- Run the `cross-platform-reviewer` agent after non-trivial changes to headers, platform code or CMake, before committing.
+- `build-runner` builds and tests presets through WSL and reports a short pass/fail summary. Several can run in parallel.
+- `consumer-tester` checks cppns the way another project uses it, added with `add_subdirectory`. Run it after changes to
+  `scripts/`, the root `CMakeLists.txt`, include paths or the README setup steps. CI never builds cppns as a dependency.
+- `ci-inspector` reads GitHub Actions results with `gh` (installed and logged in) and reports each failing job's first
+  error. It's the only way to see MSVC, MinGW and macOS results. Read-only `gh` commands are pre-approved in
+  `settings.json`; anything that changes GitHub (rerun, cancel, comment, merge) needs the user.
