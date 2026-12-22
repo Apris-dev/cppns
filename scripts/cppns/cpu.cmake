@@ -151,6 +151,10 @@ function(_cppns_apply_cpu_level LEVEL SOURCE)
 
     set_property(GLOBAL PROPERTY CPPNS_APPLIED_CPU_LEVEL ${LEVEL})
 
+    # Code can read the level as CPPNS_CPU_LEVEL (PlatformDefinition.h), which is how the CPU level test knows what the
+    # flags below are supposed to turn on. It is set even when the level adds no flags, so the test checks that too.
+    target_compile_definitions(cppns-cpu-level INTERFACE CPPNS_CPU_LEVEL=${LEVEL})
+
     # Get the target architecture
     _cppns_target_arch(ARCH)
 

@@ -68,6 +68,8 @@ cmake --preset <preset> -DCPPNS_CPU_LEVEL=3
 
 The level applies to every cppns target and everything that links one, since mixing levels in one binary is unsafe. Only the top level project's `CPU_LEVEL` is used.
 
+In code, `CPPNS_CPU_LEVEL` is the level, and macros like `HAS_SSE4_2`, `HAS_AVX2`, `HAS_AVX512` and `HAS_NEON` (all in `PlatformDefinition.h`) are 1 or 0 for the instruction sets the compiler may use. They follow the compiler flags, not the CPU the program runs on. Build the `cppns-pch-CpuLevelTest` target at each level to check that a level turns on what the table below says.
+
 What each level enables:
 
 | Level | x86 / x64 (GCC, Clang)                        | x86 / x64 (MSVC) | ARM64 (GCC, Clang)                 | ARM64 (MSVC)    | ARM (GCC, Clang)                          |
@@ -89,5 +91,5 @@ Notes:
 - Level 3 on x86 leaves out Intel Pentium and Celeron CPUs from before 2020, which shipped without AVX.
 - Level 4 on x86 needs AVX-512, which most Intel consumer CPUs since 2021 lack (AMD added it with Zen 4 in 2022).
 - macOS on ARM64 already targets Apple M1 or newer, so levels add nothing there.
-- `/arch:SSE4.2` needs Visual Studio 2022 17.13 or newer; older versions warn and ignore it.
+- Microsoft documents `/arch:SSE4.2` for x64 only. Where `cl.exe` doesn't know an option it warns (D9002) and ignores it, so level 2 does nothing there. `cl.exe` also defines no macro for it, so `HAS_SSE4_2` stays 0 on `cl.exe` at level 2.
 - MinGW GCC at level 3 and above also passes `-Wa,-muse-unaligned-vector-move` (binutils 2.38+) to work around GCC misaligning AVX values on the stack on Windows.

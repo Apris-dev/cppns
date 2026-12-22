@@ -38,7 +38,9 @@ Code that only works on the compiler in front of you is not done.
   bugs. The existing code still has ~1,400 warnings, mostly parameter names, so don't fix old ones as a side effect of an
   unrelated change, but don't add new ones either. It needs a compile database from the GCC toolchain (Clang's precompiled
   header flags need the PCH built first):
-  `cmake -S . -B bin/tidy -G Ninja -DCMAKE_TOOLCHAIN_FILE=scripts/toolchains/gcc-x64.cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
+  `cmake -S . -B bin/tidy -G Ninja -DCMAKE_TOOLCHAIN_FILE=scripts/toolchains/gcc-x64.cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_CXX_SCAN_FOR_MODULES=OFF`.
+  Without the last option the database holds GCC-only module flags, which clang-tidy rejects as pathless
+  `error: unknown argument` lines that are easy to miss when filtering its output.
   Check a change: `git -c core.autocrlf=true diff -U0 | clang-tidy-diff-22.py -p1 -path bin/tidy -quiet -clang-tidy-binary "$PWD/scripts/clang-tidy.sh"`.
   The whole codebase: `run-clang-tidy-22 -p bin/tidy -quiet -clang-tidy-binary "$PWD/scripts/clang-tidy.sh"`.
 - Type prefixes: `C` classes (`CPrinter`), `T` templates and type aliases (`TVector`, `TType`), `S` plain structs
@@ -55,6 +57,13 @@ Code that only works on the compiler in front of you is not done.
 - Platform branches use the project macros: `#if USING_WINDOWS` / `USING_MSVC` / `USING_MINGW` / `USING_APPLE` /
   `USING_LINUX` / `USING_64_BIT` / `USING_CRLF` / `USING_CXX23`. Never use raw `_WIN32`/`_MSC_VER` outside
   `PlatformDefinition.h`. MinGW is Windows but not MSVC: gate CRT `_s` functions on `USING_MSVC` and Win32 APIs on `USING_WINDOWS`.
+- CPU instruction sets are `HAS_SSE2`, `HAS_SSE4_2`, `HAS_AVX2`, `HAS_FMA`, `HAS_AVX512`, `HAS_NEON`, ... (all in
+  `PlatformDefinition.h`, always 1 or 0). They mean the build was compiled with that instruction set enabled (see CPU
+  Levels in `README.md`), not that the CPU has it. cl.exe defines no macro for most extensions, so those read 0 there.
+  Gate intrinsics on them, with a portable fallback in the `#else`, as `fast_float.h` does. CMake passes the level in as
+  `CPPNS_CPU_LEVEL`, and `packages/cppns/test/CpuLevelTest.cpp` static_asserts that each level turns on what
+  `cpu.cmake` claims. CI only builds level 1, so check the others by building that one target (`cppns-pch-CpuLevelTest`)
+  with `-DCPPNS_CPU_LEVEL=2`, `3` and `4`. Level 4 only needs building, not running, on a CPU without AVX-512.
 - Use `constexpr_20` / `constexpr_23` for things that can only be `constexpr` on newer standards. Guard C++23-only
   library features with `USING_CXX23` so the C++20 CI jobs still build.
 

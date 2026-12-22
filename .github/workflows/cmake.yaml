@@ -95,9 +95,35 @@ jobs:
         uses: lukka/run-cmake@v10
         with:
           configurePreset: 'ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}']"
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}', '-DCPPNS_CPU_LEVEL=1']"
           buildPreset: 'ninja-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
           testPreset: 'test-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
+
+        # Build with various CPU Levels
+      - name: CPU Level 2
+        if: ${{ !cancelled() && matrix.cxx_standard == 23 }}
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}', '-DCPPNS_CPU_LEVEL=2']"
+          buildPreset: 'ninja-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
+          buildPresetAdditionalArgs: "['--target', 'cppns-pch-CpuLevelTest']"
+      - name: CPU Level 3
+        if: ${{ !cancelled() && matrix.cxx_standard == 23 }}
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}', '-DCPPNS_CPU_LEVEL=3']"
+          buildPreset: 'ninja-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
+          buildPresetAdditionalArgs: "['--target', 'cppns-pch-CpuLevelTest']"
+      - name: CPU Level 4
+        if: ${{ !cancelled() && matrix.cxx_standard == 23 }}
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: 'ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}', '-DCPPNS_CPU_LEVEL=4']"
+          buildPreset: 'ninja-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
+          buildPresetAdditionalArgs: "['--target', 'cppns-pch-CpuLevelTest']"
 
         # Upload test logs to github as a workflow artifact
       - name: Upload test logs
