@@ -121,6 +121,10 @@ macro(define_project
     add_compile_options("$<$<C_COMPILER_ID:MSVC>:/utf-8>")
     add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
 
+    # 32-bit ARM GCC prints a "parameter passing ... changed in GCC N.M" note for every use of a type the ABI changed
+    # for (e.g. std::format_args through std::vformat). Everything is built with the same compiler, so it is just noise.
+    add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wno-psabi>")
+
     if(USE_FORWARDING_INCLUDES)
         project_message(STATUS "Forwarding Includes are ENABLED on project ${PROJECT_NAME}")
     endif()
