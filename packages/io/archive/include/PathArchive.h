@@ -64,8 +64,8 @@ public:
 
     CPathArchive() = default;
 
-    CPathArchive(const CString& initialPath) {
-        *this / initialPath;
+    CPathArchive(const CString& inInitialPath) {
+        *this / inInitialPath;
     }
 
     // Always uses '/', on every platform
@@ -75,7 +75,7 @@ public:
 
     // Native separators ('\' on Windows), only for APIs that insist on them
     [[nodiscard]] CString getNative() const {
-        fsPath p = m_Path;
+        FsPath p = m_Path;
         return p.make_preferred().u8string();
     }
 
@@ -132,7 +132,7 @@ public:
     }
 
     // Names (not full paths) of the entries in this directory
-    [[nodiscard]] TVector<CString> list(const Path::Filter filter = Path::Filter::ALL) const {
+    [[nodiscard]] TVector<CString> list(const Path::Filter inFilter = Path::Filter::ALL) const {
         TVector<CString> out;
         // Not a directory or no read access
         if (!canList())
@@ -142,9 +142,9 @@ public:
         for (std::filesystem::directory_iterator it(m_Path, ec), end; !ec && it != end; it.increment(ec)) {
             std::error_code typeEc;
             const bool isDir = it->is_directory(typeEc);
-            if (filter == Path::Filter::FILES && isDir)
+            if (inFilter == Path::Filter::FILES && isDir)
                 continue;
-            if (filter == Path::Filter::DIRECTORIES && !isDir)
+            if (inFilter == Path::Filter::DIRECTORIES && !isDir)
                 continue;
             // Guarantee UTF8
             out.push(it->path().filename().u8string());
@@ -167,18 +167,18 @@ public:
         std::ranges::replace(in, u8'\\', u8'/');
 
         // Resolves path without touching the disk
-        const fsPath target = inArchive.getResolvedPath(in);
+        const FsPath target = inArchive.getResolvedPath(in);
 
         // dir is guaranteed to be all directories and should also be guaranteed to exist
-        const fsPath dir = target.parent_path();
+        const FsPath dir = target.parent_path();
 
         // The filename, only guaranteed to be a directory if it has a trailing separator '/'
-        const fsPath name = target.filename();
+        const FsPath name = target.filename();
 
         // Walk from the root and add components
-        fsPath built = dir.root_path();
+        FsPath built = dir.root_path();
         for (const auto& part : dir.relative_path()) {
-            const fsPath real = match(built, part);
+            const FsPath real = match(built, part);
             // If the real case doesn't exist keep the caller's spelling
             built /= real.empty() ? part : real;
             ensureDirectory(built);
@@ -186,7 +186,7 @@ public:
 
         // Add the filename
         if (!name.empty()) {
-            const fsPath real = match(built, name);
+            const FsPath real = match(built, name);
             // If the real case doesn't exist keep the caller's spelling
             built /= real.empty() ? name : real;
         }
@@ -210,35 +210,35 @@ public:
 
 private:
 
-    using fsPath = std::filesystem::path;
+    using FsPath = std::filesystem::path;
 
     // Resolves the path from our convention to an absolute directory
-    fsPath getResolvedPath(const String::UTF8& in) const {
+    [[nodiscard]] FsPath getResolvedPath(const String::UTF8& inStr) const {
         const bool fresh = m_Path.empty();
 
         // If a fresh archive we check for '~' to construct a path from the executable
         if (fresh) {
-            if (const size_t slash = in.find(u8'/'); in.substr(0, slash) == u8"~") {
+            if (const size_t slash = inStr.find(u8'/'); inStr.substr(0, slash) == u8"~") {
                 if (slash == String::UTF8::npos)
                     return gExecutablePath;
-                return (gExecutablePath / fsPath(in.substr(slash)).relative_path()).lexically_normal();
+                return (gExecutablePath / FsPath(inStr.substr(slash)).relative_path()).lexically_normal();
             }
         }
 
         // If fresh, start it from the working directory or continue from the current one
         std::error_code ec;
-        const fsPath inPath(in);
+        const FsPath inPath(inStr);
         return ((fresh ? std::filesystem::current_path(ec) : m_Path) / (fresh ? inPath : inPath.relative_path())).lexically_normal();
     }
 
     // What the current process's permissions are
-    static Path::Permissions queryPermissions(const fsPath& p) {
+    static Path::Permissions queryPermissions(const FsPath& p) {
         // A trailing separator can confuse some OS calls, so look at the directory itself
-        const fsPath target = p.has_filename() ? p : p.parent_path();
+        const FsPath target = p.has_filename() ? p : p.parent_path();
 #if USING_WINDOWS
         // Open it with the access we want and the OS will allow us if we have the permissions
-        const auto can = [&target](const DWORD access) {
-            const HANDLE handle = CreateFileW(target.c_str(), access,
+        const auto can = [&target](const DWORD inAccess) {
+            HANDLE handle = CreateFileW(target.c_str(), inAccess,
                                               FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                                               nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
             if (handle != INVALID_HANDLE_VALUE) {
@@ -272,13 +272,13 @@ private:
     }
 
     // Creating or removing an entry needs write AND search (execute) on the directory
-    static bool canCreateIn(const fsPath& dir) {
-        const Path::Permissions perms = queryPermissions(dir);
+    static bool canCreateIn(const FsPath& inDir) {
+        const Path::Permissions perms = queryPermissions(inDir);
         return perms & Path::Permissions::WRITE && perms & Path::Permissions::EXECUTE;
     }
 
     // The path itself if it exists, otherwise its closest existing ancestor
-    static fsPath nearestExisting(fsPath p) {
+    static FsPath nearestExisting(FsPath p) {
         std::error_code ec;
         while (p.has_relative_path() && !std::filesystem::exists(p, ec)) {
             p = p.parent_path();
@@ -289,7 +289,7 @@ private:
 
     // True if path is now an existing directory (created if it was missing).
     // False if something that isn't a directory is in the way, or creation failed.
-    static void ensureDirectory(const fsPath& p) {
+    static void ensureDirectory(const FsPath& p) {
         std::error_code ec;
 
         // Isn't a directory or doesn't exist
@@ -322,33 +322,33 @@ private:
     }
 
     // Gets the true case for part in the directory.
-    static fsPath match(const fsPath& dir, const fsPath& part) {
+    static FsPath match(const FsPath& inDir, const FsPath& inPart) {
         std::error_code ec;
 
         // If dir is empty, search the working directory
-        const fsPath searchDir = dir.empty() ? fsPath(".") : dir;
+        const FsPath searchDir = inDir.empty() ? FsPath(".") : inDir;
 
         // If case-insensitive (both regular and case swapped versions exist)
         // We can't prove that exists confirms we have the correct case
-        if (std::filesystem::exists(searchDir / part, ec)) {
-            const fsPath flipped = CString(part).getFlippedCase().toPath();
+        if (std::filesystem::exists(searchDir / inPart, ec)) {
+            const FsPath flipped = CString(inPart).getFlippedCase().toPath();
             ec.clear();
 
             // Since the flipped version doesnt exist, we are in a case-sensitive directory and can return the part that was confirmed to exist
-            if (flipped.native() == part.native() || !std::filesystem::exists(searchDir / flipped, ec))
-                return part;
+            if (flipped.native() == inPart.native() || !std::filesystem::exists(searchDir / flipped, ec))
+                return inPart;
         }
         ec.clear();
 
-        const auto desired = CString(part).getLower().toPath().native();
-        fsPath best;
+        const auto desired = CString(inPart).getLower().toPath().native();
+        FsPath best;
 
         // Search directory for the proper casing
         for (std::filesystem::directory_iterator it(searchDir, ec), end; !ec && it != end; it.increment(ec)) {
-            const fsPath name = it->path().filename();
+            const FsPath name = it->path().filename();
             // If case-insensitive, we return name if they are equal, since name will have the real case
             // If case-sensitive, this will only ever return the real path (and not one with different case)
-            if (name.native() == part.native())
+            if (name.native() == inPart.native())
                 return name;
 
             // This occurs in the edge case where two paths exist that only differ in the case (Like '/root' and '/Root')
@@ -364,9 +364,9 @@ private:
 
         // The scan found nothing, but it may not be able to see everything (qemu sysroot remapping, listing denied by a sandbox).
         // Try the usual spellings by stat as a last resort.
-        const CString capitalized = CString(part).getCapitalized();
-        const CString lower = CString(part).getLower();
-        const CString upper = CString(part).getUpper();
+        const CString capitalized = CString(inPart).getCapitalized();
+        const CString lower = CString(inPart).getLower();
+        const CString upper = CString(inPart).getUpper();
         for (const CString& candidate : TArray{lower, upper, capitalized}) {
             ec.clear();
 
@@ -377,5 +377,5 @@ private:
         return {};
     }
 
-    fsPath m_Path;
+    FsPath m_Path;
 };

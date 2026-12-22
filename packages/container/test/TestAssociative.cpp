@@ -29,24 +29,24 @@ enum class MapEnum : uint8_t {
 };
 
 #ifdef USING_CPPNS_IO_CORE
-static CBinaryWriter& operator<<(CBinaryWriter& inArchive, const MapEnum& obj) {
-    inArchive << (size_t)obj;
+static CBinaryWriter& operator<<(CBinaryWriter& inArchive, const MapEnum& inObj) {
+    inArchive << (size_t)inObj;
     return inArchive;
 }
 
-static CStringWriter& operator<<(CStringWriter& inArchive, const MapEnum& obj) {
-    inArchive << (size_t)obj;
+static CStringWriter& operator<<(CStringWriter& inArchive, const MapEnum& inObj) {
+    inArchive << (size_t)inObj;
     return inArchive;
 }
 
-static CTextWriter& operator<<(CTextWriter& inArchive, const MapEnum& obj) {
-    inArchive << (size_t)obj;
+static CTextWriter& operator<<(CTextWriter& inArchive, const MapEnum& inObj) {
+    inArchive << (size_t)inObj;
     return inArchive;
 }
 #endif
 
-std::string enumToString(const MapEnum val) {
-    switch (val) {
+std::string enumToString(const MapEnum inVal) {
+    switch (inVal) {
         case MapEnum::NONE:
             return "NONE";
         case MapEnum::ONE:
@@ -72,12 +72,12 @@ std::string enumToString(const MapEnum val) {
 }
 
 template <typename TContainerType>
-void containerTest(const std::string& containerName, TAssociativeContainer<TContainerType>& container) {
+void containerTest(const std::string& inContainerName, TAssociativeContainer<TContainerType>& inContainer) {
 
     using TType = typename TAssociativeContainer<TContainerType>::TValueType;
 
-    std::vector<size_t> vec;
-    for (size_t i = 0; i < 10; ++i) {
+    std::vector<int> vec;
+    for (int i = 0; i < 10; ++i) {
         vec.push_back(i);
         Assert::True(vec[i] == i);
     }
@@ -89,36 +89,36 @@ void containerTest(const std::string& containerName, TAssociativeContainer<TCont
 
     size_t i = 0;
 
-    container.resize(10, [&] {
-        auto pair = TPair<MapEnum, TType>{(MapEnum)vec[i], TUnfurled<TType>::template create<SObject>(vec[i], containerName)};
+    inContainer.resize(10, [&] {
+        auto pair = TPair<MapEnum, TType>{(MapEnum)vec[i], TUnfurled<TType>::template create<SObject>(vec[i], inContainerName)};
         ++i;
         return pair;
     });
-    Assert::True(container.getSize() == 10);
+    Assert::True(inContainer.getSize() == 10);
 
-    const size_t size = container.getSize();
+    const size_t size = inContainer.getSize();
     for (size_t v = 0; v < size; ++v) {
         auto enm = static_cast<MapEnum>(v);
-        if (auto parent = sstl::getUnfurled(container.get(enm))) {
+        if (auto parent = sstl::getUnfurled(inContainer.get(enm))) {
             print << "Key: " << enumToString(enm) << " ";
-            Assert::True(v == parent->id);
+            Assert::True(v == parent->mId);
             if (const auto object = dynamic_cast<SObject*>(parent)) {
-                Assert::True(containerName == object->name);
+                Assert::True(inContainerName == object->mName);
             }
             parent->display();
-            container.pop(enm);
+            inContainer.pop(enm);
         }
     }
 
     print << EOL;
 
-    container.clear();
+    inContainer.clear();
 
-    Assert::True(container.isEmpty());
+    Assert::True(inContainer.isEmpty());
 }
 
 template <typename TContainerType>
-void transferTest(const std::string& containerName, TAssociativeContainer<TContainerType>& container) {
+void transferTest(const std::string& inContainerName, TAssociativeContainer<TContainerType>& inContainer) {
 
     using TType = typename TAssociativeContainer<TContainerType>::TValueType;
 
@@ -126,7 +126,7 @@ void transferTest(const std::string& containerName, TAssociativeContainer<TConta
         print << "Map Transfer Test" << EOL;
 
         TMap<MapEnum, TType> from;
-        from.push(MapEnum::NONE, TUnfurled<TType>::template create<SObject>((size_t)100, containerName));
+        from.push(MapEnum::NONE, TUnfurled<TType>::template create<SObject>(100, inContainerName));
 
         print << "Pre Transfer" << EOL;
         print << "from:" << EOL;
@@ -135,15 +135,15 @@ void transferTest(const std::string& containerName, TAssociativeContainer<TConta
             sstl::getUnfurled(obb.second())->display();
         }
         print << "to:" << EOL;
-        for (const auto& obb : container) {
+        for (const auto& obb : inContainer) {
             print << "Key: " << enumToString(obb.first()) << " ";
             sstl::getUnfurled(obb.second())->display();
         }
 
         Assert::True(from.getSize() == 1);
-        Assert::True(sstl::getUnfurled(from.get(MapEnum::NONE))->id == 100);
+        Assert::True(sstl::getUnfurled(from.get(MapEnum::NONE))->mId == 100);
 
-        from.transfer(container, MapEnum::NONE);
+        from.transfer(inContainer, MapEnum::NONE);
 
         print << "Post Transfer" << EOL;
         print << "from:" << EOL;
@@ -152,24 +152,24 @@ void transferTest(const std::string& containerName, TAssociativeContainer<TConta
             sstl::getUnfurled(obb.second())->display();
         }
         print << "to:" << EOL;
-        for (const auto& obb : container) {
+        for (const auto& obb : inContainer) {
             print << "Key: " << enumToString(obb.first()) << " ";
             sstl::getUnfurled(obb.second())->display();
         }
         print << EOL;
 
         Assert::True(from.isEmpty());
-        Assert::True(container.getSize() == 1);
-        Assert::True(sstl::getUnfurled(container.get(MapEnum::NONE))->id == 100);
+        Assert::True(inContainer.getSize() == 1);
+        Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::NONE))->mId == 100);
 
-        container.clear();
+        inContainer.clear();
 
-        Assert::True(container.isEmpty());
+        Assert::True(inContainer.isEmpty());
     }
 }
 
 template <typename TContainerType>
-void appendTest(const std::string& containerName, TAssociativeContainer<TContainerType>& container) {
+void appendTest(const std::string& inContainerName, TAssociativeContainer<TContainerType>& inContainer) {
 
     using TType = typename TAssociativeContainer<TContainerType>::TValueType;
 
@@ -177,73 +177,73 @@ void appendTest(const std::string& containerName, TAssociativeContainer<TContain
         {
             print << "Map Append Test" << EOL;
 
-            container.push(MapEnum::TWO, TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
-            container.push(MapEnum::THREE, TUnfurled<TType>::template create<SObject>((size_t)8, containerName));
-            container.push(MapEnum::ONE, TUnfurled<TType>::template create<SObject>((size_t)1, containerName));
+            inContainer.push(MapEnum::TWO, TUnfurled<TType>::template create<SObject>(5, inContainerName));
+            inContainer.push(MapEnum::THREE, TUnfurled<TType>::template create<SObject>(8, inContainerName));
+            inContainer.push(MapEnum::ONE, TUnfurled<TType>::template create<SObject>(1, inContainerName));
 
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::TWO))->id == 5);
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::THREE))->id == 8);
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::ONE))->id == 1);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::TWO))->mId == 5);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::THREE))->mId == 8);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::ONE))->mId == 1);
 
             TMap<MapEnum, TType> from;
-            from.push(MapEnum::FIVE, TUnfurled<TType>::template create<SObject>((size_t)50, containerName));
-            from.push(MapEnum::SIX, TUnfurled<TType>::template create<SObject>((size_t)80, containerName));
-            from.push(MapEnum::FOUR, TUnfurled<TType>::template create<SObject>((size_t)10, containerName));
+            from.push(MapEnum::FIVE, TUnfurled<TType>::template create<SObject>(50, inContainerName));
+            from.push(MapEnum::SIX, TUnfurled<TType>::template create<SObject>(80, inContainerName));
+            from.push(MapEnum::FOUR, TUnfurled<TType>::template create<SObject>(10, inContainerName));
 
-            Assert::True(sstl::getUnfurled(from.get(MapEnum::FIVE))->id == 50);
-            Assert::True(sstl::getUnfurled(from.get(MapEnum::SIX))->id == 80);
-            Assert::True(sstl::getUnfurled(from.get(MapEnum::FOUR))->id == 10);
+            Assert::True(sstl::getUnfurled(from.get(MapEnum::FIVE))->mId == 50);
+            Assert::True(sstl::getUnfurled(from.get(MapEnum::SIX))->mId == 80);
+            Assert::True(sstl::getUnfurled(from.get(MapEnum::FOUR))->mId == 10);
 
-            container.append(from);
+            inContainer.append(from);
 
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::FIVE))->id == 50);
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::SIX))->id == 80);
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::FOUR))->id == 10);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::FIVE))->mId == 50);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::SIX))->mId == 80);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::FOUR))->mId == 10);
 
-            for (const auto& obb : container) {
+            for (const auto& obb : inContainer) {
                 print << "Key: " << enumToString(obb.first()) << " ";
                 sstl::getUnfurled(obb.second())->display();
             }
 
-            container.clear();
+            inContainer.clear();
 
-            Assert::True(container.isEmpty());
+            Assert::True(inContainer.isEmpty());
         }
 
         {
             print << "Priority Map Append Test" << EOL;
 
-            container.push(MapEnum::TWO, TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
-            container.push(MapEnum::THREE, TUnfurled<TType>::template create<SObject>((size_t)8, containerName));
-            container.push(MapEnum::ONE, TUnfurled<TType>::template create<SObject>((size_t)1, containerName));
+            inContainer.push(MapEnum::TWO, TUnfurled<TType>::template create<SObject>(5, inContainerName));
+            inContainer.push(MapEnum::THREE, TUnfurled<TType>::template create<SObject>(8, inContainerName));
+            inContainer.push(MapEnum::ONE, TUnfurled<TType>::template create<SObject>(1, inContainerName));
 
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::TWO))->id == 5);
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::THREE))->id == 8);
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::ONE))->id == 1);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::TWO))->mId == 5);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::THREE))->mId == 8);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::ONE))->mId == 1);
 
             TPriorityMap<MapEnum, TType> from;
-            from.push(MapEnum::FIVE, TUnfurled<TType>::template create<SObject>((size_t)50, containerName));
-            from.push(MapEnum::SIX, TUnfurled<TType>::template create<SObject>((size_t)80, containerName));
-            from.push(MapEnum::FOUR, TUnfurled<TType>::template create<SObject>((size_t)10, containerName));
+            from.push(MapEnum::FIVE, TUnfurled<TType>::template create<SObject>(50, inContainerName));
+            from.push(MapEnum::SIX, TUnfurled<TType>::template create<SObject>(80, inContainerName));
+            from.push(MapEnum::FOUR, TUnfurled<TType>::template create<SObject>(10, inContainerName));
 
-            Assert::True(sstl::getUnfurled(from.get(MapEnum::FIVE))->id == 50);
-            Assert::True(sstl::getUnfurled(from.get(MapEnum::SIX))->id == 80);
-            Assert::True(sstl::getUnfurled(from.get(MapEnum::FOUR))->id == 10);
+            Assert::True(sstl::getUnfurled(from.get(MapEnum::FIVE))->mId == 50);
+            Assert::True(sstl::getUnfurled(from.get(MapEnum::SIX))->mId == 80);
+            Assert::True(sstl::getUnfurled(from.get(MapEnum::FOUR))->mId == 10);
 
-            container.append(from);
+            inContainer.append(from);
 
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::FIVE))->id == 50);
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::SIX))->id == 80);
-            Assert::True(sstl::getUnfurled(container.get(MapEnum::FOUR))->id == 10);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::FIVE))->mId == 50);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::SIX))->mId == 80);
+            Assert::True(sstl::getUnfurled(inContainer.get(MapEnum::FOUR))->mId == 10);
 
-            for (const auto& obb : container) {
+            for (const auto& obb : inContainer) {
                 print << "Key: " << enumToString(obb.first()) << " ";
                 sstl::getUnfurled(obb.second())->display();
             }
 
-            container.clear();
+            inContainer.clear();
 
-            Assert::True(container.isEmpty());
+            Assert::True(inContainer.isEmpty());
         }
     }
 }
@@ -263,8 +263,8 @@ void appendTest(const std::string& containerName, TAssociativeContainer<TContain
     { print << EOL << "--------------------" << EOL << #x " Unique Constructor Test" << EOL; } \
     { x container{TPair{MapEnum::NONE, TUnique{0}}, TPair{MapEnum::ONE, TUnique{5}}, TPair{MapEnum::TWO, TUnique{10}}}; for (const auto& pair : container) { print << *pair.second().get() << EOL; } } \
 
-void testSpan(const TSpan<MapEnum, int>& span) {
-    for (const auto& val : span) {
+void testSpan(const TSpan<MapEnum, int>& inSpan) {
+    for (const auto& val : inSpan) {
         print << val.get().second() << EOL;
     }
 }

@@ -15,7 +15,7 @@ public:
 
     template <typename TStream>
     requires std::derived_from<TStream, CSource>
-    explicit CStringReader(TStream& inStream): cursor(inStream) {}
+    explicit CStringReader(TStream& inStream): m_Cursor(inStream) {}
 
     virtual ~CStringReader() = default;
 
@@ -35,14 +35,14 @@ public:
     friend CStringReader& operator>>(CStringReader& inArchive, CString& outValue) {
         outValue.clear();
         CString::TType c;
-        while (inArchive.cursor.read(&c, sizeof(c)) == sizeof(c) && c != '\0')
+        while (inArchive.m_Cursor.read(&c, sizeof(c)) == sizeof(c) && c != '\0')
             outValue += c;
         return inArchive;
     }
 
 private:
 
-    CReadCursor cursor;
+    CReadCursor m_Cursor;
 };
 
 class CStringWriter {
@@ -51,7 +51,7 @@ public:
 
     template <typename TStream>
     requires std::derived_from<TStream, CSink>
-    explicit CStringWriter(TStream& inStream): cursor(inStream) {}
+    explicit CStringWriter(TStream& inStream): m_Cursor(inStream) {}
 
     virtual ~CStringWriter() = default;
 
@@ -67,15 +67,15 @@ public:
     }
 
     friend CStringWriter& operator<<(CStringWriter& inArchive, const CString& inValue) {
-        inArchive.cursor.write(inValue.data(), inValue.getSize());
+        inArchive.m_Cursor.write(inValue.data(), inValue.getSize());
         constexpr static char terminator = '\0';
-        inArchive.cursor.write(&terminator, sizeof(terminator));
+        inArchive.m_Cursor.write(&terminator, sizeof(terminator));
         return inArchive;
     }
 
 private:
 
-    CWriteCursor cursor;
+    CWriteCursor m_Cursor;
 };
 
 class CStringArchive : public CStringReader, public CStringWriter {

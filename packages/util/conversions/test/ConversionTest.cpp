@@ -7,8 +7,8 @@
 
 template <typename TChar>
 requires Convert::is_char_v<TChar>
-static void runTest(const char* testName) {
-    print << "Began " << testName << " Tests" << EOL;
+static void runTest(const char* inTestName) {
+    print << "Began " << inTestName << " Tests" << EOL;
 
     auto value = static_cast<TChar>('t');
 
@@ -43,8 +43,8 @@ static void runTest(const char* testName) {
 
 template <typename TType>
 requires Convert::is_integer_v<TType>
-static void runTest(const char* testName) {
-    print << "Began " << testName << " Tests" << EOL;
+static void runTest(const char* inTestName) {
+    print << "Began " << inTestName << " Tests" << EOL;
 
     auto value = static_cast<TType>(5);
 
@@ -79,8 +79,8 @@ static void runTest(const char* testName) {
 
 template <typename TType>
 requires std::is_floating_point_v<TType>
-static void runTest(const char* testName) {
-    print << "Began " << testName << " Tests" << EOL;
+static void runTest(const char* inTestName) {
+    print << "Began " << inTestName << " Tests" << EOL;
 
     auto value = static_cast<TType>(5.f);
 
@@ -115,8 +115,8 @@ static void runTest(const char* testName) {
 
 template <typename TChar>
 requires Convert::is_char_v<TChar>
-static void runStrTest(const char* testName) {
-    print << "Began " << testName << " Tests" << EOL;
+static void runStrTest(const char* inTestName) {
+    print << "Began " << inTestName << " Tests" << EOL;
 
     auto numValue = Convert::to<std::basic_string<TChar>>(std::string("5"));
     auto value = Convert::to<std::basic_string<TChar>>(std::string("test"));
@@ -152,8 +152,8 @@ static void runStrTest(const char* testName) {
 
 template <typename TChar>
 requires Convert::is_char_v<TChar>
-static void runArrayTest(const char* testName) {
-    print << "Began " << testName << " Tests" << EOL;
+static void runArrayTest(const char* inTestName) {
+    print << "Began " << inTestName << " Tests" << EOL;
 
     auto numValue = Convert::to<std::basic_string<TChar>>("5");
     auto value = Convert::to<std::basic_string<TChar>>("test");

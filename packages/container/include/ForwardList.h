@@ -16,84 +16,82 @@ struct TForwardList : TSequenceContainer<TForwardList<TType>> {
 
     template <typename TOtherType = TType>
     requires std::is_copy_constructible_v<TOtherType>
-    TForwardList(TInitializerList<TType> init): m_Container(init) {}
+    TForwardList(TInitializerList<TType> inInit): mContainer(inInit) {}
 
     template <typename... TArgs>
     requires std::conjunction_v<std::is_constructible<TType, TArgs>...>
-    explicit TForwardList(TArgs&&... args) {
-        (m_Container.emplace_front(std::forward<TArgs>(args)), ...);
-    }
+    explicit TForwardList(TArgs&&... inArgs);
 
-    TForwardList(const TSubcontainerType<>& otr): m_Container(otr) {}
+    TForwardList(const TSubcontainerType<>& inOtr): mContainer(inOtr) {}
 
     [[nodiscard]] size_t getSize() const {
-        return SIZE(m_Container);
+        return SIZE(mContainer);
     }
 
     [[nodiscard]] bool isEmpty() const {
-        return m_Container.empty();
+        return mContainer.empty();
     }
 
     [[nodiscard]] TType& top() {
-        return m_Container.front();
+        return mContainer.front();
     }
 
     [[nodiscard]] const TType& top() const {
-        return m_Container.front();
+        return mContainer.front();
     }
 
     [[nodiscard]] typename Super::Iterator begin() noexcept {
-        return m_Container.begin();
+        return mContainer.begin();
     }
 
     [[nodiscard]] typename Super::ConstIterator begin() const noexcept {
-        return m_Container.begin();
+        return mContainer.begin();
     }
 
     [[nodiscard]] typename Super::ReverseIterator rbegin() noexcept {
-        return m_Container.rbegin();
+        return mContainer.rbegin();
     }
 
     [[nodiscard]] typename Super::ConstReverseIterator rbegin() const noexcept {
-        return m_Container.rbegin();
+        return mContainer.rbegin();
     }
 
     [[nodiscard]] typename Super::Iterator end() noexcept {
-        return m_Container.end();
+        return mContainer.end();
     }
 
     [[nodiscard]] typename Super::ConstIterator end() const noexcept {
-        return m_Container.end();
+        return mContainer.end();
     }
 
     [[nodiscard]] typename Super::ReverseIterator rend() noexcept {
-        return m_Container.rend();
+        return mContainer.rend();
     }
 
     [[nodiscard]] typename Super::ConstReverseIterator rend() const noexcept {
-        return m_Container.rend();
+        return mContainer.rend();
     }
 
-    [[nodiscard]] bool isValid(size_t index) const {
-        return index < getSize();
+    [[nodiscard]] bool isValid(size_t inIndex) const {
+        return inIndex < getSize();
     }
 
     template <typename TOtherType>
     requires sutil::is_equality_comparable_v<TType, TOtherType>
-    bool contains(const TOtherType& obj) const {
-        return CONTAINS(m_Container, obj);
+    bool contains(const TOtherType& inObj) const {
+        return CONTAINS(mContainer, inObj);
     }
 
     [[nodiscard]] bool contains(const std::function<bool(const TType&)>& inFunction) {
-        return CONTAINS_IF(m_Container, inFunction);
+        return CONTAINS_IF(mContainer, inFunction);
     }
 
     template <typename... TOtherType,
         std::enable_if_t<std::conjunction_v<sutil::is_equality_comparable<TType, TOtherType>...>, int> = 0
     >
-    [[nodiscard]] bool containsAll(const TOtherType&... obj) {
+    [[nodiscard]] bool containsAll(const TOtherType&... inObj) {
         bool res = true;
-        ((res &= CONTAINS(m_Container, obj)), ...);
+        ((res &= CONTAINS(mContainer, inObj)), ...);
         return res;
     }
 
@@ -102,16 +100,16 @@ struct TForwardList : TSequenceContainer<TForwardList<TType>> {
     >
     [[nodiscard]] bool containsAll(const TFunc&... inFunctions) {
         bool res = true;
-        ((res &= CONTAINS_IF(m_Container, inFunctions)), ...);
+        ((res &= CONTAINS_IF(mContainer, inFunctions)), ...);
         return res;
     }
 
     template <typename... TOtherType,
         std::enable_if_t<std::conjunction_v<sutil::is_equality_comparable<TType, TOtherType>...>, int> = 0
     >
-    [[nodiscard]] bool containsOne(const TOtherType&... obj) {
+    [[nodiscard]] bool containsOne(const TOtherType&... inObj) {
         bool res = false;
-        ((res |= CONTAINS(m_Container, obj)), ...);
+        ((res |= CONTAINS(mContainer, inObj)), ...);
         return res;
     }
 
@@ -120,27 +118,27 @@ struct TForwardList : TSequenceContainer<TForwardList<TType>> {
     >
     [[nodiscard]] bool containsOne(const TFunc&... inFunctions) {
         bool res = false;
-        ((res |= CONTAINS_IF(m_Container, inFunctions)), ...);
+        ((res |= CONTAINS_IF(mContainer, inFunctions)), ...);
         return res;
     }
 
     template <typename TOtherType>
     requires sutil::is_equality_comparable_v<TType, TOtherType>
-    size_t find(const TOtherType& obj) const {
-        return DISTANCE(m_Container, obj);
+    size_t find(const TOtherType& inObj) const {
+        return DISTANCE(mContainer, inObj);
     }
 
     size_t find(const std::function<bool(const TType&)>& inFunction) {
-        return DISTANCE_IF(m_Container, inFunction);
+        return DISTANCE_IF(mContainer, inFunction);
     }
 
     template <typename... TFunc,
         std::enable_if_t<std::conjunction_v<std::is_invocable_r<bool, TFunc, const TType&>...>, int> = 0
     >
     [[nodiscard]] size_t findFirst(const TFunc&... inFunctions) {
-        auto func = [&](const auto& obb) {
+        auto func = [&](const auto& inObj) {
             bool res = false;
-            ((res |= inFunctions(obb)), ...);
+            ((res |= inFunctions(inObj)), ...);
             return res;
         };
 
@@ -151,128 +149,128 @@ struct TForwardList : TSequenceContainer<TForwardList<TType>> {
         std::enable_if_t<std::conjunction_v<std::is_invocable_r<bool, TFunc, const TType&>...>, int> = 0
     >
     [[nodiscard]] size_t findLast(const TFunc&... inFunctions) {
-        auto func = [&](const auto& obb) {
+        auto func = [&](const auto& inObj) {
             bool res = false;
-            ((res |= inFunctions(obb)), ...);
+            ((res |= inFunctions(inObj)), ...);
             return res;
         };
 
-        return DISTANCE_LAST_IF(m_Container, func);
+        return DISTANCE_LAST_IF(mContainer, func);
     }
 
-    TType& get(size_t index) {
-        auto itr = m_Container.begin();
-        std::advance(itr, index);
+    TType& get(size_t inIndex) {
+        auto itr = mContainer.begin();
+        std::advance(itr, inIndex);
         return *itr;
     }
 
-    const TType& get(size_t index) const {
-        auto itr = m_Container.begin();
-        std::advance(itr, index);
+    const TType& get(size_t inIndex) const {
+        auto itr = mContainer.begin();
+        std::advance(itr, inIndex);
         return *itr;
     }
 
-    void resize(size_t amt)
+    void resize(size_t inAmt)
     requires std::is_default_constructible_v<TType> {
-        m_Container.resize(amt);
+        mContainer.resize(inAmt);
     }
 
-    void resize(const size_t amt, const std::function<TType(size_t)>& func) {
+    void resize(const size_t inAmt, const std::function<TType(size_t)>& inFunc) {
         const size_t previousSize = getSize();
-        for (size_t i = previousSize; i < amt; ++i) {
-            m_Container.emplace_front(std::forward<TType>(func(i)));
+        for (size_t i = previousSize; i < inAmt; ++i) {
+            mContainer.emplace_front(std::forward<TType>(inFunc(i)));
         }
     }
 
     TType& push()
     requires std::is_default_constructible_v<TType> {
-        m_Container.emplace_front();
+        mContainer.emplace_front();
         return get(getSize() - 1);
     }
 
-    size_t push(const TType& obj)
+    size_t push(const TType& inObj)
     requires std::is_copy_constructible_v<TType> {
-        m_Container.emplace_front(obj);
+        mContainer.emplace_front(inObj);
         return getSize() - 1;
     }
 
-    size_t push(TType&& obj)
+    size_t push(TType&& inObj)
     requires std::is_move_constructible_v<TType> {
-        m_Container.emplace_front(std::move(obj));
+        mContainer.emplace_front(std::move(inObj));
         return getSize() - 1;
     }
 
-    void push(const size_t index, const TType& obj)
+    void push(const size_t inIndex, const TType& inObj)
     requires std::is_copy_constructible_v<TType> {
-        auto itr = m_Container.before_begin();
-        std::advance(itr, index);
-        m_Container.insert_after(itr, obj);
+        auto itr = mContainer.before_begin();
+        std::advance(itr, inIndex);
+        mContainer.insert_after(itr, inObj);
     }
 
-    void push(const size_t index, TType&& obj)
+    void push(const size_t inIndex, TType&& inObj)
     requires std::is_move_constructible_v<TType> {
-        auto itr = m_Container.before_begin();
-        std::advance(itr, index);
-        m_Container.insert_after(itr, std::move(obj));
+        auto itr = mContainer.before_begin();
+        std::advance(itr, inIndex);
+        mContainer.insert_after(itr, std::move(inObj));
     }
 
-    void replace(const size_t index, const TType& obj)
+    void replace(const size_t inIndex, const TType& inObj)
     requires std::is_copy_constructible_v<TType> {
-        popAt(index);
-        push(index, obj);
+        popAt(inIndex);
+        push(inIndex, inObj);
     }
 
-    void replace(const size_t index, TType&& obj)
+    void replace(const size_t inIndex, TType&& inObj)
     requires std::is_move_constructible_v<TType> {
-        popAt(index);
-        push(index, std::move(obj));
+        popAt(inIndex);
+        push(inIndex, std::move(inObj));
     }
 
     void clear() {
-        m_Container.clear();
+        mContainer.clear();
     }
 
     void pop() {
-        m_Container.erase_after(m_Container.before_begin());
+        mContainer.erase_after(mContainer.before_begin());
     }
 
-    void popAt(const size_t index) {
-        auto itr = m_Container.before_begin();
-        std::advance(itr, index);
-        m_Container.erase_after(itr);
+    void popAt(const size_t inIndex) {
+        auto itr = mContainer.before_begin();
+        std::advance(itr, inIndex);
+        mContainer.erase_after(itr);
     }
 
     template <typename TOtherType>
     requires sutil::is_equality_comparable_v<TType, TOtherType>
-    void erase(const TOtherType& obj) {
-        ERASE(m_Container, obj);
+    void erase(const TOtherType& inObj) {
+        ERASE(mContainer, inObj);
     }
 
     template <typename TOtherContainerType>
-    void transfer(TSequenceContainer<TOtherContainerType>& otr, const size_t index) {
+    void transfer(TSequenceContainer<TOtherContainerType>& inOtr, const size_t inIndex) {
         // Prefer move, but copy if not available
-        auto& obj = get(index);
+        auto& obj = get(inIndex);
         if constexpr (std::is_move_constructible_v<TType>) {
-            otr.push(std::move(obj));
+            inOtr.push(std::move(obj));
         } else {
-            otr.push(obj);
+            inOtr.push(obj);
         }
-        popAt(index);
+        popAt(inIndex);
     }
 
     // Forward List transfer can use splicing
-    void transfer(TSequenceContainer<TForwardList>& list, const size_t index) {
-        auto itr = m_Container.before_begin();
-        std::advance(itr, index);
-        SContainer::derived(list).m_Container.splice_after(SContainer::derived(list).m_Container.before_begin(), m_Container, itr);
+    void transfer(TSequenceContainer<TForwardList>& inList, const size_t inIndex) {
+        auto itr = mContainer.before_begin();
+        std::advance(itr, inIndex);
+        SContainer::derived(inList).mContainer.splice_after(SContainer::derived(inList).mContainer.before_begin(), mContainer, itr);
     }
 
     template <typename TOtherContainerType>
-    void append(const TSequenceContainer<TOtherContainerType>& otr) {
+    void append(const TSequenceContainer<TOtherContainerType>& inOtr) {
 #ifdef __cpp_lib_containers_ranges
-        m_Container.prepend_range(SContainer::getSubcontainer(otr));
+        mContainer.prepend_range(SContainer::getSubcontainer(inOtr));
 #else
-        m_Container.insert_after(m_Container.before_begin(),  SContainer::getSubcontainer(otr).begin(), SContainer::getSubcontainer(otr).end());
+        mContainer.insert_after(mContainer.before_begin(),  SContainer::getSubcontainer(inOtr).begin(), SContainer::getSubcontainer(inOtr).end());
 #endif
     }
 
@@ -280,11 +278,17 @@ protected:
 
     friend struct SContainer;
 
-    auto& getSubcontainer() { return m_Container; }
-    const auto& getSubcontainer() const { return m_Container; }
+    auto& getSubcontainer() { return mContainer; }
+    const auto& getSubcontainer() const { return mContainer; }
 
-    TSubcontainerType<> m_Container;
+    TSubcontainerType<> mContainer;
 };
+
+template <typename TType>
+template <typename ... TArgs> requires std::conjunction_v<std::is_constructible<TType, TArgs>...>
+TForwardList<TType>::TForwardList(TArgs&&... inArgs) {
+    (mContainer.emplace_front(std::forward<TArgs>(inArgs)), ...);
+}
 
 template <typename TType>
 struct TContainerTraits<TForwardList<TType>> {

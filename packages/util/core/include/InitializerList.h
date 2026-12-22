@@ -29,9 +29,9 @@ using TInitializerList = std::initializer_list<TType>;
 namespace Convert {
     template <class TType>
     requires Convert::is_convertible_v<std::string, TType>
-    constexpr std::string convert(const TInitializerList<TType>& list, Tag<std::string>) {
+    constexpr std::string convert(const TInitializerList<TType>& inList, Tag<std::string>) {
         std::string str;
-        for (const auto& obj : list)
+        for (const auto& obj : inList)
             str.append(Convert::to<std::string>(obj));
         return str;
     }
@@ -41,25 +41,25 @@ namespace Convert {
 #ifdef USING_CPPNS_IO_CORE
 // Initializer lists cannot be written to, but can be read from
 template <typename TType>
-CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TInitializerList<TType>& list) {
-    inArchive << list.size();
-    for (const auto& obj : list)
+CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TInitializerList<TType>& inList) {
+    inArchive << inList.size();
+    for (const auto& obj : inList)
         inArchive << obj;
     return inArchive;
 }
 
 // Initializer lists cannot be written to, but can be read from
 template <typename TType>
-CStringWriter& operator<<(CStringWriter& inArchive, const TInitializerList<TType>& list) {
-    for (const auto& obj : list)
+CStringWriter& operator<<(CStringWriter& inArchive, const TInitializerList<TType>& inList) {
+    for (const auto& obj : inList)
         inArchive << obj;
     return inArchive;
 }
 
 // Initializer lists cannot be written to, but can be read from
 template <typename TType>
-CTextWriter& operator<<(CTextWriter& inArchive, const TInitializerList<TType>& list) {
-    for (const auto& obj : list)
+CTextWriter& operator<<(CTextWriter& inArchive, const TInitializerList<TType>& inList) {
+    for (const auto& obj : inList)
         inArchive << obj;
     return inArchive;
 }

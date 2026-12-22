@@ -10,28 +10,28 @@ namespace Memory {
     public:
 
         Store() = default;
-        explicit Store(std::vector<std::byte> inBuffer) : buffer(std::move(inBuffer)) {}
+        explicit Store(std::vector<std::byte> inBuffer) : m_Buffer(std::move(inBuffer)) {}
 
-        [[nodiscard]] const std::vector<std::byte>& data() const { return buffer; }
+        [[nodiscard]] const std::vector<std::byte>& data() const { return m_Buffer; }
 
         virtual size_t read(void* outValue, const size_t inBytes) override {
-            const size_t available = buffer.size() - readPos;
+            const size_t available = m_Buffer.size() - m_ReadPos;
             const size_t actual = inBytes < available ? inBytes : available;
-            std::memcpy(outValue, buffer.data() + readPos, actual);
-            readPos += actual;
+            std::memcpy(outValue, m_Buffer.data() + m_ReadPos, actual);
+            m_ReadPos += actual;
             return actual;
         }
 
         virtual size_t write(const void* inValue, const size_t inBytes) override {
             const auto* bytes = static_cast<const std::byte*>(inValue);
-            buffer.insert(buffer.end(), bytes, bytes + inBytes);
+            m_Buffer.insert(m_Buffer.end(), bytes, bytes + inBytes);
             return inBytes;
         }
 
     private:
 
-        std::vector<std::byte> buffer;
-        size_t readPos = 0;
+        std::vector<std::byte> m_Buffer;
+        size_t m_ReadPos = 0;
     };
 }
 

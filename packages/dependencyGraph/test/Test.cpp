@@ -19,104 +19,104 @@ using namespace std::chrono;
 
 struct SObject {
 
-    SObject(const std::string& name): name(name) {}
+    SObject(const std::string& inName): mName(inName) {}
 
     void display() const {
-        print << name << EOL;
+        print << mName << EOL;
     }
 
-    std::string name;
+    std::string mName;
 };
 
 struct SResource {
-    size_t id = 0;
+    size_t mId = 0;
 
-    explicit SResource(const size_t inId): id(inId) {}
+    explicit SResource(const size_t inId): mId(inId) {}
 
-    friend CBinaryWriter& operator<<(CBinaryWriter& archive, const SResource& resource) {
-        archive << resource.id;
-        return archive;
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const SResource& inResource) {
+        inArchive << inResource.mId;
+        return inArchive;
     }
 
-    friend CStringWriter& operator<<(CStringWriter& archive, const SResource& resource) {
-        archive << resource.id;
-        return archive;
+    friend CStringWriter& operator<<(CStringWriter& inArchive, const SResource& inResource) {
+        inArchive << inResource.mId;
+        return inArchive;
     }
 
-    friend CTextWriter& operator<<(CTextWriter& archive, const SResource& resource) {
-        archive << resource.id;
-        return archive;
+    friend CTextWriter& operator<<(CTextWriter& inArchive, const SResource& inResource) {
+        inArchive << inResource.mId;
+        return inArchive;
     }
 };
 
 struct SBuffer : SResource {
     using SResource::SResource;
 
-    SBuffer(const std::string_view inName, const size_t id): SResource(id), name(inName) {}
+    SBuffer(const std::string_view inName, const size_t inId): SResource(inId), mName(inName) {}
 
-    std::string name;
+    std::string mName;
 };
 
 struct TestCommandBuffer {
 
     struct PassInfo {
-        std::string name;
-        size_t nodeId; // ID in the dependency graph
+        std::string mName;
+        size_t mNodeId; // ID in the dependency graph
     };
 
     struct ResourceLifetime {
-        TShared<SBuffer> buf;
-        bool externallyOwned = false; // skip automatic destruction
-        size_t firstPassIndex = SIZE_MAX; // pass where resource is first used
-        size_t lastPassIndex  = 0;        // pass where resource is last used
+        TShared<SBuffer> mBuf;
+        bool mExternallyOwned = false; // skip automatic destruction
+        size_t mFirstPassIndex = SIZE_MAX; // pass where resource is first used
+        size_t mLastPassIndex  = 0;        // pass where resource is last used
     };
 
-    void markExternal(const TShared<SBuffer>& buffer) {
-        if (!lifetimes.isValid(buffer->id)) {
-            lifetimes.push(buffer->id, ResourceLifetime{buffer, true});
+    void markExternal(const TShared<SBuffer>& inBuffer) {
+        if (!mLifetimes.isValid(inBuffer->mId)) {
+            mLifetimes.push(inBuffer->mId, ResourceLifetime{inBuffer, true});
             return;
         }
-        lifetimes.get(buffer->id).externallyOwned = true;
+        mLifetimes.get(inBuffer->mId).mExternallyOwned = true;
     }
 
-    void trackResource(const TShared<SBuffer>& buffer) {
-        if (!lifetimes.isValid(buffer->id)) {
-            lifetimes.push(buffer->id, ResourceLifetime{buffer});
+    void trackResource(const TShared<SBuffer>& inBuffer) {
+        if (!mLifetimes.isValid(inBuffer->mId)) {
+            mLifetimes.push(inBuffer->mId, ResourceLifetime{inBuffer});
         }
-        auto& [buf, ext, firstPassIndex, lastPassIndex] = lifetimes.get(buffer->id);
-        if (currentPassIndex < firstPassIndex) firstPassIndex = currentPassIndex;
-        if (currentPassIndex > firstPassIndex) lastPassIndex = currentPassIndex;
+        auto& [buf, ext, firstPassIndex, lastPassIndex] = mLifetimes.get(inBuffer->mId);
+        if (mCurrentPassIndex < firstPassIndex) firstPassIndex = mCurrentPassIndex;
+        if (mCurrentPassIndex > firstPassIndex) lastPassIndex = mCurrentPassIndex;
     }
 
-    void startNewPass(const std::string& string) {
-        currentPassIndex = dependencyGraph.addNode(TShared<SObject>(string));
-        passes.push({string, currentPassIndex});
-    }
-
-    // Read
-    void bindVertexBuffers(const TShared<SBuffer>& buffer) {
-        trackResource(buffer);
-        dependencyGraph.addRead(currentPassIndex, buffer.staticCast<SResource>());
+    void startNewPass(const std::string& inString) {
+        mCurrentPassIndex = mDependencyGraph.addNode(TShared<SObject>(inString));
+        mPasses.push({inString, mCurrentPassIndex});
     }
 
     // Read
-    void use(const TShared<SBuffer>& buffer) {
-        trackResource(buffer);
-        dependencyGraph.addRead(currentPassIndex, buffer.staticCast<SResource>());
+    void bindVertexBuffers(const TShared<SBuffer>& inBuffer) {
+        trackResource(inBuffer);
+        mDependencyGraph.addRead(mCurrentPassIndex, inBuffer.staticCast<SResource>());
+    }
+
+    // Read
+    void use(const TShared<SBuffer>& inBuffer) {
+        trackResource(inBuffer);
+        mDependencyGraph.addRead(mCurrentPassIndex, inBuffer.staticCast<SResource>());
     }
 
     // Write
-    void draw(const TShared<SBuffer>& buffer) {
-        trackResource(buffer);
-        dependencyGraph.addWrite(currentPassIndex, buffer.staticCast<SResource>());
+    void draw(const TShared<SBuffer>& inBuffer) {
+        trackResource(inBuffer);
+        mDependencyGraph.addWrite(mCurrentPassIndex, inBuffer.staticCast<SResource>());
     }
 
     // Read from one buffer, write to another
-    void copyBuffer(const TShared<SBuffer>& src, const TShared<SBuffer>& dst) {
-        trackResource(src);
-        trackResource(dst);
-        dependencyGraph.addRead(currentPassIndex, src.staticCast<SResource>());
-        dependencyGraph.addWrite(currentPassIndex, dst.staticCast<SResource>());
+    void copyBuffer(const TShared<SBuffer>& inSrc, const TShared<SBuffer>& inDst) {
+        trackResource(inSrc);
+        trackResource(inDst);
+        mDependencyGraph.addRead(mCurrentPassIndex, inSrc.staticCast<SResource>());
+        mDependencyGraph.addWrite(mCurrentPassIndex, inDst.staticCast<SResource>());
     }
 
     // After recording, infer destruction order from lifetimes
@@ -125,29 +125,29 @@ struct TestCommandBuffer {
         // Resources last used latest are destroyed first? No —
         // resources last used EARLIEST are destroyed first (they're done sooner)
         TVector<TPair<size_t, ResourceLifetime>> sorted;
-        for (auto& lifetime : lifetimes) {
-            if (lifetime.second().externallyOwned) continue;
+        for (auto& lifetime : mLifetimes) {
+            if (lifetime.second().mExternallyOwned) continue;
             sorted.push(lifetime);
         }
 
         sorted.sort([](const auto& fst, const auto& snd) {
-            return fst.second().lastPassIndex < snd.second().lastPassIndex; // earliest last-use first
+            return fst.second().mLastPassIndex < snd.second().mLastPassIndex; // earliest last-use first
         });
 
         TVector<TShared<SBuffer>> destructionOrder;
         for (auto& pair : sorted)
-            destructionOrder.push(pair.second().buf);
+            destructionOrder.push(pair.second().mBuf);
 
         return destructionOrder;
     }
 
-    TVector<PassInfo> passes;
+    TVector<PassInfo> mPasses;
 
-    TMap<size_t, ResourceLifetime> lifetimes;
+    TMap<size_t, ResourceLifetime> mLifetimes;
 
-    size_t currentPassIndex = 0;
+    size_t mCurrentPassIndex = 0;
 
-    mutable TRWDependencyGraph<TShared<SObject>, TShared<SResource>, TKahnTopologicalSort> dependencyGraph;
+    mutable TRWDependencyGraph<TShared<SObject>, TShared<SResource>, TKahnTopologicalSort> mDependencyGraph;
 };
 
 cppns_main() {
@@ -198,8 +198,8 @@ cppns_main() {
         const auto order = cmd.buildDestructionOrder();
 
         for (const auto& resource : order)
-            print << "Destroy resource " << resource->name << " after pass "
-                      << cmd.passes[cmd.lifetimes.get(resource->id).lastPassIndex].name << "\n";
+            print << "Destroy resource " << resource->mName << " after pass "
+                      << cmd.mPasses[cmd.mLifetimes.get(resource->mId).mLastPassIndex].mName << "\n";
 
         // We should be able to infer what resource we can destroy first, and what can be done in parallel (have multiple threads destruct or so)
         // A good way to do this is to construct another graph
@@ -255,7 +255,7 @@ cppns_main() {
         const auto order = graph.buildExecutionOrder();
 
         for (const auto& node : order) {
-            print << graph.getNode(node)->name << " -> ";
+            print << graph.getNode(node)->mName << " -> ";
         }
 #else
         const auto order = graph.buildExecutionOrder();

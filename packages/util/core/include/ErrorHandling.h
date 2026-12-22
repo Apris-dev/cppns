@@ -7,8 +7,8 @@
 
 namespace Error {
     template <typename TType>
-    concept Formattable = requires(std::formatter<std::remove_cvref_t<TType>, char> formatter, std::format_context& ctx, TType value) {
-        formatter.format(value, ctx);
+    concept Formattable = requires(std::formatter<std::remove_cvref_t<TType>, char> inFormatter, std::format_context& inCtx, TType inValue) {
+        inFormatter.format(inValue, inCtx);
     };
 }
 
@@ -60,11 +60,11 @@ namespace Assert {
             throw Error::Runtime("Assertion Failure", std::format("Assertion failed. Reason: {}", inMessage));
     }
 
-    static void NoError(const int error, const std::string_view inErrorName = "Error") {
-        if (error <= 0) return;
+    static void NoError(const int inError, const std::string_view inErrorName = "Error") {
+        if (inError <= 0) return;
 #if USING_MSVC
         char buffer[256];
-        strerror_s(buffer, sizeof(buffer), error);
+        strerror_s(buffer, sizeof(buffer), inError);
         const std::string msg = buffer;
 #else
         const std::string msg = std::strerror(error);

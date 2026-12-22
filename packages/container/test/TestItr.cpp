@@ -15,8 +15,8 @@
 #include "cppns/io/core/Printer.h"
 
 template <typename TContainerType>
-void func(const TSequenceContainer<TContainerType>& val) {
-    for (const auto& v : val) {
+void func(const TSequenceContainer<TContainerType>& inVal) {
+    for (const auto& v : inVal) {
         print << "Value is: " << v << EOL;
     }
 }

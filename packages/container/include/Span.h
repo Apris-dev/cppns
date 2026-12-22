@@ -51,13 +51,13 @@ struct TSpan {
 
     [[nodiscard]] decltype(auto) end() const { return m_Container.end(); }
 
-    [[nodiscard]] bool isValid(size_t index) const { return m_Container.isValid(index); }
+    [[nodiscard]] bool isValid(size_t inIndex) const { return m_Container.isValid(inIndex); }
 
     template <typename TOtherType>
-    [[nodiscard]] bool contains(const TOtherType& obj) const { return m_Container.contains(obj); }
+    [[nodiscard]] bool contains(const TOtherType& inObj) const { return m_Container.contains(inObj); }
 
     template <typename TOtherType>
-    [[nodiscard]] size_t find(const TOtherType& obj) const { return m_Container.find(obj); }
+    [[nodiscard]] size_t find(const TOtherType& inObj) const { return m_Container.find(inObj); }
 
 private:
 

@@ -12,14 +12,14 @@ struct SPrinter {
 
         print << "TestLIB Library Loaded!" << count << EOL;
         print << "TestLIB: gExecutablePath = " << gExecutablePath << EOL;
-        loaded = true;
+        mLoaded = true;
         addModule("TestLib");
     }
-    bool loaded = false;
+    bool mLoaded = false;
 };
 SPrinter gPrinter;
 
 void printHello() {
     print << "Hello World!" << EOL;
-    print << "loaded = " << (gPrinter.loaded ? "True" : "False") << EOL;
+    print << "loaded = " << (gPrinter.mLoaded ? "True" : "False") << EOL;
 }

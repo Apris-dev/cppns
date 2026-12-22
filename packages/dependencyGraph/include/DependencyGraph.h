@@ -19,13 +19,13 @@ struct TDependencyGraph {
 
     virtual ~TDependencyGraph() = default;
 
-    TType& getNode(size_t id) { return nodes[id]; }
-    const TType& getNode(size_t id) const { return nodes[id]; }
+    TType& getNode(size_t inId) { return mNodes[inId]; }
+    const TType& getNode(size_t inId) const { return mNodes[inId]; }
 
     template <typename... TArgs>
-    size_t addNode(TArgs&&... args) {
-        const size_t nodeId = nodes.size();
-        nodes.emplace_back(std::forward<TArgs>(args)...);
+    size_t addNode(TArgs&&... inArgs) {
+        const size_t nodeId = mNodes.size();
+        mNodes.emplace_back(std::forward<TArgs>(inArgs)...);
         return nodeId;
     }
 
@@ -36,19 +36,19 @@ struct TDependencyGraph {
 #endif
 protected:
 
-    std::vector<TType> nodes;
-    TTopologicalSorter sorter;
+    std::vector<TType> mNodes;
+    TTopologicalSorter mSorter;
 };
 
 // Has simple dependencies
 template <typename TType, typename TTopologicalSorter>
 struct TSimpleDependencyGraph : TDependencyGraph<TType, TTopologicalSorter> {
 
-    using TDependencyGraph<TType, TTopologicalSorter>::nodes;
-    using TDependencyGraph<TType, TTopologicalSorter>::sorter;
+    using TDependencyGraph<TType, TTopologicalSorter>::mNodes;
+    using TDependencyGraph<TType, TTopologicalSorter>::mSorter;
 
-    void addDependency(const size_t node, const size_t dependency) {
-        dependencies[node].push_back(dependency);
+    void addDependency(const size_t inNode, const size_t inDependency) {
+        m_Dependencies[inNode].push_back(inDependency);
     }
 
 #ifdef USING_CPPNS_CONTAINER
@@ -56,12 +56,12 @@ struct TSimpleDependencyGraph : TDependencyGraph<TType, TTopologicalSorter> {
 #else
     virtual std::vector<size_t> buildExecutionOrder() override {
 #endif
-        return sorter(nodes, dependencies);
+        return mSorter(mNodes, m_Dependencies);
     }
 
 private:
 
-    std::unordered_map<size_t, std::vector<size_t>> dependencies;
+    std::unordered_map<size_t, std::vector<size_t>> m_Dependencies;
 };
 
 // Read and Write dependencies
@@ -69,32 +69,32 @@ template <typename TType, typename TDependencyType, typename TTopologicalSorter>
 struct TRWDependencyGraph : TDependencyGraph<TType, TTopologicalSorter> {
 
     struct Access {
-        size_t node;
-        enum { READ, WRITE } type;
+        size_t mNode;
+        enum : uint8 { READ, WRITE } mType;
     };
 
-    using TDependencyGraph<TType, TTopologicalSorter>::nodes;
-    using TDependencyGraph<TType, TTopologicalSorter>::sorter;
+    using TDependencyGraph<TType, TTopologicalSorter>::mNodes;
+    using TDependencyGraph<TType, TTopologicalSorter>::mSorter;
 
-    void addRead(size_t node, const TDependencyType& dependency) {
+    void addRead(size_t inNode, const TDependencyType& inDependency) {
 #ifdef USING_CPPNS_IO_ARCHIVE
         CHashWriter writer;
-        writer << dependency;
-        dependencies[node].emplace_back(Access{writer.get(), Access::READ});
+        writer << inDependency;
+        mDependencies[inNode].emplace_back(Access{writer.get(), Access::READ});
 #else
         std::hash<TDependencyType> hashValue;
-        dependencies[node].emplace_back(Access{hashValue(dependency), Access::READ});
+        mDependencies[inNode].emplace_back(Access{hashValue(inDependency), Access::READ});
 #endif
     }
 
-    void addWrite(size_t node, const TDependencyType& dependency) {
+    void addWrite(size_t inNode, const TDependencyType& inDependency) {
 #ifdef USING_CPPNS_IO_ARCHIVE
         CHashWriter writer;
-        writer << dependency;
-        dependencies[node].emplace_back(Access{writer.get(), Access::WRITE});
+        writer << inDependency;
+        mDependencies[inNode].emplace_back(Access{writer.get(), Access::WRITE});
 #else
         std::hash<TDependencyType> hashValue;
-        dependencies[node].emplace_back(Access{hashValue(dependency), Access::WRITE});
+        mDependencies[inNode].emplace_back(Access{hashValue(inDependency), Access::WRITE});
 #endif
     }
 
@@ -106,43 +106,43 @@ struct TRWDependencyGraph : TDependencyGraph<TType, TTopologicalSorter> {
         std::unordered_map<size_t, std::vector<size_t>> outDependencies;
 
         struct ResourceState {
-            size_t lastWriter = SIZE_MAX;
-           std::unordered_set<size_t> lastReaders;
+            size_t mLastWriter = SIZE_MAX;
+           std::unordered_set<size_t> mLastReaders;
         };
 
         std::unordered_map<size_t, ResourceState> resourceStates;
 
-        for (const auto& [node, accesses] : dependencies) {
+        for (const auto& [node, accesses] : mDependencies) {
             for (const auto& access : accesses) {
-                ResourceState& currentResourceState = resourceStates[access.node];
+                ResourceState& currentResourceState = resourceStates[access.mNode];
 
-                switch (access.type) {
+                switch (access.mType) {
                 case Access::READ:
                     // RAW - When reading from a resource, the last one who wrote to it must run first
-                    if (currentResourceState.lastWriter != SIZE_MAX && currentResourceState.lastWriter != node)
-                        outDependencies[currentResourceState.lastWriter].emplace_back(node);
-                    currentResourceState.lastReaders.emplace(node);
+                    if (currentResourceState.mLastWriter != SIZE_MAX && currentResourceState.mLastWriter != node)
+                        outDependencies[currentResourceState.mLastWriter].emplace_back(node);
+                    currentResourceState.mLastReaders.emplace(node);
                     break;
                 case Access::WRITE:
                     // WAW - When writing to a resource, we must wait on the previous writer before writing to it
-                    if (currentResourceState.lastWriter != SIZE_MAX && currentResourceState.lastWriter != node)
-                        outDependencies[currentResourceState.lastWriter].emplace_back(node);
+                    if (currentResourceState.mLastWriter != SIZE_MAX && currentResourceState.mLastWriter != node)
+                        outDependencies[currentResourceState.mLastWriter].emplace_back(node);
                     // WAR - When writing to a resource, we must wait on the previous readers before writing to it, as to not change it while reading
-                    for (size_t reader : currentResourceState.lastReaders)
+                    for (size_t reader : currentResourceState.mLastReaders)
                         if (reader != node)
                             outDependencies[reader].emplace_back(node);
-                    currentResourceState.lastReaders.clear();
-                    currentResourceState.lastWriter = node;
+                    currentResourceState.mLastReaders.clear();
+                    currentResourceState.mLastWriter = node;
                     break;
                 default: break;
                 }
             }
         }
 
-        return sorter(nodes, outDependencies);
+        return mSorter(mNodes, outDependencies);
     }
 
-    std::unordered_map<size_t, std::vector<Access>> dependencies;
+    std::unordered_map<size_t, std::vector<Access>> mDependencies;
 };
 
 
@@ -151,17 +151,18 @@ struct TRWDependencyGraph : TDependencyGraph<TType, TTopologicalSorter> {
 struct TKahnTopologicalSort {
 
     template <typename TType>
-    std::vector<size_t> operator()(const std::vector<TType>& nodes, const std::unordered_map<size_t, std::vector<size_t>>& dependencies) const {
+    std::vector<size_t> operator()(const std::vector<TType>& inNodes, const std::unordered_map<size_t, std::vector<size_t>>& inDependencies) const {
         std::vector<int> inDegree;
 
         // Each node starts with 0 dependencies
-        for (size_t i = 0; i < nodes.size(); ++i)
+        inDegree.reserve(inNodes.size());
+        for (size_t i = 0; i < inNodes.size(); ++i)
             inDegree.push_back(0);
 
         // Add one whenever a node is a dependency, a node that nothing depends on will be 0
-        for (size_t i = 0; i < nodes.size(); ++i)
-            if (dependencies.find(i) != dependencies.end())
-                for (size_t to : dependencies.at(i))
+        for (size_t i = 0; i < inNodes.size(); ++i)
+            if (inDependencies.find(i) != inDependencies.end())
+                for (size_t to : inDependencies.at(i))
                     ++inDegree[to];
 
         // Each node that nothing depends on will be added to queue
@@ -179,8 +180,8 @@ struct TKahnTopologicalSort {
             order.push_back(id);
 
             // For each node that is no longer a dependent, add to the queue
-            if (dependencies.find(id) != dependencies.end()) {
-                for (auto& dependency : dependencies.at(id)) {
+            if (inDependencies.find(id) != inDependencies.end()) {
+                for (auto& dependency : inDependencies.at(id)) {
                     if (--inDegree[dependency] == 0) {
                         q.push(dependency);
                     }
@@ -188,7 +189,7 @@ struct TKahnTopologicalSort {
             }
         }
 
-        if (order.size() != nodes.size())
+        if (order.size() != inNodes.size())
             throw std::runtime_error("Cycle detected in dependency graph!");
 
         return order;

@@ -15,56 +15,56 @@ struct TStack : TSequenceContainer<TStack<TType>> {
 
     template <typename TOtherType = TType>
     requires std::is_copy_constructible_v<TOtherType>
-    TStack(TInitializerList<TType> init): m_Container(init) {}
+    TStack(TInitializerList<TType> inInit): mContainer(inInit) {}
 
     template <typename... TArgs>
     requires std::conjunction_v<std::is_constructible<TType, TArgs>...>
-    explicit TStack(TArgs&&... args) {
-        (m_Container.emplace_back(std::forward<TArgs>(args)), ...);
+    explicit TStack(TArgs&&... inArgs) {
+        (mContainer.emplace_back(std::forward<TArgs>(inArgs)), ...);
     }
     
-    TStack(const TSubcontainerType<>& otr): m_Container(otr) {}
+    TStack(const TSubcontainerType<>& inOtr): mContainer(inOtr) {}
 
     [[nodiscard]] size_t getSize() const {
-        return m_Container.size();
+        return mContainer.size();
     }
 
     [[nodiscard]] bool isEmpty() const {
-        return m_Container.empty();
+        return mContainer.empty();
     }
 
     [[nodiscard]] TType& top() {
-        return m_Container.back();
+        return mContainer.back();
     }
 
     [[nodiscard]] const TType& top() const {
-        return m_Container.back();
+        return mContainer.back();
     }
 
-    [[nodiscard]] typename Super::ConstIterator begin() const noexcept { return m_Container.begin(); }
+    [[nodiscard]] typename Super::ConstIterator begin() const noexcept { return mContainer.begin(); }
 
-    [[nodiscard]] typename Super::ConstIterator end() const noexcept { return m_Container.end(); }
+    [[nodiscard]] typename Super::ConstIterator end() const noexcept { return mContainer.end(); }
 
-    [[nodiscard]] bool isValid(size_t index) const {
-        return index < getSize();
+    [[nodiscard]] bool isValid(const size_t inIndex) const {
+        return inIndex < getSize();
     }
 
     template <typename TOtherType>
     requires sutil::is_equality_comparable_v<TType, TOtherType>
-    bool contains(const TOtherType& obj) const {
-        return CONTAINS(m_Container, obj);
+    bool contains(const TOtherType& inObj) const {
+        return CONTAINS(mContainer, inObj);
     }
 
     [[nodiscard]] bool contains(const std::function<bool(const TType&)>& inFunction) {
-        return CONTAINS_IF(m_Container, inFunction);
+        return CONTAINS_IF(mContainer, inFunction);
     }
 
     template <typename... TOtherType,
         std::enable_if_t<std::conjunction_v<sutil::is_equality_comparable<TType, TOtherType>...>, int> = 0
     >
-    [[nodiscard]] bool containsAll(const TOtherType&... obj) {
+    [[nodiscard]] bool containsAll(const TOtherType&... inObj) {
         bool res = true;
-        ((res &= CONTAINS(m_Container, obj)), ...);
+        ((res &= CONTAINS(mContainer, inObj)), ...);
         return res;
     }
 
@@ -73,16 +73,16 @@ struct TStack : TSequenceContainer<TStack<TType>> {
     >
     [[nodiscard]] bool containsAll(const TFunc&... inFunctions) {
         bool res = true;
-        ((res &= CONTAINS_IF(m_Container, inFunctions)), ...);
+        ((res &= CONTAINS_IF(mContainer, inFunctions)), ...);
         return res;
     }
 
     template <typename... TOtherType,
         std::enable_if_t<std::conjunction_v<sutil::is_equality_comparable<TType, TOtherType>...>, int> = 0
     >
-    [[nodiscard]] bool containsOne(const TOtherType&... obj) {
+    [[nodiscard]] bool containsOne(const TOtherType&... inObj) {
         bool res = false;
-        ((res |= CONTAINS(m_Container, obj)), ...);
+        ((res |= CONTAINS(mContainer, inObj)), ...);
         return res;
     }
 
@@ -91,27 +91,27 @@ struct TStack : TSequenceContainer<TStack<TType>> {
     >
     [[nodiscard]] bool containsOne(const TFunc&... inFunctions) {
         bool res = false;
-        ((res |= CONTAINS_IF(m_Container, inFunctions)), ...);
+        ((res |= CONTAINS_IF(mContainer, inFunctions)), ...);
         return res;
     }
 
     template <typename TOtherType>
     requires sutil::is_equality_comparable_v<TType, TOtherType>
-    size_t find(const TOtherType& obj) const {
-        return DISTANCE(m_Container, obj);
+    size_t find(const TOtherType& inObj) const {
+        return DISTANCE(mContainer, inObj);
     }
 
     size_t find(const std::function<bool(const TType&)>& inFunction) {
-        return DISTANCE_IF(m_Container, inFunction);
+        return DISTANCE_IF(mContainer, inFunction);
     }
 
     template <typename... TFunc,
         std::enable_if_t<std::conjunction_v<std::is_invocable_r<bool, TFunc, const TType&>...>, int> = 0
     >
     [[nodiscard]] size_t findFirst(const TFunc&... inFunctions) {
-        auto func = [&](const auto& obb) {
+        auto func = [&](const auto& inObj) {
             bool res = false;
-            ((res |= inFunctions(obb)), ...);
+            ((res |= inFunctions(inObj)), ...);
             return res;
         };
 
@@ -122,59 +122,59 @@ struct TStack : TSequenceContainer<TStack<TType>> {
         std::enable_if_t<std::conjunction_v<std::is_invocable_r<bool, TFunc, const TType&>...>, int> = 0
     >
     [[nodiscard]] size_t findLast(const TFunc&... inFunctions) {
-        auto func = [&](const auto& obb) {
+        auto func = [&](const auto& inObj) {
             bool res = false;
-            ((res |= inFunctions(obb)), ...);
+            ((res |= inFunctions(inObj)), ...);
             return res;
         };
 
-        return DISTANCE_LAST_IF(m_Container, func);
+        return DISTANCE_LAST_IF(mContainer, func);
     }
 
-    void resize(size_t amt)
+    void resize(size_t inAmt)
     requires std::is_default_constructible_v<TType> {
-        m_Container.resize(amt);
+        mContainer.resize(inAmt);
     }
 
-    void resize(const size_t amt, const std::function<TType(size_t)>& func) {
+    void resize(const size_t inAmt, const std::function<TType(size_t)>& inFunc) {
         const size_t previousSize = getSize();
-        for (size_t i = previousSize; i < amt; ++i) {
-            m_Container.emplace_back(std::forward<TType>(func(i)));
+        for (size_t i = previousSize; i < inAmt; ++i) {
+            mContainer.emplace_back(std::forward<TType>(inFunc(i)));
         }
     }
 
     TType& push()
     requires std::is_default_constructible_v<TType> {
-        m_Container.emplace_back();
+        mContainer.emplace_back();
         return top();
     }
 
-    size_t push(const TType& obj)
+    size_t push(const TType& inObj)
     requires std::is_copy_constructible_v<TType> {
-        m_Container.emplace_back(obj);
+        mContainer.emplace_back(inObj);
         return 0;
     }
 
-    size_t push(TType&& obj)
+    size_t push(TType&& inObj)
     requires std::is_move_constructible_v<TType> {
-        m_Container.emplace_back(std::move(obj));
+        mContainer.emplace_back(std::move(inObj));
         return 0;
     }
 
     void clear() {
-        m_Container.clear();
+        mContainer.clear();
     }
 
     void pop() {
-        m_Container.pop_back();
+        mContainer.pop_back();
     }
 
     template <typename TOtherContainerType>
-    void append(const TSequenceContainer<TOtherContainerType>& otr) {
+    void append(const TSequenceContainer<TOtherContainerType>& inOtr) {
 #ifdef __cpp_lib_containers_ranges
-        m_Container.append_range(SContainer::getSubcontainer(otr));
+        mContainer.append_range(SContainer::getSubcontainer(inOtr));
 #else
-        m_Container.insert(m_Container.end(), SContainer::getSubcontainer(otr).begin(), SContainer::getSubcontainer(otr).end());
+        mContainer.insert(mContainer.end(), SContainer::getSubcontainer(otr).begin(), SContainer::getSubcontainer(otr).end());
 #endif
     }
 
@@ -182,10 +182,10 @@ protected:
 
     friend struct SContainer;
 
-    auto& getSubcontainer() { return m_Container; }
-    const auto& getSubcontainer() const { return m_Container; }
+    auto& getSubcontainer() { return mContainer; }
+    const auto& getSubcontainer() const { return mContainer; }
 
-    TSubcontainerType<> m_Container;
+    TSubcontainerType<> mContainer;
 };
 
 template <typename TType>

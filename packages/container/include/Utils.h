@@ -6,13 +6,13 @@
 
 template <typename TType>
 struct TContainerHasher {
-    size_t operator()(const TType& p) const noexcept {
+    size_t operator()(const TType& inObj) const noexcept {
 #ifdef USING_CPPNS_IO_ARCHIVE
         CHashWriter writer;
-        writer << p;
+        writer << inObj;
         return writer.get();
 #else
-        return std::hash<TType>()(p);
+        return std::hash<TType>()(inObj);
 #endif
     }
 };

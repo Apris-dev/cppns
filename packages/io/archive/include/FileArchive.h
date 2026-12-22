@@ -43,63 +43,63 @@ namespace File {
         Handle(const Handle&) = delete;
         Handle& operator=(const Handle&) = delete;
 
-        [[nodiscard]] bool isEnd() const { return feof(mFile); }
+        virtual ~Handle() {
+            if (m_File)
+                fclose(m_File);
+        }
+
+        [[nodiscard]] bool isEnd() const { return feof(m_File); }
 
         [[nodiscard]] bool isEmpty() const { return getFileSize() == 0; }
 
         // Every read and write seeks to where it needs to be, so moving the file's position here doesn't matter
         [[nodiscard]] size_t getFileSize() const {
-            fseek(mFile, 0, SEEK_END);
-            Assert::FileOK(mFile);
-            return static_cast<size_t>(ftell(mFile));
+            fseek(m_File, 0, SEEK_END);
+            Assert::FileOK(m_File);
+            return static_cast<size_t>(ftell(m_File));
         }
 
     protected:
 
         // Modes are always binary, since binary acts the same on every platform.
-        Handle(const CPathArchive& inFilePath, const OpenType inMethod): filePath(inFilePath) {
+        Handle(const CPathArchive& inFilePath, const OpenType inMethod): m_FilePath(inFilePath) {
 
             switch (inMethod) {
             default:
             case OpenType::READ:
-                mFile = openFile("rb");
+                m_File = openFile("rb");
                 break;
             case OpenType::WRITE:
-                mFile = openFile("wb");
+                m_File = openFile("wb");
                 break;
             case OpenType::OVERWRITE:
-                mFile = openFile("wb+");
+                m_File = openFile("wb+");
                 break;
             case OpenType::APPEND:
-                mFile = openFile("rb+");
-                if (!mFile && errno == ENOENT)
-                    mFile = openFile("wb+");
+                m_File = openFile("rb+");
+                if (!m_File && errno == ENOENT)
+                    m_File = openFile("wb+");
                 break;
             }
 
-            if (!mFile)
-                throw Error::File::Open(filePath.get().array());
+            if (!m_File)
+                throw Error::File::Open(m_FilePath.get().array());
 
-            Assert::FileOK(mFile);
+            Assert::FileOK(m_File);
 
-        }
-
-        virtual ~Handle() {
-            if (mFile)
-                fclose(mFile);
         }
 
         size_t readAt(const size_t inOffset, void* outValue, const size_t inBytes) {
             moveTo(Operation::READ, inOffset);
-            const size_t bytesRead = fread(outValue, 1, inBytes, mFile);
-            Assert::FileOK(mFile);
+            const size_t bytesRead = fread(outValue, 1, inBytes, m_File);
+            Assert::FileOK(m_File);
             return bytesRead;
         }
 
         size_t writeAt(const size_t inOffset, const void* inValue, const size_t inBytes) {
             moveTo(Operation::WRITE, inOffset);
-            const size_t bytesWritten = fwrite(inValue, 1, inBytes, mFile);
-            Assert::FileOK(mFile);
+            const size_t bytesWritten = fwrite(inValue, 1, inBytes, m_File);
+            Assert::FileOK(m_File);
             return bytesWritten;
         }
 
@@ -114,25 +114,25 @@ namespace File {
         FILE* openFile(const char* inMode) const {
             FILE* file = nullptr;
 #if USING_MSVC
-            fopen_s(&file, filePath.get().array(), inMode);
+            fopen_s(&file, m_FilePath.get().array(), inMode);
 #else
-            file = fopen(filePath.get().array(), inMode);
+            file = fopen(m_FilePath.get().array(), inMode);
 #endif
             return file;
         }
 
         // Seeking flushes the file's buffer, so only seek when needed. C also requires a seek when switching between reading and writing
         void moveTo(const Operation inOperation, const size_t inOffset) {
-            if (inOperation != lastOperation || ftell(mFile) != static_cast<long>(inOffset)) {
-                fseek(mFile, static_cast<long>(inOffset), SEEK_SET);
-                Assert::FileOK(mFile);
+            if (inOperation != m_LastOperation || ftell(m_File) != static_cast<long>(inOffset)) {
+                fseek(m_File, static_cast<long>(inOffset), SEEK_SET);
+                Assert::FileOK(m_File);
             }
-            lastOperation = inOperation;
+            m_LastOperation = inOperation;
         }
 
-        CPathArchive filePath;
-        FILE* mFile = nullptr;
-        Operation lastOperation = Operation::NONE;
+        CPathArchive m_FilePath;
+        FILE* m_File = nullptr;
+        Operation m_LastOperation = Operation::NONE;
     };
 
     class Source : public virtual Handle, public CRandomSource {
@@ -148,8 +148,8 @@ namespace File {
         }
 
         virtual size_t read(void* outValue, const size_t inBytes) override {
-            const size_t bytesRead = readAt(readPosition, outValue, inBytes);
-            readPosition += bytesRead;
+            const size_t bytesRead = readAt(m_ReadPosition, outValue, inBytes);
+            m_ReadPosition += bytesRead;
             return bytesRead;
         }
 
@@ -160,7 +160,7 @@ namespace File {
     private:
 
         // The source's own position, for anything reading it without a position of its own
-        size_t readPosition = 0;
+        size_t m_ReadPosition = 0;
     };
 
     class Sink : public virtual Handle, public CRandomSink {
@@ -170,8 +170,8 @@ namespace File {
         explicit Sink(const CPathArchive& inFilePath): Handle(inFilePath, OpenType::WRITE) {}
 
         virtual size_t write(const void* inValue, const size_t inBytes) override {
-            const size_t bytesWritten = writeAt(writePosition, inValue, inBytes);
-            writePosition += bytesWritten;
+            const size_t bytesWritten = writeAt(m_WritePosition, inValue, inBytes);
+            m_WritePosition += bytesWritten;
             return bytesWritten;
         }
 
@@ -182,7 +182,7 @@ namespace File {
     private:
 
         // The sink's own position, for anything writing it without a position of its own
-        size_t writePosition = 0;
+        size_t m_WritePosition = 0;
     };
 
     // One open file for both, so whatever is written can be read back

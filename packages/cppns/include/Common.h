@@ -2,7 +2,7 @@
 
 #include "PlatformDefinition.h"
 
-#define _CPPNS_CONCAT(x, y) x##y
+#define _CPPNS_CONCAT(x, y) x##y // NOLINT
 #define CONCAT(x, y) _CPPNS_CONCAT(x, y)
 
 #if USING_MSVC

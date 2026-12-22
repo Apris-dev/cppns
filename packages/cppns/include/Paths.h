@@ -38,18 +38,18 @@
 
 // Use platform specific env functions to avoid warnings and keep thread safety
 namespace Path {
-    inline std::optional<std::string> getEnv(const char* name) {
+    inline std::optional<std::string> getEnv(const char* inName) {
 #if USING_MSVC
         char* buffer = nullptr;
         size_t size = 0;
-        if (_dupenv_s(&buffer, &size, name) != 0 || buffer == nullptr) {
+        if (_dupenv_s(&buffer, &size, inName) != 0 || buffer == nullptr) {
             return std::nullopt;
         }
         std::string value(buffer);
         free(buffer);
         return value;
 #else
-        const char* value = std::getenv(name);
+        const char* value = std::getenv(inName);
         if (value == nullptr) {
             return std::nullopt;
         }
@@ -57,26 +57,26 @@ namespace Path {
 #endif
     }
 
-    inline void setEnv(const char* name, const char* value) {
+    inline void setEnv(const char* inName, const char* inValue) {
 #if USING_WINDOWS
-        _putenv_s(name, value);
+        _putenv_s(inName, inValue);
 #else
-        setenv(name, value, 1);
+        setenv(inName, inValue, 1);
 #endif
     }
 
-    inline void clearEnv(const char* name) {
+    inline void clearEnv(const char* inName) {
 #if USING_WINDOWS
-        _putenv_s(CPPNS_EXECUTABLE_PATH_ENV, "");
+        _putenv_s(inName, "");
 #else
-        unsetenv(CPPNS_EXECUTABLE_PATH_ENV);
+        unsetenv(inName);
 #endif
     }
 }
 
 //inline std::string gTempPath = std::filesystem::temp_directory_path().string();
 
-inline std::string gExecutablePath = []() -> std::string {
+inline std::string gExecutablePath = []() -> std::string { // NOLINT
     std::string path;
 
     // Try to look for the executable path set by the bootstrapper, if it was set

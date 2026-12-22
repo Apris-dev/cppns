@@ -89,7 +89,7 @@ CheckOptions:
   # Parameters: inName for inputs, outName for outputs
   readability-identifier-naming.ParameterCase: CamelCase
   readability-identifier-naming.ParameterPrefix: in
-  readability-identifier-naming.ParameterIgnoredRegexp: '^out[A-Z][A-Za-z0-9]*$'
+  readability-identifier-naming.ParameterIgnoredRegexp: '^(out[A-Z][A-Za-z0-9]*|fst|snd|lhs|rhs|[a-z])$'
 
   # Macros: UPPER_CASE, apart from the project's keyword-like macros
   readability-identifier-naming.MacroDefinitionCase: UPPER_CASE

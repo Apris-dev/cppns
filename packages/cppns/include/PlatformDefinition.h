@@ -5,7 +5,7 @@
  * For example: path separators, line endings, and the size of 'long'
  */
 
-// TODO: support more than linux, windows, and macOS.  Would need help from outside to support mobile platforms and etc.
+// TODO: support more than Linux, Windows, and Mac.  Would need help from outside to support mobile platforms and etc.
 
 #ifdef _WIN32
     #define USING_WINDOWS 1
