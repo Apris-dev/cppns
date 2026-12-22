@@ -10,10 +10,13 @@ doesn't have to. You never change anything on GitHub and never edit tracked file
 
 ## The workflow
 
-`.github/workflows/cmake.yaml` ("Multiplatform CMake Run") runs every combination of C++20/C++23 with Linux GCC/Clang
-(x64, x86, arm64, arm), macOS Clang (x64, arm64), Windows MSVC (x64, x86, arm64) and MinGW x64. Jobs are named
-`c++<std>-<os>-<compiler>-<arch>-cmake-run`, and `All checks passed` fails whenever any of them does, so ignore it.
-Each job uploads its `LastTest.log` as an artifact named `c++<std>-<os>-<compiler>-<arch>-test-logs`.
+`.github/workflows/cmake.yaml` ("Multiplatform CMake Run") has two jobs. `build` runs Linux GCC/Clang (x64, x86, arm64,
+arm), Windows MSVC (x64, x86, arm64) and MinGW x64 on both C++20 and C++23, each at CPU level 1 and 3. `build-mac` runs
+macOS Clang (x64, arm64) on C++23 at level 1 only, because the macOS runners are limited. Level 3 is a real build and test
+run with the higher level's flags. Jobs are named `c++<std>-level<n>-<os>-<compiler>-<arch>-cmake-run`, and
+`All checks passed` fails whenever any of them does, so ignore it. Each job uploads its `LastTest.log` as an artifact
+named `c++<std>-level<n>-<os>-<compiler>-<arch>-test-logs`. A failure that shows up only at level 3 is a flags problem
+(or FMA changing a float result), one only at C++20 a standard problem, so compare the same platform's other jobs.
 
 ## Steps
 

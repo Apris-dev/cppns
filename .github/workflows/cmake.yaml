@@ -7,32 +7,30 @@ on:
     branches: [ main, dev ]
 
 jobs:
+  # Every platform but macOS, on both standards and at both CPU levels
   build:
-    name: c++${{ matrix.cxx_standard }}-${{ matrix.platform.name }}-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}-cmake-run
+    name: c++${{ matrix.cxx_standard }}-level${{ matrix.cpu_level }}-${{ matrix.platform.name }}-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}-cmake-run
     runs-on: ${{ matrix.platform.os }}
     strategy:
       fail-fast: false
       matrix:
-        # Run on the newest standard
-        cxx_standard: [23]
+        cxx_standard: [20, 23]
+        cpu_level: [1, 3]
 
         # See: https://github.com/actions/runner-images
         platform:
           # Linux (GCC, Clang)
           - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
           - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-26.04, compiler: clang }
-          - &gcc-x64 { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
-          - &clang-x64 { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-26.04, compiler: clang }
+          - { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
+          - { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-26.04, compiler: clang }
           - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-26.04-arm, compiler: gcc }
           - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-26.04-arm, compiler: clang }
           - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-26.04-arm, compiler: gcc }
           - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-26.04-arm, compiler: clang }
-          # Mac (Clang)
-          - { arch: x64, triplet: x64-osx, name: macos, os: macos-26-intel, compiler: clang }
-          - { arch: arm64, triplet: arm64-osx, name: macos, os: macos-26, compiler: clang }
           # Windows (MSVC, MinGW)
           - { arch: x86, triplet: x86-windows, name: windows, os: windows-2025, compiler: msvc }
-          - &msvc-x64 { arch: x64, triplet: x64-windows, name: windows, os: windows-2025, compiler: msvc }
+          - { arch: x64, triplet: x64-windows, name: windows, os: windows-2025, compiler: msvc }
           - { arch: x64, triplet: x64-mingw-dynamic, name: windows, os: windows-2025, compiler: mingw }
           #- { arch: arm, triplet: arm-windows, name: windows, os: windows-2025, compiler: msvc }
           - { arch: arm64, triplet: arm64-windows, name: windows, os: windows-2025, compiler: msvc }
@@ -95,52 +93,29 @@ jobs:
         uses: lukka/run-cmake@v10
         with:
           configurePreset: 'ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}', '-DCPPNS_CPU_LEVEL=1']"
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}', '-DCPPNS_CPU_LEVEL=${{ matrix.cpu_level }}']"
           buildPreset: 'ninja-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
           testPreset: 'test-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-
-        # Build with various CPU Levels
-      - name: CPU Level 2
-        if: ${{ !cancelled() && matrix.cxx_standard == 23 }}
-        uses: lukka/run-cmake@v10
-        with:
-          configurePreset: 'ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}', '-DCPPNS_CPU_LEVEL=2']"
-          buildPreset: 'ninja-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-          buildPresetAdditionalArgs: "['--target', 'cppns-pch-CpuLevelTest']"
-      - name: CPU Level 3
-        if: ${{ !cancelled() && matrix.cxx_standard == 23 }}
-        uses: lukka/run-cmake@v10
-        with:
-          configurePreset: 'ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}', '-DCPPNS_CPU_LEVEL=3']"
-          buildPreset: 'ninja-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-          buildPresetAdditionalArgs: "['--target', 'cppns-pch-CpuLevelTest']"
-      - name: CPU Level 4
-        if: ${{ !cancelled() && matrix.cxx_standard == 23 }}
-        uses: lukka/run-cmake@v10
-        with:
-          configurePreset: 'ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}', '-DCPPNS_CPU_LEVEL=4']"
-          buildPreset: 'ninja-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-          buildPresetAdditionalArgs: "['--target', 'cppns-pch-CpuLevelTest']"
 
         # Upload test logs to github as a workflow artifact
       - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: 'c++${{ matrix.cxx_standard }}-${{ matrix.platform.name }}-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}-test-logs'
+          name: 'c++${{ matrix.cxx_standard }}-level${{ matrix.cpu_level }}-${{ matrix.platform.name }}-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}-test-logs'
           path: '${{ github.workspace }}/bin/ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}/Testing/Temporary/LastTest.log'
-  build-previous:
-    name: c++${{ matrix.cxx_standard }}-${{ matrix.platform.name }}-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}-cmake-run
+  # Kept to a minimum, because the macOS runners are limited
+  build-mac:
+    name: c++${{ matrix.cxx_standard }}-level${{ matrix.cpu_level }}-${{ matrix.platform.name }}-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}-cmake-run
     runs-on: ${{ matrix.platform.os }}
     strategy:
       fail-fast: false
       matrix:
-        # Check older standards, but with only a few platforms
-        cxx_standard: [20]
-        platform: [ *gcc-x64, *clang-x64, *msvc-x64 ]
+        cxx_standard: [23]
+        cpu_level: [1]
+        platform:
+          - { arch: x64, triplet: x64-osx, name: macos, os: macos-26-intel, compiler: clang }
+          - { arch: arm64, triplet: arm64-osx, name: macos, os: macos-26, compiler: clang }
     env: *build-env
     steps: *build-steps
   all-checks-passed:
@@ -148,11 +123,11 @@ jobs:
     if: ${{ always() }}
     needs:
       - build
-      - build-previous
+      - build-mac
     runs-on: ubuntu-latest
     steps:
       - name: Check build results
-        if: ${{ needs.build.result != 'success' || needs.build-previous.result != 'success' }}
+        if: ${{ needs.build.result != 'success' || needs.build-mac.result != 'success' }}
         run: |
           echo "One or more CMake builds failed."
           exit 1

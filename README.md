@@ -68,7 +68,7 @@ cmake --preset <preset> -DCPPNS_CPU_LEVEL=3
 
 The level applies to every cppns target and everything that links one, since mixing levels in one binary is unsafe. Only the top level project's `CPU_LEVEL` is used.
 
-In code, `CPPNS_CPU_LEVEL` is the level, and macros like `HAS_SSE4_2`, `HAS_AVX2`, `HAS_AVX512` and `HAS_NEON` (all in `PlatformDefinition.h`) are 1 or 0 for the instruction sets the compiler may use. They follow the compiler flags, not the CPU the program runs on. Build the `cppns-pch-CpuLevelTest` target at each level to check that a level turns on what the table below says.
+In code, `CPPNS_CPU_LEVEL` is the level, and macros like `HAS_SSE4_2`, `HAS_AVX2`, `HAS_AVX512` and `HAS_NEON` (all in `PlatformDefinition.h`) are 1 or 0 for the instruction sets the compiler may use. They follow the compiler flags, not the CPU the program runs on. Every build also compiles the checks for levels 2 to 4 (the `cppns-pch-CpuLevelTest-2` to `-4` targets), which fail with the instruction set that is missing if a level doesn't turn on what the table below says.
 
 What each level enables:
 

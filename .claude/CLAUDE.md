@@ -61,9 +61,12 @@ Code that only works on the compiler in front of you is not done.
   `PlatformDefinition.h`, always 1 or 0). They mean the build was compiled with that instruction set enabled (see CPU
   Levels in `README.md`), not that the CPU has it. cl.exe defines no macro for most extensions, so those read 0 there.
   Gate intrinsics on them, with a portable fallback in the `#else`, as `fast_float.h` does. CMake passes the level in as
-  `CPPNS_CPU_LEVEL`, and `packages/cppns/test/CpuLevelTest.cpp` static_asserts that each level turns on what
-  `cpu.cmake` claims. CI only builds level 1, so check the others by building that one target (`cppns-pch-CpuLevelTest`)
-  with `-DCPPNS_CPU_LEVEL=2`, `3` and `4`. Level 4 only needs building, not running, on a CPU without AVX-512.
+  `CPPNS_CPU_LEVEL`, and `packages/cppns/test/CpuLevelChecks.h` static_asserts that each level turns on what `cpu.cmake`
+  claims. Every build compiles it once per level 2 to 4 as plain targets (`cppns-pch-CpuLevelTest-2` to `-4`, which can't
+  use the helpers or the pch, as those pass on the configured level's flags), and `cppns-pch-CpuLevelTest` checks the
+  configured level. Nothing runs at level 4, so it works on a CPU without AVX-512. In CI every platform but macOS builds
+  and tests on C++20 and C++23, each at level 1 and 3 (the `build` job). macOS runners are limited, so `build-mac` only
+  runs C++23 at level 1.
 - Use `constexpr_20` / `constexpr_23` for things that can only be `constexpr` on newer standards. Guard C++23-only
   library features with `USING_CXX23` so the C++20 CI jobs still build.
 

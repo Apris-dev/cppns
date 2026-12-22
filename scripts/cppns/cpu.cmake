@@ -131,6 +131,25 @@ function(_cppns_target_arch OUT_ARCH)
     set(${OUT_ARCH} "${ARCH}" PARENT_SCOPE)
 endfunction()
 
+# Gives a target a CPU level
+function(_cppns_add_cpu_level_to_target TARGET SCOPE LEVEL OUT_FLAGS)
+    # Code can read the level as CPPNS_CPU_LEVEL (PlatformDefinition.h), which is how the CPU level test knows what the
+    # flags below are supposed to turn on. It is set even when the level adds no flags, so the test checks that too.
+    target_compile_definitions(${TARGET} ${SCOPE} CPPNS_CPU_LEVEL=${LEVEL})
+
+    # Get the CPU flags for the target architecture and the current compiler
+    _cppns_target_arch(ARCH)
+    _cppns_cpu_level_flags(${LEVEL} "${ARCH}" FLAGS)
+
+    if (FLAGS)
+        # Other languages, like RC for Windows resources, reject these flags, so they only go to C and C++ style sources
+        list(JOIN FLAGS "$<SEMICOLON>" FLAGS_GENEX)
+        target_compile_options(${TARGET} ${SCOPE} "$<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:${FLAGS_GENEX}>")
+    endif ()
+
+    set(${OUT_FLAGS} "${FLAGS}" PARENT_SCOPE)
+endfunction()
+
 # Applies a CPU level to every target. SOURCE names where the level came from, for messages.
 function(_cppns_apply_cpu_level LEVEL SOURCE)
     if (NOT LEVEL MATCHES "^[1-4]$")
@@ -151,21 +170,11 @@ function(_cppns_apply_cpu_level LEVEL SOURCE)
 
     set_property(GLOBAL PROPERTY CPPNS_APPLIED_CPU_LEVEL ${LEVEL})
 
-    # Code can read the level as CPPNS_CPU_LEVEL (PlatformDefinition.h), which is how the CPU level test knows what the
-    # flags below are supposed to turn on. It is set even when the level adds no flags, so the test checks that too.
-    target_compile_definitions(cppns-cpu-level INTERFACE CPPNS_CPU_LEVEL=${LEVEL})
-
-    # Get the target architecture
+    # Every cppns target links this, so they all get the level
+    _cppns_add_cpu_level_to_target(cppns-cpu-level INTERFACE ${LEVEL} FLAGS)
     _cppns_target_arch(ARCH)
 
-    # Get the CPU flags for the current compiler
-    _cppns_cpu_level_flags(${LEVEL} "${ARCH}" FLAGS)
-
     if (FLAGS)
-        # Other languages, like RC for Windows resources, reject these flags, so they only go to C and C++ style sources
-        list(JOIN FLAGS "$<SEMICOLON>" FLAGS_GENEX)
-        target_compile_options(cppns-cpu-level INTERFACE "$<$<COMPILE_LANGUAGE:C,CXX,OBJC,OBJCXX>:${FLAGS_GENEX}>")
-
         # Add the flags to a string and print
         list(JOIN FLAGS " " FLAGS_TEXT)
         message(STATUS "cppns: CPU level ${LEVEL} on ${ARCH} from ${SOURCE}: ${FLAGS_TEXT}")

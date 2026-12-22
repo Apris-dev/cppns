@@ -67,7 +67,7 @@ namespace Assert {
         strerror_s(buffer, sizeof(buffer), inError);
         const std::string msg = buffer;
 #else
-        const std::string msg = std::strerror(error);
+        const std::string msg = std::strerror(inError);
 #endif
 
         throw Error::Runtime(inErrorName, msg);

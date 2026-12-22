@@ -625,7 +625,7 @@ struct CString {
 #ifdef __cpp_lib_containers_ranges
         mContainer.append_range(inOtr.mContainer);
 #else
-        mContainer.insert(mContainer.end(), otr.mContainer.begin(), otr.mContainer.end());
+        mContainer.insert(mContainer.end(), inOtr.mContainer.begin(), inOtr.mContainer.end());
 #endif
         UTF::removeInvalidUTF8(mContainer);
     }
@@ -813,7 +813,7 @@ public:
         return Convert::to<String::UTF8>(mContainer);
     }
 #else
-    String::Generic toUTF8() const {
+    [[nodiscard]] String::Generic toUTF8() const {
         return mContainer;
     }
 #endif

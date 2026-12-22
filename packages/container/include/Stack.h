@@ -174,7 +174,7 @@ struct TStack : TSequenceContainer<TStack<TType>> {
 #ifdef __cpp_lib_containers_ranges
         mContainer.append_range(SContainer::getSubcontainer(inOtr));
 #else
-        mContainer.insert(mContainer.end(), SContainer::getSubcontainer(otr).begin(), SContainer::getSubcontainer(otr).end());
+        mContainer.insert(mContainer.end(), SContainer::getSubcontainer(inOtr).begin(), SContainer::getSubcontainer(inOtr).end());
 #endif
     }
 
