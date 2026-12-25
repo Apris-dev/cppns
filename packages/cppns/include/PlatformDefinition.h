@@ -82,6 +82,10 @@
     #define USING_APPLE 0
 #endif
 
+#if !USING_WINDOWS && !USING_LINUX && !USING_APPLE
+    #error "Unsupported platform"
+#endif
+
 #ifndef USING_CLANG
     #define USING_CLANG 0
 #endif
@@ -120,6 +124,26 @@
 
 #ifndef USING_ARM
     #define USING_ARM 0
+#endif
+
+#if USING_WINDOWS
+    #define PATH_SEPARATOR '\\'
+    #define PATH_LIST_SEPARATOR ';'
+    #define LINE_ENDING "\r\n"
+    #define USING_LF 0
+    #define USING_CRLF 1
+#elif USING_LINUX
+    #define PATH_SEPARATOR '/'
+    #define PATH_LIST_SEPARATOR ':'
+    #define LINE_ENDING "\n"
+    #define USING_LF 1
+    #define USING_CRLF 0
+#elif USING_APPLE
+    #define PATH_SEPARATOR '/'
+    #define PATH_LIST_SEPARATOR ':'
+    #define LINE_ENDING "\n"
+    #define USING_LF 1
+    #define USING_CRLF 0
 #endif
 
 // Default to CPU LEVEL 1 if not specified

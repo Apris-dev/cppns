@@ -2,6 +2,16 @@ include_guard(GLOBAL)
 
 include(${CMAKE_CURRENT_LIST_DIR}/assert.cmake)
 
+# Sets OUT_SUPPORTED to whether the bootstrapper can work with this compiler and platform.
+function(_is_bootstrapper_supported OUT_SUPPORTED)
+    # MinGW doesn't export symbols from executables, so it can't be used there.
+    if (CMAKE_SYSTEM_NAME MATCHES "Windows" AND NOT CMAKE_CXX_COMPILER_ID MATCHES "MSVC")
+        set(${OUT_SUPPORTED} FALSE PARENT_SCOPE)
+    else ()
+        set(${OUT_SUPPORTED} TRUE PARENT_SCOPE)
+    endif ()
+endfunction()
+
 # Set target properties and other sorts of variables
 macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
     # Get cpp version from project and set target properties
@@ -51,7 +61,7 @@ macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
 
     # If config is using the predefined cmake 'Debug' type, add a definition USING_DEBUG
     target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE}
-            $<$<CONFIG:Debug>:USING_DEBUG>
+            $<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:USING_DEBUG>
     )
 
     # Get the top level source directory, can be used to determine the executable directory from a build environment
@@ -234,10 +244,13 @@ endfunction()
 
 function(_add_exec TARGET_NAME)
     # MinGW doesn't export symbols from executables even with ENABLE_EXPORTS set to ON, it is unsupported
-    if (USE_BOOTSTRAPPER)
+    is_bootstrapper_enabled(IS_BOOTSTRAPPER_ENABLED)
+    if (IS_BOOTSTRAPPER_ENABLED)
         project_message(STATUS "Bootstrapper is ENABLED" ${TARGET_NAME})
-        if (NOT CMAKE_CXX_COMPILER_ID MATCHES "MSVC" AND CMAKE_SYSTEM_NAME MATCHES "Windows")
-            project_message(WARNING "Cannot use Bootstrapper with MinGW, either use MSVC or disable the bootstrapper in the future")
+
+        _is_bootstrapper_supported(BOOTSTRAPPER_SUPPORTED)
+        if (NOT BOOTSTRAPPER_SUPPORTED)
+            project_message(WARNING "Bootstrapper is not supported with this platform and compiler, check _is_bootstrapper_supported for more information.")
         else ()
             # Create the bootstrapper for the executable
             configure_file(

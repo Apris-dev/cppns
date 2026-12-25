@@ -4,6 +4,8 @@
 #include <cerrno>
 #include <functional>
 
+#include "cppns/cppns/Env.h"
+
 #if defined(_WIN32)
     #include <windows.h>
     #include <libloaderapi.h>
@@ -130,7 +132,7 @@ static path getExecutablePathFromArgv0(const char* argv0) {
     }
 
     // argv[0] is a bare name, we have to search PATH to resolve it.
-    if (const auto pathEnv = Path::getEnv("PATH")) {
+    if (const auto pathEnv = Env::get("PATH")) {
         const string& pathList = *pathEnv;
         size_t start = 0;
         while (start <= pathList.size()) {
@@ -260,13 +262,13 @@ static mainfunc_t getMainFunc() {
 }
 
 int main(int argc, char** argv) {
-    cout << "-- Bootstrapper: Started" << endl;
+    wcout << "-- Bootstrapper: Started" << endl;
 
     const path executablePath = getExecutablePath(argv[0]);
 
     // Set the env var while loading modules
-    Path::setEnv(CPPNS_EXECUTABLE_PATH_ENV, executablePath.string().c_str());
-    cout << "-- Bootstrapper: Set " << CPPNS_EXECUTABLE_PATH_ENV << " for loading modules." << endl;
+    Env::set(CPPNS_EXECUTABLE_PATH_ENV, executablePath.string().c_str());
+    wcout << "-- Bootstrapper: Set " << CPPNS_EXECUTABLE_PATH_ENV << " for loading modules." << endl;
 
     forEachFileInPath(executablePath, [&](const path& inFileName) {
         if (inFileName.extension() == DYNAMIC_LIBRARY) {
@@ -283,8 +285,8 @@ int main(int argc, char** argv) {
     });
 
     // Clear the env var after loading modules to prevent it from leaking into any spawned processes
-    Path::clearEnv(CPPNS_EXECUTABLE_PATH_ENV);
-    cout << "-- Bootstrapper: Cleared " << CPPNS_EXECUTABLE_PATH_ENV << " before running main." << endl;
+    Env::clear(CPPNS_EXECUTABLE_PATH_ENV);
+    wcout << "-- Bootstrapper: Cleared " << CPPNS_EXECUTABLE_PATH_ENV << " before running main." << endl;
 
     const auto mainFunc = getMainFunc();
 
@@ -297,7 +299,7 @@ int main(int argc, char** argv) {
         throw;
     }
 
-    cout << "-- Bootstrapper: Program End Reached Successfully." << endl;
+    wcout << "-- Bootstrapper: Program End Reached Successfully." << endl;
 
     return 0;
 }

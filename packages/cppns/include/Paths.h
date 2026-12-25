@@ -1,78 +1,21 @@
 #pragma once
 
-#include <cstdlib>
-#include <optional>
 #include <string>
-#include <filesystem>
 #include <stdexcept>
 #include <vector>
 #include <iostream>
 
+#include "PlatformDefinition.h"
+#include "Env.h"
+
 #if USING_WINDOWS
-#include <windows.h>
-#include <libloaderapi.h>
-#define PATH_SEPARATOR '\\'
-#define PATH_LIST_SEPARATOR ';'
-#define LINE_ENDING "\r\n"
-#define USING_LF 0
-#define USING_CRLF 1
+    #include <windows.h>
+    #include <libloaderapi.h>
 #elif USING_LINUX
-#include <unistd.h>
-#define PATH_SEPARATOR '/'
-#define PATH_LIST_SEPARATOR ':'
-#define LINE_ENDING "\n"
-#define USING_LF 1
-#define USING_CRLF 0
+    #include <unistd.h>
 #elif USING_APPLE
-#include <mach-o/dyld.h>
-#define PATH_SEPARATOR '/'
-#define PATH_LIST_SEPARATOR ':'
-#define LINE_ENDING "\n"
-#define USING_LF 1
-#define USING_CRLF 0
+    #include <mach-o/dyld.h>
 #endif
-
-// The env var set by the bootstrapper to the executable's path
-// If not set, gExecutablePath will fallback to bare OS calls
-#define CPPNS_EXECUTABLE_PATH_ENV "CPPNS_EXECUTABLE_PATH"
-
-// Use platform specific env functions to avoid warnings and keep thread safety
-namespace Path {
-    inline std::optional<std::string> getEnv(const char* inName) {
-#if USING_MSVC
-        char* buffer = nullptr;
-        size_t size = 0;
-        if (_dupenv_s(&buffer, &size, inName) != 0 || buffer == nullptr) {
-            return std::nullopt;
-        }
-        std::string value(buffer);
-        free(buffer);
-        return value;
-#else
-        const char* value = std::getenv(inName);
-        if (value == nullptr) {
-            return std::nullopt;
-        }
-        return std::string(value);
-#endif
-    }
-
-    inline void setEnv(const char* inName, const char* inValue) {
-#if USING_WINDOWS
-        _putenv_s(inName, inValue);
-#else
-        setenv(inName, inValue, 1);
-#endif
-    }
-
-    inline void clearEnv(const char* inName) {
-#if USING_WINDOWS
-        _putenv_s(inName, "");
-#else
-        unsetenv(inName);
-#endif
-    }
-}
 
 //inline std::string gTempPath = std::filesystem::temp_directory_path().string();
 
@@ -80,7 +23,7 @@ inline std::string gExecutablePath = []() -> std::string { // NOLINT
     std::string path;
 
     // Try to look for the executable path set by the bootstrapper, if it was set
-    if (const auto envDir = Path::getEnv(CPPNS_EXECUTABLE_PATH_ENV); envDir.has_value() && !envDir->empty()) {
+    if (const auto envDir = Env::get(CPPNS_EXECUTABLE_PATH_ENV); envDir.has_value() && !envDir->empty()) {
         path = *envDir;
 
         if (path.back() != PATH_SEPARATOR) {

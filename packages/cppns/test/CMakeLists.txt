@@ -13,3 +13,12 @@ foreach (LEVEL IN ITEMS 2 3 4)
     target_compile_features(${LEVEL_TARGET} PRIVATE cxx_std_20)
     _cppns_add_cpu_level_to_target(${LEVEL_TARGET} PRIVATE ${LEVEL} LEVEL_FLAGS)
 endforeach ()
+
+# Test a plain C file with the cppns-pch
+add_package_test(CTest
+    CTest.c
+)
+
+target_compile_definitions(cppns-pch-CTest
+    INTERFACE C_EXTENSIONS=0
+)

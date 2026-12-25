@@ -4,7 +4,8 @@ include(${CMAKE_CURRENT_LIST_DIR}/util.cmake)
 
 function(_generate_forwarding_includes TARGET_NAME)
     # Dont generate forwarding includes if
-    if (NOT USE_FORWARDING_INCLUDES)
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (NOT ARE_FORWARDING_INCLUDES_ENABLED)
         return()
     endif ()
 
@@ -63,11 +64,18 @@ endfunction()
 
 # Makes cmake compile each header by itself to verify non-included headers compile
 function(_add_header_verification TARGET_NAME)
-    if (NOT CPPNS_VERIFY_HEADERS)
+    is_verifying_headers_enabled(IS_VERIFYING_HEADERS_ENABLED)
+    if (NOT IS_VERIFYING_HEADERS_ENABLED)
         return()
     endif ()
 
-    if (USE_FORWARDING_INCLUDES)
+    if (NOT CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+        project_message(WARNING "VERIFY_HEADERS requires cmake 3.24! Turn VERIFY_HEADERS off to suppress this warning.")
+        return()
+    endif ()
+
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (ARE_FORWARDING_INCLUDES_ENABLED)
         # Use the forwarding includes
         get_target_property(HEADER_FILES ${TARGET_NAME} FORWARDING_HEADERS)
         get_target_property(BASE_DIR ${TARGET_NAME} FORWARDING_INCLUDE_DIR)
@@ -156,7 +164,8 @@ function(add_interface_package TARGET_NAME)
     _add_header_verification(${PACKAGE_TARGET} ${ARGN})
 
     # Include Headers for this package
-    if (USE_FORWARDING_INCLUDES)
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (ARE_FORWARDING_INCLUDES_ENABLED)
         get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${PACKAGE_TARGET} FORWARDING_INCLUDE_DIR)
 
         target_include_directories(${PACKAGE_TARGET}
@@ -190,7 +199,8 @@ function(add_static_package TARGET_NAME)
     _add_header_verification(${PACKAGE_TARGET} ${ARGN})
 
     # Include Headers for this package
-    if (USE_FORWARDING_INCLUDES)
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (ARE_FORWARDING_INCLUDES_ENABLED)
         get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${PACKAGE_TARGET} FORWARDING_INCLUDE_DIR)
 
         target_include_directories(${PACKAGE_TARGET}
@@ -228,7 +238,8 @@ function(add_shared_package TARGET_NAME)
     _add_header_verification(${PACKAGE_TARGET} ${ARGN})
 
     # Include Headers for this package
-    if (USE_FORWARDING_INCLUDES)
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (ARE_FORWARDING_INCLUDES_ENABLED)
         get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${PACKAGE_TARGET} FORWARDING_INCLUDE_DIR)
 
         target_include_directories(${PACKAGE_TARGET}
@@ -255,7 +266,7 @@ function(add_project_precompiled_package)
     _ensure_not_package_scope("Precompiled Package ${TARGET_NAME} was created in the scope of another package!")
     _ensure_is_not_package(${TARGET_NAME} "Precompiled Package ${TARGET_NAME} already exists!")
 
-    _add_package_impl(${TARGET_NAME} INTERFACE)
+    _add_package_impl(${TARGET_NAME} INTERFACE ${ARGN})
 
     set_target_properties(${TARGET_NAME} PROPERTIES
             INTERFACE_INCLUDE_SCOPE "INTERFACE"
@@ -266,7 +277,22 @@ function(add_project_precompiled_package)
     # Set defaults for targets
     _set_target_defaults(${TARGET_NAME} INTERFACE)
 
-    target_precompile_headers(${TARGET_NAME} INTERFACE ${ARGN})
+    # Include Headers for this package
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (ARE_FORWARDING_INCLUDES_ENABLED)
+        get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${PACKAGE_TARGET} FORWARDING_INCLUDE_DIR)
+
+        target_include_directories(${PACKAGE_TARGET}
+                INTERFACE
+                "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
+        )
+    else ()
+        target_include_directories(${PACKAGE_TARGET}
+                INTERFACE
+                "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+        )
+    endif ()
+    #target_precompile_headers(${TARGET_NAME} INTERFACE ${ARGN})
 endfunction()
 
 # Create an executable for a package.
@@ -312,6 +338,8 @@ endfunction()
 # Quickly add an option with a message to a package
 function(package_option OPTION_NAME OPTION_DESCRIPTION OPTION_DEFAULT)
     _ensure_package_scope("Attempted to create a package option while not in the scope of a package!")
+
+    get_package_scope(PACKAGE_NAME)
 
     option(${OPTION_NAME} ${OPTION_DESCRIPTION} ${OPTION_DEFAULT})
 

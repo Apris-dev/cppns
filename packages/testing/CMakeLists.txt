@@ -1,4 +1,5 @@
-if (${USE_BOOTSTRAPPER})
+is_bootstrapper_enabled(IS_BOOTSTRAPPER_ENABLED)
+if (IS_BOOTSTRAPPER_ENABLED)
     add_shared_package(TestTrueMain
             TestTrueMain.h
             TestTrueMain.cpp

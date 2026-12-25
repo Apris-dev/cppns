@@ -5,7 +5,8 @@ include(${CMAKE_CURRENT_LIST_DIR}/link.cmake)
 
 # Removes forwarding headers an earlier configure wrote that this one didn't, like ones from renamed sources or removed packages.
 function(prune_forwarding_includes)
-    if (NOT USE_FORWARDING_INCLUDES)
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (NOT ARE_FORWARDING_INCLUDES_ENABLED)
         return()
     endif ()
 
@@ -40,7 +41,7 @@ function(_add_package_test_directory PACKAGE)
     set_package_scope("${PREVIOUS_PACKAGE}")
 endfunction()
 
-# define_project(<name> <package subdirectory> [CPU_LEVEL <1-4>])
+# define_project(<name> <package subdirectory> [CPU_LEVEL <1-4>] [FORWARDING_INCLUDES <ON|OFF>] [BOOTSTRAPPER <ON|OFF>])
 macro(define_project
         PROJECT_NAME
         PACKAGE_SUBDIRECTORY
@@ -50,7 +51,7 @@ macro(define_project
     # Set the project of the current scope
     set_project_scope(${PROJECT_NAME})
 
-    cmake_parse_arguments(_DEFINE_PROJECT "" "CPU_LEVEL" "" ${ARGN})
+    cmake_parse_arguments(_DEFINE_PROJECT "" "CPU_LEVEL;FORWARDING_INCLUDES;BOOTSTRAPPER" "" ${ARGN})
     if (_DEFINE_PROJECT_UNPARSED_ARGUMENTS)
         project_message(FATAL_ERROR "Unexpected arguments to define_project: ${_DEFINE_PROJECT_UNPARSED_ARGUMENTS}")
     endif ()
@@ -69,6 +70,28 @@ macro(define_project
         endif ()
     endif ()
 
+    if (DEFINED _DEFINE_PROJECT_FORWARDING_INCLUDES)
+        if (_DEFINE_PROJECT_FORWARDING_INCLUDES)
+            project_message(STATUS "Forwarding includes are ENABLED!")
+        else ()
+            project_message(STATUS "Forwarding includes are DISABLED!")
+        endif ()
+    else ()
+        project_message(STATUS "No Forwarding include preference specified, default ENABLED!")
+        set(_DEFINE_PROJECT_FORWARDING_INCLUDES ON)
+    endif ()
+
+    if (DEFINED _DEFINE_PROJECT_BOOTSTRAPPER)
+        if (_DEFINE_PROJECT_BOOTSTRAPPER)
+            project_message(STATUS "Boostrapper is ENABLED!")
+        else ()
+            project_message(STATUS "Bootstrapper is DISABLED!")
+        endif ()
+    else ()
+        project_message(STATUS "No Bootstrapper preference specified, default DISABLED!")
+        set(_DEFINE_PROJECT_BOOTSTRAPPER OFF)
+    endif ()
+
     # If CXX Standard is not defined, fallback to c++20
     if(NOT CMAKE_CXX_STANDARD)
         set(CMAKE_CXX_STANDARD 20)
@@ -77,16 +100,17 @@ macro(define_project
 
     project_message(STATUS "Using CXX version ${CMAKE_CXX_STANDARD}")
 
-    string(TOUPPER ${PROJECT_NAME} PROJECT_NAME_UPPER)
+    string(REPLACE "-" "_" MACRO_NAME ${PROJECT_NAME})
+    string(TOUPPER ${MACRO_NAME} MACRO_NAME)
 
     # If cross compiling but not emulating, you cannot test
     if (CMAKE_CROSSCOMPILING AND NOT CMAKE_CROSSCOMPILING_EMULATOR)
-        option(${PROJECT_NAME_UPPER}_TEST "Enable testing ${PROJECT_NAME} features" OFF)
+        option(${MACRO_NAME}_TEST "Enable testing ${PROJECT_NAME} features" OFF)
     else ()
-        option(${PROJECT_NAME_UPPER}_TEST "Enable testing ${PROJECT_NAME} features" ${PROJECT_IS_TOP_LEVEL})
+        option(${MACRO_NAME}_TEST "Enable testing ${PROJECT_NAME} features" ${PROJECT_IS_TOP_LEVEL})
     endif ()
 
-    if(${PROJECT_NAME_UPPER}_TEST)
+    if(${MACRO_NAME}_TEST)
         project_message(STATUS "Enabled Testing")
         enable_testing()
     endif()
@@ -101,7 +125,8 @@ macro(define_project
             CXX_STANDARD_REQUIRED ON
             PACKAGES ""
             TESTS ""
-            TESTING ${${PROJECT_NAME_UPPER}_TEST}
+            TESTING ${${MACRO_NAME}_TEST}
+            FORWARDING_INCLUDES ${_DEFINE_PROJECT_FORWARDING_INCLUDES}
     )
 
     # Create empty library to link with children
@@ -118,6 +143,13 @@ macro(define_project
     project_message(STATUS "Compiling for ${CMAKE_SYSTEM_PROCESSOR} on host ${CMAKE_HOST_SYSTEM_PROCESSOR}")
     project_message(STATUS "Is Cross-Compiling: ${CMAKE_CROSSCOMPILING}")
 
+    # Project Options
+
+    option(${MACRO_NAME}_USE_BOOTSTRAPPER "Gives package executables the ability to dynamically load all dlls before launching" ${_DEFINE_PROJECT_BOOTSTRAPPER})
+    option(${MACRO_NAME}_VERIFY_HEADERS "Compile every package header on its own, which also gives IDEs a compile command for each one" OFF)
+
+    # Compile Options
+
     add_compile_options("$<$<C_COMPILER_ID:MSVC>:/utf-8>")
     add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
 
@@ -125,7 +157,7 @@ macro(define_project
     # for (e.g. std::format_args through std::vformat). Everything is built with the same compiler, so it is just noise.
     add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wno-psabi>")
 
-    if(USE_FORWARDING_INCLUDES)
+    if(_DEFINE_PROJECT_FORWARDING_INCLUDES)
         project_message(STATUS "Forwarding Includes are ENABLED on project ${PROJECT_NAME}")
     endif()
 
@@ -138,7 +170,7 @@ macro(define_project
 
     # Enable testing for each package if requested
     # We do this after creating the packages so the tests dont need to be ordered
-    if (${PROJECT_NAME_UPPER}_TEST)
+    if (${MACRO_NAME}_TEST)
         foreach(PACKAGE IN LISTS PROJECT_PACKAGES)
             _add_package_test_directory(${PACKAGE})
         endforeach ()
@@ -151,3 +183,24 @@ macro(define_project
     # Everything is added now, so any forwarding header that wasn't written this time is stale
     prune_forwarding_includes()
 endmacro()
+
+function(are_forwarding_includes_enabled OUT_IS_ENABLED)
+    get_project_scope(PROJECT)
+    get_target_property(ENABLED ${PROJECT}-settings FORWARDING_INCLUDES)
+    set(${OUT_IS_ENABLED} ${ENABLED} PARENT_SCOPE)
+endfunction()
+
+macro(_get_project_option OPTION_NAME OUT_IS_ENABLED)
+    get_project_scope(PROJECT_NAME)
+    string(REPLACE "-" "_" MACRO_NAME ${PROJECT_NAME})
+    string(TOUPPER ${MACRO_NAME} MACRO_NAME)
+    set(${OUT_IS_ENABLED} "${${MACRO_NAME}_${OPTION_NAME}}" PARENT_SCOPE)
+endmacro()
+
+function(is_bootstrapper_enabled OUT_IS_ENABLED)
+    _get_project_option(USE_BOOTSTRAPPER ${OUT_IS_ENABLED})
+endfunction()
+
+function(is_verifying_headers_enabled OUT_IS_ENABLED)
+    _get_project_option(VERIFY_HEADERS ${OUT_IS_ENABLED})
+endfunction()
