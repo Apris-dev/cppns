@@ -280,14 +280,14 @@ function(add_project_precompiled_package)
     # Include Headers for this package
     are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
     if (ARE_FORWARDING_INCLUDES_ENABLED)
-        get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${PACKAGE_TARGET} FORWARDING_INCLUDE_DIR)
+        get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${TARGET_NAME} FORWARDING_INCLUDE_DIR)
 
-        target_include_directories(${PACKAGE_TARGET}
+        target_include_directories(${TARGET_NAME}
                 INTERFACE
                 "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
         )
     else ()
-        target_include_directories(${PACKAGE_TARGET}
+        target_include_directories(${TARGET_NAME}
                 INTERFACE
                 "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
         )
