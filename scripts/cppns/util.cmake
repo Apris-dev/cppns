@@ -75,18 +75,6 @@ macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
 
     # Get the top level binary directory, can be used to determine the where the binary is and where the source is.
     target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} DEBUG_BINARY_ROOT_DIR="${DEBUG_BINARY_ROOT_DIR}")
-
-    if (CMAKE_CROSSCOMPILING)
-        target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} IS_CROSSCOMPILING=1)
-    else ()
-        target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} IS_CROSSCOMPILING=0)
-    endif ()
-
-    if (DEFINED CMAKE_CROSSCOMPILING_EMULATOR)
-        target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} IS_EMULATED=1)
-    else ()
-        target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} IS_EMULATED=0)
-    endif ()
 endmacro()
 
 function(_resolve_target OUT_TARGET)
