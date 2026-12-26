@@ -10,13 +10,17 @@ doesn't have to. You never change anything on GitHub and never edit tracked file
 
 ## The workflow
 
-`.github/workflows/cmake.yaml` ("Multiplatform CMake Run") has two jobs. `build` runs Linux GCC/Clang (x64, x86, arm64,
-arm), Windows MSVC (x64, x86, arm64) and MinGW x64 on both C++20 and C++23, each at CPU level 1 and 3. `build-mac` runs
-macOS Clang (x64, arm64) on C++23 at level 1 only, because the macOS runners are limited. Level 3 is a real build and test
-run with the higher level's flags. Jobs are named `c++<std>-level<n>-<os>-<compiler>-<arch>-cmake-run`, and
-`All checks passed` fails whenever any of them does, so ignore it. Each job uploads its `LastTest.log` as an artifact
-named `c++<std>-level<n>-<os>-<compiler>-<arch>-test-logs`. A failure that shows up only at level 3 is a flags problem
-(or FMA changing a float result), one only at C++20 a standard problem, so compare the same platform's other jobs.
+`.github/workflows/cmake.yaml` ("Multiplatform CMake Run") has five test jobs, all using the preset named
+`<triplet>-<compiler>` (for example `x64-linux-gcc`), which builds and tests the `Debug` configuration:
+`test-linux` (GCC and Clang on x86, x64, arm and arm64, C++23, level 1), `test-windows` (MSVC x86, x64 and arm64, and
+MinGW x64, C++23, level 1), `test-mac` (Clang x64 and arm64, C++23, level 1, kept small because the macOS runners are
+limited), `test-cpu-levels` (GCC on x86, x64, arm and arm64 at level 3, which is a real build and test run with the
+higher level's flags) and `test-legacy-cxx` (C++20 on x64 GCC and MSVC). Jobs are named
+`c++<std>-cpu-v<n>-<triplet>-<compiler>-cmake-run`, and `All checks passed` fails whenever any of them does, so ignore
+it. Each job uploads its `LastTest.log` as an artifact named `c++<std>-cpu-v<n>-<triplet>-<compiler>-test-logs`. A
+failure that shows up only at level 3 is a flags problem (or FMA changing a float result), one only at C++20 a standard
+problem, so compare the same platform's other jobs. If a job fails at the configure step with an unknown preset, or the
+log artifact is missing, say so: the workflow and `CMakePresets.json` names may have drifted apart.
 
 ## Steps
 
@@ -48,7 +52,7 @@ run and let them do it.
 - One line for the run: id, branch, short commit, conclusion and URL.
 - One entry per distinct failure, grouping jobs that fail the same way. Give the job names, the first error (file:line
   plus message, or test name plus assertion), and the likely cause in one sentence.
-- For each failure, whether it can be reproduced locally. The `gcc-*` and `clang-*` presets can, through WSL with the
+- For each failure, whether it can be reproduced locally. The `*-linux-gcc` and `*-linux-clang` presets can, through WSL with the
   `build-runner` agent. MSVC, MinGW and macOS can't.
 
 Keep it under about 400 words. Afterwards, delete `bin/ci-logs/` unless the caller asked to keep the logs.

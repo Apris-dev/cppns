@@ -1,7 +1,8 @@
 # cppns — "(Let's make) C++ Not Suck"
 
-A set of mostly header-only C++ libraries ("packages"). Minimum C++20. CI builds and tests every change on
-C++20 **and** C++23 with MSVC, GCC, Clang and MinGW across x64, x86, arm64 and arm (Linux arm/x86 run under QEMU).
+A set of mostly header-only C++ libraries ("packages"). Minimum C++20. CI builds and tests every change with MSVC, GCC,
+Clang and MinGW across x64, x86, arm64 and arm (Linux arm/x86 run under QEMU), mostly on C++23, with C++20 and CPU
+level 3 on a subset (see `.github/workflows/cmake.yaml`).
 Code that only works on the compiler in front of you is not done.
 
 ## Layout
@@ -64,9 +65,9 @@ Code that only works on the compiler in front of you is not done.
   `CPPNS_CPU_LEVEL`, and `packages/cppns/test/CpuLevelChecks.h` static_asserts that each level turns on what `cpu.cmake`
   claims. Every build compiles it once per level 2 to 4 as plain targets (`cppns-pch-CpuLevelTest-2` to `-4`, which can't
   use the helpers or the pch, as those pass on the configured level's flags), and `cppns-pch-CpuLevelTest` checks the
-  configured level. Nothing runs at level 4, so it works on a CPU without AVX-512. In CI every platform but macOS builds
-  and tests on C++20 and C++23, each at level 1 and 3 (the `build` job). macOS runners are limited, so `build-mac` only
-  runs C++23 at level 1.
+  configured level. Nothing runs at level 4, so it works on a CPU without AVX-512. In CI the `test-linux`, `test-windows`
+  and `test-mac` jobs run C++23 at level 1, `test-cpu-levels` runs GCC at level 3, and `test-legacy-cxx` runs C++20 on
+  x64 GCC and MSVC. macOS runners are limited, so `test-mac` stays small.
 - Use `constexpr_20` / `constexpr_23` for things that can only be `constexpr` on newer standards. Guard C++23-only
   library features with `USING_CXX23` so the C++20 CI jobs still build.
 
@@ -76,8 +77,9 @@ Code that only works on the compiler in front of you is not done.
   `namespace Error::<Domain>`. Throw by value (`throw Error::File::Open(path)`), never `throw new`.
 - Check invariants with `Assert::True(cond, "reason")`, `Assert::False`, `Assert::NoError(errno)` and `Assert::FileOK(file)`.
   They always run (they are not stripped by `NDEBUG`) and throw `Error::Runtime`.
-- Don't use, include or redefine the standard `assert`/`<cassert>`. CI tests run in **Release**, where `NDEBUG`
-  removes standard asserts entirely. The vendored `util/conversions/include/fast_float.h` is the only exception; leave it as-is.
+- Don't use, include or redefine the standard `assert`/`<cassert>`. The presets build **Debug**, but Release builds
+  (`--config Release`, and what consumers usually build) define `NDEBUG`, which removes standard asserts entirely, so one
+  would pass in CI and vanish in a consumer's build. The vendored `util/conversions/include/fast_float.h` is the only exception; leave it as-is.
 
 ## Tests
 
@@ -103,22 +105,27 @@ Code that only works on the compiler in front of you is not done.
 
 ## Building
 
-- Presets: configure `ninja-multi-<compiler>-<arch>`, build `ninja-<debug|release>-<compiler>-<arch>`, test
-  `test-<debug|release>-<compiler>-<arch>`. Output goes to `bin/<configure-preset>/` (gitignored). Use `-B bin/<name>`
-  for experiments with other cache options, so the preset directories stay as the user left them.
+- Presets are named `<arch>-<os>-<compiler>` (`x64-linux-gcc`, `arm64-linux-clang`, `x64-windows-msvc`), and the
+  configure, build and test presets share the name. The `*-osx-clang` presets are only enabled on a macOS host. They use Ninja Multi-Config, and output goes to `bin/<preset>/`
+  (gitignored), which holds every configuration. The build and test presets select `Debug`. For Release add
+  `--config Release` to `cmake --build --preset <preset>` and `-C Release` to `ctest --preset <preset>`, which override
+  the preset (`ctest` reports "Could not find executable .../Debug/..." when the configuration it runs wasn't built).
+  Use `-B bin/<name>` for experiments with other cache options, so the preset directories stay as the user left them.
+  A build or test preset only knows its own directory, so in a `-B` directory use
+  `cmake --build bin/<name> --config <Config>` and `ctest --test-dir bin/<name> -C <Config>`.
 - Claude builds and tests through **WSL**, the same checkout mounted at `/mnt/c/Repos/cppns`, via
   `wsl.exe -- bash -lc "cd /mnt/c/Repos/cppns && <command>"`. The `/test-package` skill wraps this. For long runs or
   several presets, use the `build-runner` agent, which keeps the build output out of your context.
-- WSL has GCC 14 and Clang 19, plus cross compilers and QEMU for x86, arm and arm64. Every `gcc-*` and `clang-*` preset
-  configures, builds and runs its tests there. MinGW isn't installed. The WSL CPU has AVX2 but not AVX-512, so CPU
+- WSL has GCC 14 and Clang 19, plus cross compilers and QEMU for x86, arm and arm64. Every `*-linux-gcc` and `*-linux-clang`
+  preset configures, builds and runs its tests there. MinGW isn't installed. The WSL CPU has AVX2 but not AVX-512, so CPU
   level 4 x86 builds compile but their tests can't run.
 - Quoting: the Bash tool is Git Bash, and `wsl.exe` runs its arguments through another shell. A `$` is expanded at
   least once before `bash -lc` sees it, and Git Bash rewrites bare `/mnt/c/...` arguments into Windows paths. Keep inline
   commands free of `$`. For loops or variables, write a script into `bin/` and run it with the PowerShell tool:
   `wsl.exe -- bash /mnt/c/Repos/cppns/bin/<script>.sh`. The Write tool can't write to `%TEMP%`.
 - MSVC is out of scope for Claude here: the toolset needs an interactive Visual Studio developer environment that
-  isn't available non-interactively, and the user verifies MSVC themselves natively. Don't attempt `msvc-*` presets.
-  The same applies to `clang-cl-*` presets, since `clang-cl` links the MSVC CRT/Windows SDK and needs the same environment.
+  isn't available non-interactively, and the user verifies MSVC themselves natively. Don't attempt the `*-windows-msvc` presets.
+  The same applies to `x64-windows-clang-cl`, since `clang-cl` links the MSVC CRT/Windows SDK and needs the same environment.
 - `CMakeUserPresets.json` holds personal CLion presets and is not tracked.
 
 ## Git

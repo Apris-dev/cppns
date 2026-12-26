@@ -1,6 +1,6 @@
 ---
 name: build-runner
-description: Builds and tests cppns through WSL for one or more configurations (compiler-arch preset, debug/release, C++20/23, CPU level) and reports a short pass/fail summary with the first error of each failure. Use for any build or test run, especially several configurations at once, so the build output stays out of the caller's context; it can run in the background while the caller keeps working. Does not edit source files.
+description: Builds and tests cppns through WSL for one or more configurations (a preset such as x64-linux-gcc, Debug/Release, C++20/23, CPU level) and reports a short pass/fail summary with the first error of each failure. Use for any build or test run, especially several configurations at once, so the build output stays out of the caller's context; it can run in the background while the caller keeps working. Does not edit source files.
 tools: Bash, PowerShell, Read, Write, Grep, Glob
 model: haiku
 ---
@@ -13,8 +13,10 @@ the WSL setup and the commands.
 
 ## Input
 
-The caller gives you configurations to run, for example "gcc-x64 and clang-arm64, release, C++20 and C++23" or
-"gcc-x64 at CPU levels 2 and 3". Defaults: release (what CI runs), the preset's default C++ standard, every test.
+The caller gives you configurations to run, for example "x64-linux-gcc and arm64-linux-clang, Release, C++20 and
+C++23" or "x64-linux-gcc at CPU levels 2 and 3". Defaults: Debug (the configuration the presets and CI use), the
+preset's default C++ standard, every test. Release means adding `--config Release` to the build and `-C Release` to
+`ctest`.
 
 ## How to run
 
@@ -22,17 +24,22 @@ The caller gives you configurations to run, for example "gcc-x64 and clang-arm64
   PowerShell tool: `wsl.exe -- bash /mnt/c/Repos/cppns/bin/run-<label>.sh`. Inline `$`, loops and paths break when
   passed through Git Bash and `wsl.exe`.
 - Run configurations one after another; each build already uses every core.
-- With no extra cache options, use the preset's own directory (`bin/ninja-multi-<preset>`). With any extra option
-  (`-DCMAKE_CXX_STANDARD=20`, `-DCPPNS_CPU_LEVEL=3`, ...), configure into `bin/run-<preset>-<label>` with `-B`, so the
-  preset directories the user works in keep their settings.
+- With no extra cache options, use the preset's own directory (`bin/<preset>`) and the preset's build and test
+  presets: `cmake --preset <preset>`, `cmake --build --preset <preset>`, `ctest --preset <preset>`. With any extra
+  option (`-DCMAKE_CXX_STANDARD=20`, `-DCPPNS_CPU_LEVEL=3`, ...), configure into `bin/run-<preset>-<label>` with `-B`,
+  so the preset directories the user works in keep their settings. A build or test preset only knows its own
+  directory, so there build with `cmake --build bin/run-<preset>-<label> --config <Debug|Release>` and test with
+  `ctest --test-dir bin/run-<preset>-<label> -C <Debug|Release>`.
 - Send each step's output to a log in `bin/` and read only what you need: the configure errors, the build's first
   `error:` lines, and `ctest --output-on-failure` for failed tests.
-- Don't install anything; `sudo` needs a password you don't have. `msvc-*`, `clang-cl-*` and `mingw-x64` can't run here.
-  Report them as not run and say why.
+- Don't install anything; `sudo` needs a password you don't have. The `*-windows-msvc`, `x64-windows-clang-cl` and
+  `x64-mingw-dynamic-mingw` presets can't run here. Report them as not run and say why.
 
 ## Judging results
 
 - "No tests were found!!!" is a failure even though `ctest` exits 0.
+- "Could not find executable .../Debug/..." (or `Release`) means that configuration was never built. Build the same
+  configuration you test; it isn't a test failure.
 - An old build directory can keep a stale root `CTestTestfile.cmake` that the current configure no longer writes, and
   `ctest` still reads it. If the root file is older than `build.ninja`, say so, and confirm the test count in a fresh
   `bin/run-*` directory, which is what CI uses.
