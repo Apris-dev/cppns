@@ -165,6 +165,10 @@ constexpr bool isLongDoubleStdAccurate = sizeof(long double) == sizeof(double) |
 // MinGW's runtime may use x87 instructions for sin/cos too, which lose accuracy for large angles
 constexpr bool isLargeAngleStdAccurate = !USING_MINGW;
 
+// 32-bit x86 MSVC calls the x87 instructions for double sin/cos/tan. Their argument reduction only knows pi to 66
+// bits: against an accurate reference they are off by ~24 epsilon (sin/cos at 4e6 rad) and ~100 (tan at 1e3 rad).
+constexpr bool isStdTrigAccurate = !(USING_MSVC && USING_X86);
+
 // Runs the compile-time implementations at runtime and compares them to std:: across each function's range. With a
 // wider type to work in, the result is rounded once and lands within about an epsilon. Without one (long double, and
 // double where long double is the same size, like MSVC), rounding builds up inside the series to a few epsilon.
@@ -182,9 +186,11 @@ static void checkPortableTrigAgainstStd(const char* inTypeName) {
     double atan2Error = 0.0;
 
     const auto checkAngle = [&](const TType inAngle) {
-        sinError = Math::max(sinError, getErrorInEpsilons(Math::Portable::sin(inAngle), std::sin(inAngle)));
-        cosError = Math::max(cosError, getErrorInEpsilons(Math::Portable::cos(inAngle), std::cos(inAngle)));
-        tanError = Math::max(tanError, getErrorInEpsilons(Math::Portable::tan(inAngle), std::tan(inAngle)));
+        if constexpr (isStdTrigAccurate) {
+            sinError = Math::max(sinError, getErrorInEpsilons(Math::Portable::sin(inAngle), std::sin(inAngle)));
+            cosError = Math::max(cosError, getErrorInEpsilons(Math::Portable::cos(inAngle), std::cos(inAngle)));
+            tanError = Math::max(tanError, getErrorInEpsilons(Math::Portable::tan(inAngle), std::tan(inAngle)));
+        }
     };
 
     for (int i = -20000; i <= 20000; ++i) {
