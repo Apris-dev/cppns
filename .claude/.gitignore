@@ -1,5 +1,5 @@
-# The root .gitignore ignores everything that isn't whitelisted by extension.
-# *.md files (CLAUDE.md, agents, skills) are already whitelisted; re-include the shared settings here.
+# The root .gitignore ignores everything, so re-include the shared files here
+!*.md
 !settings.json
 
 # Personal overrides stay local

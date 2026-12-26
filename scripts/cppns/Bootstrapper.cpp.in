@@ -1,15 +1,17 @@
-#include <cstring>
 #include <iostream>
 #include <filesystem>
 #include <cerrno>
 #include <functional>
 
-#if defined(_WIN32)
+#include <optional>
+#include <string>
+
+#if USING_WINDOWS
     #include <windows.h>
     #include <libloaderapi.h>
 
     #define DYNAMIC_LIBRARY ".dll"
-#elif defined(__linux__)
+#elif USING_LINUX
     #include <dlfcn.h>
     #include <unistd.h>
     #include <dirent.h>
@@ -19,7 +21,7 @@
     #endif
 
     #define DYNAMIC_LIBRARY ".so"
-#elif defined(__APPLE__)
+#elif USING_APPLE
     #include <mach-o/dyld.h>
     #include <dlfcn.h>
     #include <dirent.h>
@@ -31,13 +33,13 @@
 #define DYNAMIC_LIBRARY_WILDCARD "*" DYNAMIC_LIBRARY
 #define ENTRANCE_POINT "run"
 
-typedef int (*mainfunc_t)();
+using mainfunc_t = int (*)();
 
 using namespace std;
 using namespace filesystem;
 
 static string GetLastErrorMessage() {
-#if defined(_WIN32)
+#if USING_WINDOWS
     const DWORD err = GetLastError();
 
     LPSTR buffer = nullptr;
@@ -65,8 +67,41 @@ static string GetLastErrorMessage() {
 #endif
 }
 
+// The bootstrapper only gets the PCH, so it keeps its own small env helpers instead of depending on cppns-util-core
+static optional<string> getEnvVar(const char* inName) {
+#if USING_MSVC
+    char* buffer = nullptr;
+    size_t size = 0;
+    if (_dupenv_s(&buffer, &size, inName) != 0 || buffer == nullptr) {
+        return nullopt;
+    }
+    string value(buffer);
+    free(buffer);
+    return value;
+#else
+    const char* value = getenv(inName);
+    return value == nullptr ? nullopt : optional<string>(value);
+#endif
+}
+
+static void setEnvVar(const char* inName, const char* inValue) {
+#if USING_WINDOWS
+    _putenv_s(inName, inValue);
+#else
+    setenv(inName, inValue, 1);
+#endif
+}
+
+static void clearEnvVar(const char* inName) {
+#if USING_WINDOWS
+    _putenv_s(inName, ""); // an empty value removes the variable on Windows
+#else
+    unsetenv(inName);
+#endif
+}
+
 static path getExecutablePathFromOS() {
-#if defined(_WIN32)
+#if USING_WINDOWS
     wchar_t executablePathBuf[MAX_PATH];
     const DWORD len = GetModuleFileNameW(nullptr, executablePathBuf, MAX_PATH);
     if (len == 0) {
@@ -79,7 +114,7 @@ static path getExecutablePathFromOS() {
         executablePathStr.erase(pos);
 
     return executablePathStr;
-#elif defined(__linux__)
+#elif USING_LINUX
     char executablePathBuf[PATH_MAX];
     const ssize_t len = readlink("/proc/self/exe", executablePathBuf, PATH_MAX);
     if (len == -1) {
@@ -92,7 +127,7 @@ static path getExecutablePathFromOS() {
         executablePathStr.erase(pos);
 
     return executablePathStr;
-#elif defined(__APPLE__)
+#elif USING_APPLE
     uint32_t executablePathSize = 0;
 
     // Get required buffer size.
@@ -130,7 +165,7 @@ static path getExecutablePathFromArgv0(const char* argv0) {
     }
 
     // argv[0] is a bare name, we have to search PATH to resolve it.
-    if (const auto pathEnv = Path::getEnv("PATH")) {
+    if (const auto pathEnv = getEnvVar("PATH")) {
         const string& pathList = *pathEnv;
         size_t start = 0;
         while (start <= pathList.size()) {
@@ -182,7 +217,7 @@ static path getExecutablePath(const char* argv0) {
 
 static void forEachFileInPath(const path& inPath, const function<void(const path&)>& inFunc) {
     const path searchPath = inPath / DYNAMIC_LIBRARY_WILDCARD;
-#if defined(_WIN32)
+#if USING_WINDOWS
     WIN32_FIND_DATAW fd;
     const HANDLE hFind = FindFirstFileW(searchPath.c_str(), &fd);
     if (hFind != INVALID_HANDLE_VALUE) {
@@ -205,14 +240,14 @@ static void forEachFileInPath(const path& inPath, const function<void(const path
 static path getSanitizeDLibFileName(const path& inFileName) {
     string fileNameStr = inFileName.stem().string();
     // Non-MSVC builds have lib* in front of the DLib name, we have to remove it to get the sanitized name
-#if defined(__linux__) || (defined(_WIN32) && !defined(_MSC_VER))
+#if USING_LINUX || (USING_WINDOWS && !USING_MSVC)
     fileNameStr.erase(0, 3);
 #endif
     return fileNameStr;
 }
 
 static bool doesLibraryExist(const path& inFileName) {
-#if defined(_WIN32)
+#if USING_WINDOWS
     return GetModuleHandleW(inFileName.c_str()) != nullptr;
 #else
     return dlopen(inFileName.c_str(), RTLD_NOW | RTLD_NOLOAD) != nullptr;
@@ -220,7 +255,7 @@ static bool doesLibraryExist(const path& inFileName) {
 }
 
 static void loadLibrary(const path& inFileName) {
-#if defined(_WIN32)
+#if USING_WINDOWS
     if (LoadLibraryW(inFileName.c_str()) == nullptr) {
         cerr << "-- Bootstrapper: LoadLibraryW failed, Error: " << GetLastErrorMessage() << endl;
         cerr << "Path: " << inFileName << endl;
@@ -237,7 +272,7 @@ static void loadLibrary(const path& inFileName) {
 }
 
 static mainfunc_t getMainFunc() {
-#if defined(_WIN32)
+#if USING_WINDOWS
     const HMODULE entrancePoint = GetModuleHandleW(nullptr);
 
     if (entrancePoint == nullptr) {
@@ -260,13 +295,13 @@ static mainfunc_t getMainFunc() {
 }
 
 int main(int argc, char** argv) {
-    cout << "-- Bootstrapper: Started" << endl;
+    wcout << "-- Bootstrapper: Started" << endl;
 
     const path executablePath = getExecutablePath(argv[0]);
 
     // Set the env var while loading modules
-    Path::setEnv(CPPNS_EXECUTABLE_PATH_ENV, executablePath.string().c_str());
-    cout << "-- Bootstrapper: Set " << CPPNS_EXECUTABLE_PATH_ENV << " for loading modules." << endl;
+    setEnvVar(CPPNS_EXECUTABLE_PATH_ENV, executablePath.string().c_str());
+    wcout << "-- Bootstrapper: Set " << CPPNS_EXECUTABLE_PATH_ENV << " for loading modules." << endl;
 
     forEachFileInPath(executablePath, [&](const path& inFileName) {
         if (inFileName.extension() == DYNAMIC_LIBRARY) {
@@ -283,8 +318,8 @@ int main(int argc, char** argv) {
     });
 
     // Clear the env var after loading modules to prevent it from leaking into any spawned processes
-    Path::clearEnv(CPPNS_EXECUTABLE_PATH_ENV);
-    cout << "-- Bootstrapper: Cleared " << CPPNS_EXECUTABLE_PATH_ENV << " before running main." << endl;
+    clearEnvVar(CPPNS_EXECUTABLE_PATH_ENV);
+    wcout << "-- Bootstrapper: Cleared " << CPPNS_EXECUTABLE_PATH_ENV << " before running main." << endl;
 
     const auto mainFunc = getMainFunc();
 
@@ -297,7 +332,7 @@ int main(int argc, char** argv) {
         throw;
     }
 
-    cout << "-- Bootstrapper: Program End Reached Successfully." << endl;
+    wcout << "-- Bootstrapper: Program End Reached Successfully." << endl;
 
     return 0;
 }

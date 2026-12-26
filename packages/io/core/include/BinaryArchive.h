@@ -13,7 +13,7 @@ public:
 
     template <typename TStream>
     requires std::derived_from<TStream, CSource>
-    explicit CBinaryReader(TStream& inStream): cursor(inStream) {}
+    explicit CBinaryReader(TStream& inStream): m_Cursor(inStream) {}
 
     virtual ~CBinaryReader() = default;
 
@@ -24,7 +24,7 @@ public:
     template <typename TType>
     requires std::is_arithmetic_v<TType>
     friend CBinaryReader& operator>>(CBinaryReader& inArchive, TType& inValue) {
-        inArchive.cursor.read(&inValue, sizeof(inValue));
+        inArchive.m_Cursor.read(&inValue, sizeof(inValue));
         return inArchive;
     }
 
@@ -39,24 +39,24 @@ public:
     }
 
     template <typename TType>
-    friend CBinaryReader& operator>>(CBinaryReader& inArchive, TType*& ptr) {
+    friend CBinaryReader& operator>>(CBinaryReader& inArchive, TType*& inPtr) {
         size_t value;
         inArchive >> value;
-        ptr = reinterpret_cast<TType*>(value);
+        inPtr = reinterpret_cast<TType*>(value);
         return inArchive;
     }
 
     friend CBinaryReader& operator>>(CBinaryReader& inArchive, CString& inValue) {
         inValue.clear();
         CString::TType c;
-        while (inArchive.cursor.read(&c, sizeof(c)) != 0 && c != '\0') {
+        while (inArchive.m_Cursor.read(&c, sizeof(c)) != 0 && c != '\0') {
             inValue += c;
         }
         return inArchive;
     }
 
 private:
-    CReadCursor cursor;
+    CReadCursor m_Cursor;
 };
 
 class CBinaryWriter {
@@ -65,7 +65,7 @@ public:
 
     template <typename TStream>
     requires std::derived_from<TStream, CSink>
-    explicit CBinaryWriter(TStream& inStream): cursor(inStream) {}
+    explicit CBinaryWriter(TStream& inStream): m_Cursor(inStream) {}
 
     virtual ~CBinaryWriter() = default;
 
@@ -76,7 +76,7 @@ public:
     template <typename TType>
     requires std::is_arithmetic_v<TType>
     friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TType& inValue) {
-        inArchive.cursor.write(&inValue, sizeof(inValue));
+        inArchive.m_Cursor.write(&inValue, sizeof(inValue));
         return inArchive;
     }
 
@@ -89,8 +89,8 @@ public:
     }
 
     template <typename TType>
-    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TType* ptr) {
-        inArchive << reinterpret_cast<size_t>(ptr);
+    friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TType* inPtr) {
+        inArchive << reinterpret_cast<size_t>(inPtr);
         return inArchive;
     }
 
@@ -100,14 +100,14 @@ public:
     }
 
     friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const CString& inValue) {
-        inArchive.cursor.write(inValue.data(), inValue.getSize());
+        inArchive.m_Cursor.write(inValue.data(), inValue.getSize());
         constexpr static char terminator = '\0';
-        inArchive.cursor.write(&terminator, sizeof(terminator));
+        inArchive.m_Cursor.write(&terminator, sizeof(terminator));
         return inArchive;
     }
 
 private:
-    CWriteCursor cursor;
+    CWriteCursor m_Cursor;
 };
 
 class CBinaryArchive : public CBinaryReader, public CBinaryWriter {

@@ -13,12 +13,12 @@
 #include "cppns/io/core/Printer.h"
 
 template <typename TContainerType>
-void containerTest(const std::string& containerName, TSelfAssociativeContainer<TContainerType>& container) {
+void containerTest(const std::string& inContainerName, TSelfAssociativeContainer<TContainerType>& inContainer) {
 
     using TType = typename TSelfAssociativeContainer<TContainerType>::TType;
 
-    std::vector<size_t> vec;
-    for (size_t i = 0; i < 10; ++i) {
+    std::vector<int> vec;
+    for (int i = 0; i < 10; ++i) {
         vec.push_back(i);
         Assert::True(vec[i] == i);
     }
@@ -30,31 +30,31 @@ void containerTest(const std::string& containerName, TSelfAssociativeContainer<T
 
     size_t i = 0;
 
-    container.resize(10, [&] {
-        auto object = TUnfurled<TType>::template create<SObject>(vec[i], containerName);
+    inContainer.resize(10, [&] {
+        auto object = TUnfurled<TType>::template create<SObject>(vec[i], inContainerName);
         ++i;
         return object;
     });
-    Assert::True(container.getSize() == 10);
+    Assert::True(inContainer.getSize() == 10);
 
-    const size_t size = container.getSize();
+    const size_t size = inContainer.getSize();
     for (size_t v = 0; v < size; ++v) {
-        auto parent = sstl::getUnfurled(container.top());
+        auto parent = sstl::getUnfurled(inContainer.top());
         parent->display();
         if (const auto object = dynamic_cast<const SObject*>(parent)) {
-            Assert::True(containerName == object->name);
+            Assert::True(inContainerName == object->mName);
         }
-        container.pop();
+        inContainer.pop();
     }
     print << EOL;
 
-    container.clear();
+    inContainer.clear();
 
-    Assert::True(container.isEmpty());
+    Assert::True(inContainer.isEmpty());
 }
 
 template <typename TContainerType>
-void transferTest(const std::string& containerName, TSelfAssociativeContainer<TContainerType>& container) {
+void transferTest(const std::string& inContainerName, TSelfAssociativeContainer<TContainerType>& inContainer) {
 
     using TType = typename TSelfAssociativeContainer<TContainerType>::TType;
 
@@ -62,38 +62,38 @@ void transferTest(const std::string& containerName, TSelfAssociativeContainer<TC
         print << "Set Transfer Test" << EOL;
 
         TSet<TType> from;
-        from.push(TUnfurled<TType>::template create<SObject>((size_t)100, containerName));
+        from.push(TUnfurled<TType>::template create<SObject>(100, inContainerName));
 
         print << "Pre Transfer" << EOL;
         print << "from:" << EOL;
         for (const TType& obb : from) {sstl::getUnfurled(obb)->display();}
         print << "to:" << EOL;
-        for (const TType& obb : container) {sstl::getUnfurled(obb)->display();}
+        for (const TType& obb : inContainer) {sstl::getUnfurled(obb)->display();}
 
         Assert::True(from.getSize() == 1);
-        Assert::True(sstl::getUnfurled(from.top())->id == 100);
+        Assert::True(sstl::getUnfurled(from.top())->mId == 100);
 
-        from.transfer(container, const_cast<TType&>(from.top()));
+        from.transfer(inContainer, const_cast<TType&>(from.top()));
 
         print << "Post Transfer" << EOL;
         print << "from:" << EOL;
         for (const TType& obb : from) {sstl::getUnfurled(obb)->display();}
         print << "to:" << EOL;
-        for (const TType& obb : container) {sstl::getUnfurled(obb)->display();}
+        for (const TType& obb : inContainer) {sstl::getUnfurled(obb)->display();}
         print << EOL;
 
         Assert::True(from.isEmpty());
-        Assert::True(container.getSize() == 1);
-        Assert::True(sstl::getUnfurled(container.top())->id == 100);
+        Assert::True(inContainer.getSize() == 1);
+        Assert::True(sstl::getUnfurled(inContainer.top())->mId == 100);
 
-        container.clear();
+        inContainer.clear();
 
-        Assert::True(container.isEmpty());
+        Assert::True(inContainer.isEmpty());
     }
 }
 
 template <typename TContainerType>
-void appendTest(const std::string& containerName, TSelfAssociativeContainer<TContainerType>& container) {
+void appendTest(const std::string& inContainerName, TSelfAssociativeContainer<TContainerType>& inContainer) {
 
     using TType = typename TSelfAssociativeContainer<TContainerType>::TType;
 
@@ -101,23 +101,23 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
         {
             print << "Set Append Test" << EOL;
 
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
-            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(container.top())->id == 5);
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)8, containerName));
-            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(container.top())->id == 5);
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)1, containerName));
-            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(container.top())->id == 1);
+            inContainer.push(TUnfurled<TType>::template create<SObject>(5, inContainerName));
+            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(inContainer.top())->mId == 5);
+            inContainer.push(TUnfurled<TType>::template create<SObject>(8, inContainerName));
+            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(inContainer.top())->mId == 5);
+            inContainer.push(TUnfurled<TType>::template create<SObject>(1, inContainerName));
+            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(inContainer.top())->mId == 1);
 
             TSet<TType> from;
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)50, containerName));
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)80, containerName));
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)10, containerName));
+            from.push(TUnfurled<TType>::template create<SObject>(50, inContainerName));
+            from.push(TUnfurled<TType>::template create<SObject>(80, inContainerName));
+            from.push(TUnfurled<TType>::template create<SObject>(10, inContainerName));
 
             {
                 std::vector numbers = {10, 50, 80};
 
                 for (auto& obb : from) {
-                    int idd = sstl::getUnfurled(obb)->id;
+                    int idd = sstl::getUnfurled(obb)->mId;
                     Assert::True(CONTAINS(numbers, idd));
                     ERASE(numbers, idd);
                 }
@@ -125,36 +125,36 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
                 Assert::True(numbers.empty());
             }
 
-            container.append(from);
+            inContainer.append(from);
 
-            for (const TType& obb : container) {sstl::getUnfurled(obb)->display();}
+            for (const TType& obb : inContainer) {sstl::getUnfurled(obb)->display();}
 
             // Hashed types do not guarantee order
             if constexpr (!TContainerTraits<TContainerType>::bHasHashing) {
                 TContainerType copyOf;
-                copyOf.append(container);
+                copyOf.append(inContainer);
 
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 1);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 1);
                 copyOf.pop();
                 for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 5);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 5);
                 copyOf.pop();
                 for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 8);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 8);
                 copyOf.pop();
                 for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 10);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 10);
                 copyOf.pop();
                 for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 50);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 50);
                 copyOf.pop();
                 for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 80);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 80);
             } else {
                 std::vector numbers = {1, 5, 8, 10, 50, 80};
 
-                for (auto& obb : container) {
-                    int idd = sstl::getUnfurled(obb)->id;
+                for (auto& obb : inContainer) {
+                    int idd = sstl::getUnfurled(obb)->mId;
                     Assert::True(CONTAINS(numbers, idd));
                     ERASE(numbers, idd);
                 }
@@ -162,59 +162,59 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
                 Assert::True(numbers.empty());
             }
 
-            container.clear();
+            inContainer.clear();
 
-            Assert::True(container.isEmpty());
+            Assert::True(inContainer.isEmpty());
         }
 
         {
             print << "Priority Set Append Test" << EOL;
 
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
-            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(container.top())->id == 5);
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)8, containerName));
-            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(container.top())->id == 5);
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)1, containerName));
-            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(container.top())->id == 1);
+            inContainer.push(TUnfurled<TType>::template create<SObject>(5, inContainerName));
+            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(inContainer.top())->mId == 5);
+            inContainer.push(TUnfurled<TType>::template create<SObject>(8, inContainerName));
+            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(inContainer.top())->mId == 5);
+            inContainer.push(TUnfurled<TType>::template create<SObject>(1, inContainerName));
+            if constexpr (!TContainerTraits<TContainerType>::bHasHashing) Assert::True(sstl::getUnfurled(inContainer.top())->mId == 1);
 
             TPrioritySet<TType> from;
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)50, containerName));
-            Assert::True(sstl::getUnfurled(from.top())->id == 50);
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)80, containerName));
-            Assert::True(sstl::getUnfurled(from.top())->id == 50);
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)10, containerName));
-            Assert::True(sstl::getUnfurled(from.top())->id == 10);
+            from.push(TUnfurled<TType>::template create<SObject>(50, inContainerName));
+            Assert::True(sstl::getUnfurled(from.top())->mId == 50);
+            from.push(TUnfurled<TType>::template create<SObject>(80, inContainerName));
+            Assert::True(sstl::getUnfurled(from.top())->mId == 50);
+            from.push(TUnfurled<TType>::template create<SObject>(10, inContainerName));
+            Assert::True(sstl::getUnfurled(from.top())->mId == 10);
 
-            container.append(from);
+            inContainer.append(from);
 
-            for (const TType& obb : container) {sstl::getUnfurled(obb)->display();}
+            for (const TType& obb : inContainer) {sstl::getUnfurled(obb)->display();}
 
             // Hashed types do not guarantee order
             if constexpr (!TContainerTraits<TContainerType>::bHasHashing) {
                 TContainerType copyOf;
-                copyOf.append(container);
+                copyOf.append(inContainer);
 
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 1);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 1);
                 copyOf.pop();
                 for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 5);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 5);
                 copyOf.pop();
                 for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 8);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 8);
                 copyOf.pop();
                 for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 10);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 10);
                 copyOf.pop();
                 for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 50);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 50);
                 copyOf.pop();
                 for (const TType& obb : copyOf) {sstl::getUnfurled(obb)->display();}
-                Assert::True(sstl::getUnfurled(copyOf.top())->id == 80);
+                Assert::True(sstl::getUnfurled(copyOf.top())->mId == 80);
             } else {
                 std::vector numbers = {1, 5, 8, 10, 50, 80};
 
-                for (auto& obb : container) {
-                    int idd = sstl::getUnfurled(obb)->id;
+                for (auto& obb : inContainer) {
+                    int idd = sstl::getUnfurled(obb)->mId;
                     Assert::True(CONTAINS(numbers, idd));
                     ERASE(numbers, idd);
                 }
@@ -222,9 +222,9 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
                 Assert::True(numbers.empty());
             }
 
-            container.clear();
+            inContainer.clear();
 
-            Assert::True(container.isEmpty());
+            Assert::True(inContainer.isEmpty());
         }
     }
 }
@@ -244,8 +244,8 @@ void appendTest(const std::string& containerName, TSelfAssociativeContainer<TCon
     { print << EOL << "--------------------" << EOL << #x " Unique Constructor Test" << EOL; } \
     { x container{TUnique{0}, TUnique{5}, TUnique{10}}; for (const TUnique<int>& i : container) { print << *i.get() << EOL; } }
 
-void testSpan(const TSpan<int>& span) {
-    for (const auto& val : span) {
+void testSpan(const TSpan<int>& inSpan) {
+    for (const auto& val : inSpan) {
         print << val.get() << EOL;
     }
 }

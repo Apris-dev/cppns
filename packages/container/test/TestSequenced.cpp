@@ -18,12 +18,12 @@
 #include "cppns/io/core/Printer.h"
 
 template <typename TContainerType>
-void containerTest(const std::string& containerName, TSequenceContainer<TContainerType>& container) {
+void containerTest(const std::string& inContainerName, TSequenceContainer<TContainerType>& inContainer) {
 
     using TType = typename TSequenceContainer<TContainerType>::TType;
 
-    std::vector<size_t> vec;
-    for (size_t i = 0; i < 10; ++i) {
+    std::vector<int> vec;
+    for (int i = 0; i < 10; ++i) {
         vec.push_back(i+500);
         Assert::True(vec[i] == i+500);
     }
@@ -34,41 +34,41 @@ void containerTest(const std::string& containerName, TSequenceContainer<TContain
     SHUFFLE(vec, rng);
 
     if constexpr (TContainerTraits<TContainerType>::bIsLimitedSize) {
-        container.fill([&](const size_t index) {
-            TType obj = TUnfurled<TType>::template create<SObject>(vec[index], containerName);
+        inContainer.fill([&](const size_t inIndex) {
+            TType obj = TUnfurled<TType>::template create<SObject>(vec[inIndex], inContainerName);
             return obj;
         });
     } else {
-        container.resize(10, [&](const size_t index) {
-            TType obj = TUnfurled<TType>::template create<SObject>(vec[index], containerName);
+        inContainer.resize(10, [&](const size_t inIndex) {
+            TType obj = TUnfurled<TType>::template create<SObject>(vec[inIndex], inContainerName);
             return obj;
         });
     }
 
-    Assert::True(container.getSize() == 10);
+    Assert::True(inContainer.getSize() == 10);
 
-    const size_t size = container.getSize();
+    const size_t size = inContainer.getSize();
     for (size_t i = 0; i < size; ++i) {
-        auto parent = sstl::getUnfurled(container.top());
+        auto parent = sstl::getUnfurled(inContainer.top());
         parent->display();
         if (const auto object = dynamic_cast<const SObject*>(parent)) {
-            Assert::True(containerName == object->name);
+            Assert::True(inContainerName == object->mName);
         }
         if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
-            container.pop();
+            inContainer.pop();
         }
     }
     print << EOL;
 
     if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
-        container.clear();
-        Assert::True(container.isEmpty());
+        inContainer.clear();
+        Assert::True(inContainer.isEmpty());
     }
 }
 
 
 template <typename TContainerType>
-void transferTest(const std::string& containerName, TSequenceContainer<TContainerType>& container) {
+void transferTest(const std::string& inContainerName, TSequenceContainer<TContainerType>& inContainer) {
 
     using TType = typename TSequenceContainer<TContainerType>::TType;
 
@@ -76,36 +76,36 @@ void transferTest(const std::string& containerName, TSequenceContainer<TContaine
         print << "Vector Transfer Test" << EOL;
 
         TVector<TType> from;
-        from.push(TUnfurled<TType>::template create<SObject>((size_t)100, containerName));
+        from.push(TUnfurled<TType>::template create<SObject>(100, inContainerName));
 
         print << "Pre Transfer" << EOL;
         print << "from:" << EOL;
         for (const TType& obb : from) { sstl::getUnfurled(obb)->display(); }
         print << "to:" << EOL;
-        for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
+        for (const TType& obb : inContainer) { sstl::getUnfurled(obb)->display(); }
 
         Assert::True(from.getSize() == 1);
         Assert::True(from.contains(100));
 
-        from.transfer(container, 0);
+        from.transfer(inContainer, 0);
 
         print << "Post Transfer" << EOL;
         print << "from:" << EOL;
         for (const TType& obb : from) { sstl::getUnfurled(obb)->display(); }
         print << "to:" << EOL;
-        for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
+        for (const TType& obb : inContainer) { sstl::getUnfurled(obb)->display(); }
         print << EOL;
 
         Assert::True(from.isEmpty());
         if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
-            Assert::True(container.getSize() == 1);
+            Assert::True(inContainer.getSize() == 1);
         }
-        Assert::True(container.contains(100));
+        Assert::True(inContainer.contains(100));
 
-        container.clear();
+        inContainer.clear();
 
         if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
-            Assert::True(container.isEmpty());
+            Assert::True(inContainer.isEmpty());
         }
     }
 
@@ -113,42 +113,42 @@ void transferTest(const std::string& containerName, TSequenceContainer<TContaine
         print << "List Transfer Test" << EOL;
 
         TList<TType> from;
-        from.push(TUnfurled<TType>::template create<SObject>((size_t)100, containerName));
+        from.push(TUnfurled<TType>::template create<SObject>(100, inContainerName));
 
         print << "Pre Transfer" << EOL;
         print << "from:" << EOL;
         for (const TType& obb : from) { sstl::getUnfurled(obb)->display(); }
         print << "to:" << EOL;
-        for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
+        for (const TType& obb : inContainer) { sstl::getUnfurled(obb)->display(); }
 
         Assert::True(from.getSize() == 1);
         Assert::True(from.contains(100));
 
-        from.transfer(container, 0);
+        from.transfer(inContainer, 0);
 
         print << "Post Transfer" << EOL;
         print << "from:" << EOL;
         for (const TType& obb : from) { sstl::getUnfurled(obb)->display(); }
         print << "to:" << EOL;
-        for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
+        for (const TType& obb : inContainer) { sstl::getUnfurled(obb)->display(); }
         print << EOL;
 
         Assert::True(from.isEmpty());
         if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
-            Assert::True(container.getSize() == 1);
+            Assert::True(inContainer.getSize() == 1);
         }
-        Assert::True(container.contains(100));
+        Assert::True(inContainer.contains(100));
 
-        container.clear();
+        inContainer.clear();
 
         if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
-            Assert::True(container.isEmpty());
+            Assert::True(inContainer.isEmpty());
         }
     }
 }
 
 template <typename TContainerType>
-void appendTest(const std::string& containerName, TSequenceContainer<TContainerType>& container) {
+void appendTest(const std::string& inContainerName, TSequenceContainer<TContainerType>& inContainer) {
 
     using TType = typename TSequenceContainer<TContainerType>::TType;
 
@@ -156,87 +156,87 @@ void appendTest(const std::string& containerName, TSequenceContainer<TContainerT
         {
             print << "Vector Append Test" << EOL;
 
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)8, containerName));
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)1, containerName));
+            inContainer.push(TUnfurled<TType>::template create<SObject>(5, inContainerName));
+            inContainer.push(TUnfurled<TType>::template create<SObject>(8, inContainerName));
+            inContainer.push(TUnfurled<TType>::template create<SObject>(1, inContainerName));
 
-            Assert::True(container.containsAll(1, 5, 8));
+            Assert::True(inContainer.containsAll(1, 5, 8));
 
             TVector<TType> from;
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)50, containerName));
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)80, containerName));
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)10, containerName));
+            from.push(TUnfurled<TType>::template create<SObject>(50, inContainerName));
+            from.push(TUnfurled<TType>::template create<SObject>(80, inContainerName));
+            from.push(TUnfurled<TType>::template create<SObject>(10, inContainerName));
 
             Assert::True(from.containsAll(10, 50, 80));
 
-            container.append(from);
+            inContainer.append(from);
 
-            for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
+            for (const TType& obb : inContainer) { sstl::getUnfurled(obb)->display(); }
 
-            Assert::True(container.containsAll(1, 5, 8, 10, 50, 80));
+            Assert::True(inContainer.containsAll(1, 5, 8, 10, 50, 80));
 
-            container.clear();
+            inContainer.clear();
 
             if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
-                Assert::True(container.isEmpty());
+                Assert::True(inContainer.isEmpty());
             }
         }
 
         {
             print << "List Append Test" << EOL;
 
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)8, containerName));
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)1, containerName));
+            inContainer.push(TUnfurled<TType>::template create<SObject>(5, inContainerName));
+            inContainer.push(TUnfurled<TType>::template create<SObject>(8, inContainerName));
+            inContainer.push(TUnfurled<TType>::template create<SObject>(1, inContainerName));
 
-            Assert::True(container.containsAll(1, 5, 8));
+            Assert::True(inContainer.containsAll(1, 5, 8));
 
             TList<TType> from;
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)50, containerName));
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)80, containerName));
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)10, containerName));
+            from.push(TUnfurled<TType>::template create<SObject>(50, inContainerName));
+            from.push(TUnfurled<TType>::template create<SObject>(80, inContainerName));
+            from.push(TUnfurled<TType>::template create<SObject>(10, inContainerName));
 
             Assert::True(from.containsAll(10, 50, 80));
 
-            container.append(from);
+            inContainer.append(from);
 
-            for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
+            for (const TType& obb : inContainer) { sstl::getUnfurled(obb)->display(); }
 
-            Assert::True(container.containsAll(1, 5, 8, 10, 50, 80));
+            Assert::True(inContainer.containsAll(1, 5, 8, 10, 50, 80));
 
-            container.clear();
+            inContainer.clear();
 
             if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
-                Assert::True(container.isEmpty());
+                Assert::True(inContainer.isEmpty());
             }
         }
 
         {
             print << "Forward List Append Test" << EOL;
 
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)5, containerName));
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)8, containerName));
-            container.push(TUnfurled<TType>::template create<SObject>((size_t)1, containerName));
+            inContainer.push(TUnfurled<TType>::template create<SObject>(5, inContainerName));
+            inContainer.push(TUnfurled<TType>::template create<SObject>(8, inContainerName));
+            inContainer.push(TUnfurled<TType>::template create<SObject>(1, inContainerName));
 
-            Assert::True(container.containsAll(1, 5, 8));
+            Assert::True(inContainer.containsAll(1, 5, 8));
 
             TForwardList<TType> from;
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)10, containerName));
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)80, containerName));
-            from.push(TUnfurled<TType>::template create<SObject>((size_t)50, containerName));
+            from.push(TUnfurled<TType>::template create<SObject>(10, inContainerName));
+            from.push(TUnfurled<TType>::template create<SObject>(80, inContainerName));
+            from.push(TUnfurled<TType>::template create<SObject>(50, inContainerName));
 
             Assert::True(from.containsAll(10, 50, 80));
 
-            container.append(from);
+            inContainer.append(from);
 
-            for (const TType& obb : container) { sstl::getUnfurled(obb)->display(); }
+            for (const TType& obb : inContainer) { sstl::getUnfurled(obb)->display(); }
 
-            Assert::True(container.containsAll(1, 5, 8, 10, 50, 80));
+            Assert::True(inContainer.containsAll(1, 5, 8, 10, 50, 80));
 
-            container.clear();
+            inContainer.clear();
 
             if constexpr (!TContainerTraits<TContainerType>::bIsLimitedSize) {
-                Assert::True(container.isEmpty());
+                Assert::True(inContainer.isEmpty());
             }
         }
     }
@@ -273,8 +273,8 @@ void appendTest(const std::string& containerName, TSequenceContainer<TContainerT
     { print << EOL << "--------------------" << EOL << #x " Unique Constructor Test" << EOL; } \
     { x<TUnique<int>, 3> container{TUnique{0}, TUnique{5}, TUnique{10}}; for (auto& i : container) { print << *i << EOL; } }
 
-void testSpan(const TSpan<int>& span) {
-    for (const auto& val : span) {
+void testSpan(const TSpan<int>& inSpan) {
+    for (const auto& val : inSpan) {
         print << val.get() << EOL;
     }
 }

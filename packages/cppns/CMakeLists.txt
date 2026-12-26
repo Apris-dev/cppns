@@ -2,7 +2,6 @@ add_project_precompiled_package(
         include/Common.h
         include/PlatformDefinition.h
         include/Types.h
-        include/Paths.h
 )
 
 # windows.h otherwise defines min/max macros, which break any function named min or max (e.g. Math::min, std::min).

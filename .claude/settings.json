@@ -7,6 +7,15 @@
       "Bash(git log:*)",
       "Bash(git show:*)",
       "Bash(git check-ignore:*)",
+      "Bash(git branch --show-current)",
+      "Bash(git rev-parse:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git blame:*)",
+      "Bash(git remote -v)",
+      "Bash(git merge-base:*)",
+      "Bash(git describe:*)",
+      "Bash(git shortlog:*)",
+      "Bash(git stash list:*)",
       "Bash(cmake --version)",
       "Bash(ninja --version)",
       "Bash(cmake --list-presets:*)",
@@ -20,8 +29,26 @@
       "Bash(wsl.exe -- bash -lc \"cd /mnt/c/Repos/cppns && cmake --preset:*)",
       "Bash(wsl.exe -- bash -lc \"cd /mnt/c/Repos/cppns && cmake --build --preset:*)",
       "Bash(wsl.exe -- bash -lc \"cd /mnt/c/Repos/cppns && ctest --preset:*)",
+      "Bash(wsl.exe -- bash -lc \"cd /mnt/c/Repos/cppns && cmake --build:*)",
+      "Bash(wsl.exe -- bash -lc \"cd /mnt/c/Repos/cppns && ctest:*)",
       "Bash(wsl.exe -- bash -lc \"cd /mnt/c/Repos/cppns && git status:*)",
-      "Bash(wsl.exe -- bash -lc \"cd /mnt/c/Repos/cppns && git diff:*)"
+      "Bash(wsl.exe -- bash -lc \"cd /mnt/c/Repos/cppns && git diff:*)",
+
+      "Bash(gh auth status:*)",
+      "Bash(gh repo view:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh run watch:*)",
+      "Bash(gh run download:*)",
+      "Bash(gh workflow list:*)",
+      "Bash(gh workflow view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr status:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh issue view:*)"
     ]
   }
 }

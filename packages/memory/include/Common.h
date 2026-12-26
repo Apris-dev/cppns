@@ -3,7 +3,7 @@
 #include <type_traits>
 
 namespace sstl {
-#ifndef MEMORY_INIT
+#ifndef CPPNS_MEMORY_INIT
     template <typename>
     constexpr bool is_initializable_v = false;
 
@@ -20,7 +20,7 @@ namespace sstl {
     struct is_initializable : std::bool_constant<is_initializable_v<TType>> {};
 #endif
 
-#ifndef MEMORY_DESTROY
+#ifndef CPPNS_MEMORY_DESTROY
     template <typename>
     constexpr bool is_destroyable_v = false;
 
@@ -37,7 +37,7 @@ namespace sstl {
     struct is_destroyable : std::bool_constant<is_destroyable_v<TType>> {};
 #endif
 
-#ifndef MEMORY_RELEASE
+#ifndef CPPNS_MEMORY_RELEASE
     template <typename>
     constexpr bool is_releasable_v = false;
 
