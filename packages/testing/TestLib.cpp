@@ -4,6 +4,7 @@
 
 #include "TestTrueMain.h"
 #include "cppns/io/core/Printer.h"
+#include "cppns/util/core/Paths.h"
 
 struct SPrinter {
     SPrinter() {

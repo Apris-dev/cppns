@@ -5,7 +5,6 @@
 #include <vector>
 #include <iostream>
 
-#include "PlatformDefinition.h"
 #include "Env.h"
 
 #if USING_WINDOWS

@@ -266,7 +266,7 @@ function(add_project_precompiled_package)
     _ensure_not_package_scope("Precompiled Package ${TARGET_NAME} was created in the scope of another package!")
     _ensure_is_not_package(${TARGET_NAME} "Precompiled Package ${TARGET_NAME} already exists!")
 
-    _add_package_impl(${TARGET_NAME} INTERFACE ${ARGN})
+    _add_package_impl(${TARGET_NAME} INTERFACE)
 
     set_target_properties(${TARGET_NAME} PROPERTIES
             INTERFACE_INCLUDE_SCOPE "INTERFACE"
@@ -277,22 +277,7 @@ function(add_project_precompiled_package)
     # Set defaults for targets
     _set_target_defaults(${TARGET_NAME} INTERFACE)
 
-    # Include Headers for this package
-    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
-    if (ARE_FORWARDING_INCLUDES_ENABLED)
-        get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${TARGET_NAME} FORWARDING_INCLUDE_DIR)
-
-        target_include_directories(${TARGET_NAME}
-                INTERFACE
-                "$<BUILD_INTERFACE:${CURRENT_FORWARDING_INCLUDE_DIR}>"
-        )
-    else ()
-        target_include_directories(${TARGET_NAME}
-                INTERFACE
-                "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-        )
-    endif ()
-    #target_precompile_headers(${TARGET_NAME} INTERFACE ${ARGN})
+    target_precompile_headers(${TARGET_NAME} INTERFACE ${ARGN})
 endfunction()
 
 # Create an executable for a package.

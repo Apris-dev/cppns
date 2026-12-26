@@ -12,9 +12,9 @@
 #endif
 
 #ifdef __cplusplus
-#define EXPORTC extern "C" EXPORT
+    #define EXPORTC extern "C" EXPORT
 #else
-#define EXPORTC EXPORT
+    #define EXPORTC EXPORT
 #endif
 
 #ifdef USING_BOOTSTRAPPER
@@ -22,6 +22,10 @@
 #else
     #define cppns_main int main
 #endif
+
+// The env var set by the bootstrapper to the executable's path
+// If not set, gExecutablePath will fallback to bare OS calls
+#define CPPNS_EXECUTABLE_PATH_ENV "CPPNS_EXECUTABLE_PATH"
 
 // MSVC might not set __cplusplus properly
 #ifdef __cplusplus
@@ -52,4 +56,10 @@
     #define USING_CXX20 0
     #define USING_CXX23 0
     #define USING_CXX26 0
+#endif
+
+#if defined(__STDC_VERSION__)
+    #define C_VERSION __STDC_VERSION__
+#else
+    #define C_VERSION 0
 #endif

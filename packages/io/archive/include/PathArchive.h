@@ -9,6 +9,7 @@
 #include "cppns/container/Vector.h"
 
 #include "cppns/util/text/String.h"
+#include "cppns/util/core/Paths.h"
 
 #if USING_WINDOWS
     #include <windows.h>

@@ -1,8 +1,8 @@
 #pragma once
 
-// The env var set by the bootstrapper to the executable's path
-// If not set, gExecutablePath will fallback to bare OS calls
-#define CPPNS_EXECUTABLE_PATH_ENV "CPPNS_EXECUTABLE_PATH"
+#include <optional>
+#include <string>
+#include <cstdlib>
 
 // Use platform specific env functions to avoid warnings and keep thread safety
 namespace Env {
