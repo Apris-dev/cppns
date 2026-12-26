@@ -34,7 +34,6 @@
 #else
     #include <stddef.h>
     #include <stdint.h>
-    #include <uchar.h>
 
     typedef uint8_t uint8; // NOLINT(*-identifier-naming)
     typedef int8_t int8; // NOLINT(*-identifier-naming)
@@ -52,9 +51,7 @@
     typedef uint8 smallest; // NOLINT(*-identifier-naming)
     typedef size_t largest; // NOLINT(*-identifier-naming)
 
-    #ifdef __cpp_char8_t
-        typedef char8_t char8; // NOLINT(*-identifier-naming)
-    #endif
-    typedef char16_t char16; // NOLINT(*-identifier-naming)
-    typedef char32_t char32; // NOLINT(*-identifier-naming)
+    // C11 defines char16_t and char32_t as typedefs of uint_least16_t and uint_least32_t
+    typedef uint_least16_t char16; // NOLINT(*-identifier-naming)
+    typedef uint_least32_t char32; // NOLINT(*-identifier-naming)
 #endif
