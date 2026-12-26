@@ -33,9 +33,9 @@ jobs:
           - { os: ubuntu-26.04, triplet: x64-linux, compiler: clang }
           - { os: ubuntu-26.04-arm, triplet: arm-linux, compiler: clang }
           - { os: ubuntu-26.04-arm, triplet: arm64-linux, compiler: clang }
-    #env: &build-env
-    #  vcpkgCommitId: '9e593bb18ea69cc5095e012465dcd675a822ed0d'
-    #  VCPKG_DEFAULT_TRIPLET: ${{ matrix.platform.triplet }}
+    env: &build-env
+      vcpkgCommitId: '9e593bb18ea69cc5095e012465dcd675a822ed0d'
+      VCPKG_DEFAULT_TRIPLET: ${{ matrix.platform.triplet }}
     steps: &build-steps
       # Checkout project, including submodules
       - uses: actions/checkout@v6
@@ -46,16 +46,14 @@ jobs:
       - uses: lukka/get-cmake@latest
       
       # Optional: Setup vcpkg
-      #- name: Setup vcpkg
-      #  uses: lukka/run-vcpkg@v11
-      #  id: runvcpkg
-      #  with:
-      #    vcpkgDirectory: '${{ runner.workspace }}/b/vcpkg'
-      #    vcpkgGitCommitId: '${{ env.vcpkgCommitId }}'
-      #    vcpkgJsonGlob: '**/scripts/vcpkg/example_vcpkg.json'
-
-      #- name: Prints output of run-vcpkg's action
-      #  run: echo "root='${{ steps.runvcpkg.outputs.RUNVCPKG_VCPKG_ROOT_OUT }}', triplet='${{ steps.runvcpkg.outputs.RUNVCPKG_VCPKG_DEFAULT_TRIPLET_OUT }}'"
+      - name: Setup vcpkg
+        if: matrix.platform.compiler == 'msvc'
+        uses: lukka/run-vcpkg@v11
+        id: runvcpkg
+        with:
+          vcpkgDirectory: '${{ runner.workspace }}/b/vcpkg'
+          vcpkgGitCommitId: '${{ env.vcpkgCommitId }}'
+          vcpkgJsonGlob: '**/scripts/vcpkg/example_vcpkg.json'
 
         # Install QEMU and x86 cross-compiler/toolchain for x86 builds on linux
       - name: Install QEMU and x86 GCC/G++
@@ -121,7 +119,7 @@ jobs:
           - { os: windows-2025, triplet: x64-mingw-dynamic, compiler: mingw }
           #- { os: windows-2025, triplet: arm-windows, compiler: msvc }
           - { os: windows-2025, triplet: arm64-windows, compiler: msvc }
-    #env: *build-env
+    env: *build-env
     steps: *build-steps
   # Kept to a minimum, because the macOS runners are limited
   test-mac:
@@ -136,7 +134,7 @@ jobs:
         platform:
           - { os: macos-26-intel, triplet: x64-osx, compiler: clang }
           - { os: macos-26, triplet: arm64-osx, compiler: clang }
-    #env: *build-env
+    env: *build-env
     steps: *build-steps
   # Run different CPU Levels
   test-cpu-levels:
@@ -153,7 +151,7 @@ jobs:
           - { os: ubuntu-26.04, triplet: x64-linux, compiler: gcc }
           - { os: ubuntu-26.04-arm, triplet: arm-linux, compiler: gcc }
           - { os: ubuntu-26.04-arm, triplet: arm64-linux, compiler: gcc }
-    #env: *build-env
+    env: *build-env
     steps: *build-steps
   # Run older c++ versions
   test-legacy-cxx:
@@ -168,7 +166,7 @@ jobs:
         platform:
           - { os: ubuntu-26.04, triplet: x64-linux, compiler: gcc }
           - { os: windows-2025, triplet: x64-windows, compiler: msvc }
-    #env: *build-env
+    env: *build-env
     steps: *build-steps
   all-checks-passed:
     name: All checks passed
