@@ -104,7 +104,7 @@ macro(define_project
     string(TOUPPER ${MACRO_NAME} MACRO_NAME)
 
     # If cross compiling but not emulating, you cannot test
-    if (CMAKE_CROSSCOMPILING AND NOT CMAKE_CROSSCOMPILING_EMULATOR)
+    if (CMAKE_CROSSCOMPILING AND NOT CMAKE_CROSSCOMPILING_EMULATOR AND NOT CPPNS_HOST_CAN_RUN_TARGET)
         option(${MACRO_NAME}_TEST "Enable testing ${PROJECT_NAME} features" OFF)
     else ()
         option(${MACRO_NAME}_TEST "Enable testing ${PROJECT_NAME} features" ${PROJECT_IS_TOP_LEVEL})

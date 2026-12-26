@@ -96,7 +96,7 @@ jobs:
           testPreset: '${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}'
           testPresetAdditionalArgs: "['-C', '${{ matrix.configuration }}', '--no-tests=error']"
 
-        # Upload test logs to github as a workflow artifact
+        # Upload test logs to GitHub as a workflow artifact
       - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v7
@@ -117,8 +117,8 @@ jobs:
           - { os: windows-2025, triplet: x86-windows, compiler: msvc }
           - { os: windows-2025, triplet: x64-windows, compiler: msvc }
           - { os: windows-2025, triplet: x64-mingw-dynamic, compiler: mingw }
-          #- { os: windows-2025, triplet: arm-windows, compiler: msvc }
-          - { os: windows-2025, triplet: arm64-windows, compiler: msvc }
+          #- { os: windows-11-arm, triplet: arm-windows, compiler: msvc }
+          - { os: windows-11-arm, triplet: arm64-windows, compiler: msvc }
     env: *build-env
     steps: *build-steps
   # Kept to a minimum, because the macOS runners are limited
