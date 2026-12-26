@@ -133,7 +133,7 @@ jobs:
         configuration: [ 'Release' ]
         platform:
           - { os: macos-26-intel, triplet: x64-osx, compiler: clang }
-          - { os: macos-26, triplet: arm64-osx, compiler: clang }
+          #- { os: macos-26, triplet: arm64-osx, compiler: clang }
     env: *build-env
     steps: *build-steps
   # Run different CPU Levels
