@@ -142,6 +142,8 @@ jobs:
         platform:
           - { os: ubuntu-26.04, triplet: x64-linux, compiler: gcc }
           - { os: windows-2025, triplet: x64-windows, compiler: msvc }
+    env: *build-env
+    steps: *build-steps
   # Run older c++ versions
   test-debug:
     name: c++${{ matrix.cxx_standard }}-${{ matrix.configuration }}-cpu-v${{ matrix.cpu_level }}-${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}-cmake-run
