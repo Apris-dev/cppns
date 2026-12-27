@@ -76,8 +76,8 @@ namespace UTF {
 
     // Gives back the unit in the byte order we want, swapping only if the machine's own order is different.
     template <typename TType>
-    constexpr static TType toEndian(TType c, const Endian endian) noexcept {
-        if (endian == Endian::NATIVE)
+    constexpr static TType toEndian(TType c, const Endian inEndian) noexcept {
+        if (inEndian == Endian::NATIVE)
             return c;
         return swapBytes(c);
     }
@@ -89,266 +89,266 @@ namespace UTF {
     // lo and hi are the ranges that are possible for the second byte
     template <typename TSize>
     struct LeadCharInfo {
-        size_t length;
-        TSize lo, hi;
+        size_t mLength;
+        TSize mLo, mHi;
     };
 
-    constexpr static LeadCharInfo<uint8> classifyLeadChar(const uint8 b0) noexcept {
-        if (b0 < 0x80)
-            return {.length = 1, .lo = 0x80, .hi = 0xBF};
-        if (b0 < 0xC2)
-            return {.length = 0, .lo = 0, .hi = 0};
-        if (b0 <= 0xDF)
-            return {.length = 2, .lo = 0x80, .hi = 0xBF};
-        if (b0 == 0xE0)
-            return {.length = 3, .lo = 0xA0, .hi = 0xBF};
-        if (b0 == 0xED)
-            return {.length = 3, .lo = 0x80, .hi = 0x9F};
-        if (b0 <= 0xEF)
-            return {.length = 3, .lo = 0x80, .hi = 0xBF};
-        if (b0 == 0xF0)
-            return {.length = 4, .lo = 0x90, .hi = 0xBF};
-        if (b0 == 0xF4)
-            return {.length = 4, .lo = 0x80, .hi = 0x8F};
-        if (b0 <= 0xF3)
-            return {.length = 4, .lo = 0x80, .hi = 0xBF};
-        return {.length = 0, .lo = 0, .hi = 0};
+    constexpr static LeadCharInfo<uint8> classifyLeadChar(const uint8 inB0) noexcept {
+        if (inB0 < 0x80)
+            return {.mLength = 1, .mLo = 0x80, .mHi = 0xBF};
+        if (inB0 < 0xC2)
+            return {.mLength = 0, .mLo = 0, .mHi = 0};
+        if (inB0 <= 0xDF)
+            return {.mLength = 2, .mLo = 0x80, .mHi = 0xBF};
+        if (inB0 == 0xE0)
+            return {.mLength = 3, .mLo = 0xA0, .mHi = 0xBF};
+        if (inB0 == 0xED)
+            return {.mLength = 3, .mLo = 0x80, .mHi = 0x9F};
+        if (inB0 <= 0xEF)
+            return {.mLength = 3, .mLo = 0x80, .mHi = 0xBF};
+        if (inB0 == 0xF0)
+            return {.mLength = 4, .mLo = 0x90, .mHi = 0xBF};
+        if (inB0 == 0xF4)
+            return {.mLength = 4, .mLo = 0x80, .mHi = 0x8F};
+        if (inB0 <= 0xF3)
+            return {.mLength = 4, .mLo = 0x80, .mHi = 0xBF};
+        return {.mLength = 0, .mLo = 0, .mHi = 0};
     }
 
-    constexpr static LeadCharInfo<uint16> classifyLeadChar16(const uint16 b0) noexcept {
-        if (b0 < 0xD800 || b0 > 0xDFFF)
-            return {.length = 1, .lo = 0, .hi = 0};
-        if (b0 <= 0xDBFF)
-            return {.length = 2, .lo = 0xDC00, .hi = 0xDFFF};
-        return {.length = 0, .lo = 0, .hi = 0};
+    constexpr static LeadCharInfo<uint16> classifyLeadChar16(const uint16 inB0) noexcept {
+        if (inB0 < 0xD800 || inB0 > 0xDFFF)
+            return {.mLength = 1, .mLo = 0, .mHi = 0};
+        if (inB0 <= 0xDBFF)
+            return {.mLength = 2, .mLo = 0xDC00, .mHi = 0xDFFF};
+        return {.mLength = 0, .mLo = 0, .mHi = 0};
     }
 
     constexpr static bool isASCII(const char c) noexcept {
-        return classifyLeadChar(c).length == 1;
+        return classifyLeadChar(c).mLength == 1;
     }
 
     constexpr static bool isUCS2(const char16 c) noexcept {
-        return classifyLeadChar16(c).length <= 2;
+        return classifyLeadChar16(c).mLength <= 2;
     }
 
-    constexpr static bool isUCS4(const char32 cp) noexcept {
-        return cp <= 0x10FFFF && (cp < 0xD800 || cp > 0xDFFF);
+    constexpr static bool isUCS4(const char32 inCp) noexcept {
+        return inCp <= 0x10FFFF && (inCp < 0xD800 || inCp > 0xDFFF);
     }
 
     template <typename TChar>
-    constexpr static void appendUTF(std::basic_string<TChar>& out, char32 cp, const Endian endian = Endian::NATIVE) {
-        if (!isUCS4(cp)) cp = ReplacementChar;
+    constexpr static void appendUTF(std::basic_string<TChar>& outString, char32 inCp, [[maybe_unused]] const Endian inEndian = Endian::NATIVE) {
+        if (!isUCS4(inCp)) inCp = ReplacementChar;
 
-        if (cp < 0x80) {
-            out.push_back(static_cast<TChar>(cp));
-        } else if (cp < 0x800) {
-            out.push_back(static_cast<TChar>(0xC0 | (cp >> 6)));
-            out.push_back(static_cast<TChar>(0x80 | (cp & 0x3F)));
-        } else if (cp < 0x10000) {
-            out.push_back(static_cast<TChar>(0xE0 | (cp >> 12)));
-            out.push_back(static_cast<TChar>(0x80 | ((cp >> 6) & 0x3F)));
-            out.push_back(static_cast<TChar>(0x80 | (cp & 0x3F)));
+        if (inCp < 0x80) {
+            outString.push_back(static_cast<TChar>(inCp));
+        } else if (inCp < 0x800) {
+            outString.push_back(static_cast<TChar>(0xC0 | (inCp >> 6)));
+            outString.push_back(static_cast<TChar>(0x80 | (inCp & 0x3F)));
+        } else if (inCp < 0x10000) {
+            outString.push_back(static_cast<TChar>(0xE0 | (inCp >> 12)));
+            outString.push_back(static_cast<TChar>(0x80 | ((inCp >> 6) & 0x3F)));
+            outString.push_back(static_cast<TChar>(0x80 | (inCp & 0x3F)));
         } else {
-            out.push_back(static_cast<TChar>(0xF0 | (cp >> 18)));
-            out.push_back(static_cast<TChar>(0x80 | ((cp >> 12) & 0x3F)));
-            out.push_back(static_cast<TChar>(0x80 | ((cp >> 6) & 0x3F)));
-            out.push_back(static_cast<TChar>(0x80 | (cp & 0x3F)));
+            outString.push_back(static_cast<TChar>(0xF0 | (inCp >> 18)));
+            outString.push_back(static_cast<TChar>(0x80 | ((inCp >> 12) & 0x3F)));
+            outString.push_back(static_cast<TChar>(0x80 | ((inCp >> 6) & 0x3F)));
+            outString.push_back(static_cast<TChar>(0x80 | (inCp & 0x3F)));
         }
     }
 
     template <>
-    constexpr void appendUTF<char16>(std::basic_string<char16>& out, char32 cp, const Endian endian) {
-        if (!isUCS4(cp)) cp = ReplacementChar;
+    constexpr void appendUTF<char16>(std::basic_string<char16>& outString, char32 inCp, const Endian inEndian) {
+        if (!isUCS4(inCp)) inCp = ReplacementChar;
 
-        if (cp < 0x10000) {
-            out.push_back(toEndian(static_cast<char16>(cp), endian));
+        if (inCp < 0x10000) {
+            outString.push_back(toEndian(static_cast<char16>(inCp), inEndian));
         } else {
-            cp -= 0x10000;
-            out.push_back(toEndian(static_cast<char16>(0xD800 | (cp >> 10)), endian));
-            out.push_back(toEndian(static_cast<char16>(0xDC00 | (cp & 0x3FF)), endian));
+            inCp -= 0x10000;
+            outString.push_back(toEndian(static_cast<char16>(0xD800 | (inCp >> 10)), inEndian));
+            outString.push_back(toEndian(static_cast<char16>(0xDC00 | (inCp & 0x3FF)), inEndian));
         }
     }
 
     template <>
-    constexpr void appendUTF<char32>(std::basic_string<char32>& out, char32 cp, const Endian endian) {
-        if (!isUCS4(cp)) cp = ReplacementChar;
-        out.push_back(toEndian(cp, endian));
+    constexpr void appendUTF<char32>(std::basic_string<char32>& outString, char32 inCp, const Endian inEndian) {
+        if (!isUCS4(inCp)) inCp = ReplacementChar;
+        outString.push_back(toEndian(inCp, inEndian));
     }
 
     template <>
-    constexpr void appendUTF<wchar_t>(std::basic_string<wchar_t>& out, char32 cp, const Endian endian) {
+    constexpr void appendUTF<wchar_t>(std::basic_string<wchar_t>& outString, char32 inCp, const Endian inEndian) {
 #if USING_WINDOWS
-        if (!isUCS4(cp)) cp = ReplacementChar;
+        if (!isUCS4(inCp)) inCp = ReplacementChar;
 
-        if (cp < 0x10000) {
-            out.push_back(toEndian(static_cast<char16>(cp), endian));
+        if (inCp < 0x10000) {
+            outString.push_back(toEndian(static_cast<char16>(inCp), inEndian));
         } else {
-            cp -= 0x10000;
-            out.push_back(toEndian(static_cast<char16>(0xD800 | (cp >> 10)), endian));
-            out.push_back(toEndian(static_cast<char16>(0xDC00 | (cp & 0x3FF)), endian));
+            inCp -= 0x10000;
+            outString.push_back(toEndian(static_cast<char16>(0xD800 | (inCp >> 10)), inEndian));
+            outString.push_back(toEndian(static_cast<char16>(0xDC00 | (inCp & 0x3FF)), inEndian));
         }
 #else
-        if (!isUCS4(cp)) cp = ReplacementChar;
-        out.push_back(toEndian(cp, endian));
+        if (!isUCS4(inCp)) inCp = ReplacementChar;
+        outString.push_back(toEndian(inCp, inEndian));
 #endif
     }
 
     // Result of decode
     struct DecodeResult {
-        char32 cp;
-        size_t length;
-        bool valid;
+        char32 mCp;
+        size_t mLength;
+        bool mValid;
     };
 
     // Decodes UTF8 into a UTF32 char, assumes std::string_view contains UTF8
     // If non-UTF8 is present, it is replaced with 'ReplacementChar' and marked as invalid
     template <typename TChar>
-    constexpr static DecodeResult decodeUTF(const std::basic_string_view<TChar> str, const size_t i) {
-        if (i >= str.size())
-                return {.cp = ReplacementChar, .length = 0, .valid = false};
+    constexpr static DecodeResult decodeUTF(const std::basic_string_view<TChar> inStr, const size_t i) {
+        if (i >= inStr.size())
+                return {.mCp = ReplacementChar, .mLength = 0, .mValid = false};
 
-        const auto b0 = static_cast<unsigned char>(str[i]);
+        const auto b0 = static_cast<unsigned char>(inStr[i]);
         const auto [length, lo, hi] = classifyLeadChar(b0);
 
         if (length == 0)
-            return {.cp = ReplacementChar, .length = 1, .valid = false};
+            return {.mCp = ReplacementChar, .mLength = 1, .mValid = false};
 
         if (length == 1)
-            return {.cp = b0, .length = 1, .valid = true};
+            return {.mCp = b0, .mLength = 1, .mValid = true};
 
         // Keep the useful bits of the first byte (the rest just says the length).
         char32 cp = b0 & (0x7F >> length);
 
         for (size_t k = 1; k < length; ++k) {
-            if (i + k >= str.size())
-                return {.cp = ReplacementChar, .length = k, .valid = false};
+            if (i + k >= inStr.size())
+                return {.mCp = ReplacementChar, .mLength = k, .mValid = false};
 
-            const auto b = static_cast<unsigned char>(str[i + k]);
+            const auto b = static_cast<unsigned char>(inStr[i + k]);
 
             if (!(k == 1 ? b >= lo && b <= hi : (b & 0xC0) == 0x80))
-                return {.cp = ReplacementChar, .length = k, .valid = false};
+                return {.mCp = ReplacementChar, .mLength = k, .mValid = false};
 
             // Add this byte's 6 bits
             cp = (cp << 6) | (b & 0x3F);
         }
 
-        return {.cp = cp, .length = length, .valid = true};
+        return {.mCp = cp, .mLength = length, .mValid = true};
     }
 
     // Decodes UTF16 into a UTF32 char
     template <>
     constexpr DecodeResult decodeUTF<char16>(const std::basic_string_view<char16> s, const size_t i) {
         if (i >= s.size())
-            return {.cp = ReplacementChar, .length = 0, .valid = false};
+            return {.mCp = ReplacementChar, .mLength = 0, .mValid = false};
 
         const char16 b0 = s[i];
         const auto info = classifyLeadChar16(b0);
 
         // Invalid
-        if (info.length == 0)
-            return {.cp = ReplacementChar, .length = 1, .valid = false};
+        if (info.mLength == 0)
+            return {.mCp = ReplacementChar, .mLength = 1, .mValid = false};
 
         // Codepoint fits inside the 2 bytes, ie: not surrogate
-        if (info.length == 1)
-            return {.cp = b0, .length = 1, .valid = true};
+        if (info.mLength == 1)
+            return {.mCp = b0, .mLength = 1, .mValid = true};
 
         // First half with no second half
         if (i + 1 >= s.size())
-            return {.cp = ReplacementChar, .length = 1, .valid = false};
+            return {.mCp = ReplacementChar, .mLength = 1, .mValid = false};
 
         // First half and second half cannot fit together
         const char16 second = s[i + 1];
-        if (second < info.lo || second > info.hi)
-            return {.cp = ReplacementChar, .length = 1, .valid = false};
+        if (second < info.mLo || second > info.mHi)
+            return {.mCp = ReplacementChar, .mLength = 1, .mValid = false};
 
         // Add the two halves together
         const char32 cp = 0x10000 + ((static_cast<char32>(b0) - 0xD800) << 10)
                                     + (static_cast<char32>(second) - 0xDC00);
 
-        return {.cp = cp, .length = 2, .valid = true};
+        return {.mCp = cp, .mLength = 2, .mValid = true};
     }
 
     template <>
     constexpr DecodeResult decodeUTF<char32>(const std::basic_string_view<char32> s, const size_t i) {
         if (i >= s.size())
-            return {.cp = ReplacementChar, .length = 0, .valid = false};
+            return {.mCp = ReplacementChar, .mLength = 0, .mValid = false};
 
         const char32 cp = s[i];
         if (!isUCS4(cp))
-            return {.cp = ReplacementChar, .length = 1, .valid = false};
+            return {.mCp = ReplacementChar, .mLength = 1, .mValid = false};
 
-        return {.cp = cp, .length = 1, .valid = true};
+        return {.mCp = cp, .mLength = 1, .mValid = true};
     }
 
     template <>
     constexpr DecodeResult decodeUTF<wchar_t>(const std::basic_string_view<wchar_t> s, const size_t i) {
 #if USING_WINDOWS
         if (i >= s.size())
-            return {.cp = ReplacementChar, .length = 0, .valid = false};
+            return {.mCp = ReplacementChar, .mLength = 0, .mValid = false};
 
         const char16 b0 = s[i];
         const auto info = classifyLeadChar16(b0);
 
         // Invalid
-        if (info.length == 0)
-            return {.cp = ReplacementChar, .length = 1, .valid = false};
+        if (info.mLength == 0)
+            return {.mCp = ReplacementChar, .mLength = 1, .mValid = false};
 
         // Codepoint fits inside the 2 bytes, ie: not surrogate
-        if (info.length == 1)
-            return {.cp = b0, .length = 1, .valid = true};
+        if (info.mLength == 1)
+            return {.mCp = b0, .mLength = 1, .mValid = true};
 
         // First half with no second half
         if (i + 1 >= s.size())
-            return {.cp = ReplacementChar, .length = 1, .valid = false};
+            return {.mCp = ReplacementChar, .mLength = 1, .mValid = false};
 
         // First half and second half cannot fit together
         const char16 second = s[i + 1];
-        if (second < info.lo || second > info.hi)
-            return {.cp = ReplacementChar, .length = 1, .valid = false};
+        if (second < info.mLo || second > info.mHi)
+            return {.mCp = ReplacementChar, .mLength = 1, .mValid = false};
 
         // Add the two halves together
         const char32 cp = 0x10000 + ((static_cast<char32>(b0) - 0xD800) << 10)
                                     + (static_cast<char32>(second) - 0xDC00);
 
-        return {.cp = cp, .length = 2, .valid = true};
+        return {.mCp = cp, .mLength = 2, .mValid = true};
 #else
         if (i >= s.size())
-            return {.cp = ReplacementChar, .length = 0, .valid = false};
+            return {.mCp = ReplacementChar, .mLength = 0, .mValid = false};
 
         const char32 cp = s[i];
         if (!isUCS4(cp))
-            return {.cp = ReplacementChar, .length = 1, .valid = false};
+            return {.mCp = ReplacementChar, .mLength = 1, .mValid = false};
 
-        return {.cp = cp, .length = 1, .valid = true};
+        return {.mCp = cp, .mLength = 1, .mValid = true};
 #endif
     }
 
     struct EncodedChar {
-        char bytes[5];
+        char mBytes[5];
     };
 
-    constexpr static EncodedChar encodeUTF8(const char32& cp) noexcept {
-        if (cp < 0x80)
-            return {static_cast<char>(cp)};
-        if (cp < 0x800)
-            return {static_cast<char>(0xC0 | (cp >> 6)),
-                static_cast<char>(0x80 | (cp & 0x3F)),
+    constexpr static EncodedChar encodeUTF8(const char32& inCp) noexcept {
+        if (inCp < 0x80)
+            return {static_cast<char>(inCp)};
+        if (inCp < 0x800)
+            return {static_cast<char>(0xC0 | (inCp >> 6)),
+                static_cast<char>(0x80 | (inCp & 0x3F)),
                 '\0'};
-        if (cp < 0x10000)
-            return {static_cast<char>(0xE0 | (cp >> 12)),
-                static_cast<char>(0x80 | ((cp >> 6) & 0x3F)),
-                static_cast<char>(0x80 | (cp & 0x3F)),
+        if (inCp < 0x10000)
+            return {static_cast<char>(0xE0 | (inCp >> 12)),
+                static_cast<char>(0x80 | ((inCp >> 6) & 0x3F)),
+                static_cast<char>(0x80 | (inCp & 0x3F)),
                 '\0'};
 
-        return {static_cast<char>(0xF0 | (cp >> 18)),
-            static_cast<char>(0x80 | ((cp >> 12) & 0x3F)),
-            static_cast<char>(0x80 | ((cp >> 6) & 0x3F)),
-            static_cast<char>(0x80 | (cp & 0x3F)),
+        return {static_cast<char>(0xF0 | (inCp >> 18)),
+            static_cast<char>(0x80 | ((inCp >> 12) & 0x3F)),
+            static_cast<char>(0x80 | ((inCp >> 6) & 0x3F)),
+            static_cast<char>(0x80 | (inCp & 0x3F)),
             '\0'};
     }
 
-    constexpr static EncodedChar encodeUTF8(const char16& cp) noexcept {
-        return encodeUTF8(static_cast<char32>(cp));
+    constexpr static EncodedChar encodeUTF8(const char16& inCp) noexcept {
+        return encodeUTF8(static_cast<char32>(inCp));
     }
 
     // Remove invalid UTF8
@@ -361,15 +361,15 @@ namespace UTF {
         while (r < n) {
             const DecodeResult ch = decodeUTF<TChar>(s, r);
 
-            if (ch.valid) {
+            if (ch.mValid) {
                 // Only copy if something was deleted
                 if (w != r)
-                    for (size_t k = 0; k < ch.length; ++k)
+                    for (size_t k = 0; k < ch.mLength; ++k)
                         s[w + k] = s[r + k];
-                w += ch.length;
+                w += ch.mLength;
             }
             // Continue reading past regardless of validity
-            r += ch.length;
+            r += ch.mLength;
         }
 
         // Cut off the leftover tail

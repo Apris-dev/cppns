@@ -36,8 +36,10 @@ Don't edit files. Report only. You can only compile for the host platform, so re
   manipulators whose signature doesn't match the `COArchive&` that operator chains return; the standard `assert`
   disappearing under `NDEBUG` (CI tests in Release).
 - **Threading and lifetime**: `thread_local` and static destruction order, flushing at exit, data races on shared globals.
-- **CMake and repo plumbing**: new packages listed in `packages/CMakeLists.txt` after their dependencies; `link_package`
-  vs `link_package_test` used correctly; new tests registered with `add_package_test`; new files with extensions the
+- **CMake and repo plumbing**: new packages added (`add_subdirectory` in `packages/CMakeLists.txt`, or the group's
+  `add_group` list) after their dependencies; `public_links`/`private_links` paths that name real packages; new tests
+  registered with `add_package_test`; scope read through the `get_*_scope` functions, not variables; `enable_testing()`
+  or `set(CMAKE_...)` inside a `function()`, where it's lost when the function returns; new files with extensions the
   whitelist `.gitignore` doesn't cover (they'd be silently untracked).
 
 ## Output

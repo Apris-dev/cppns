@@ -12,50 +12,50 @@ struct TVirtualIterator<TContainerType, TItrType> {
 
     using Traits = TContainerTraits<TContainerType>;
 
-    constexpr_20 TVirtualIterator(const TItrType& inItr): itr(inItr) {}
+    constexpr_20 TVirtualIterator(const TItrType& inItr): mItr(inItr) {}
 
     constexpr_23 decltype(auto) operator*() noexcept { //returns ref
-        return *itr;
+        return *mItr;
     }
 
     constexpr_20 decltype(auto) operator->() noexcept { //returns pointer
-        return itr.operator->();
+        return mItr.operator->();
     }
 
-    constexpr_20 decltype(auto) operator[](const int offset) noexcept {
-        return itr[offset];
+    constexpr_20 decltype(auto) operator[](const int inOffset) noexcept {
+        return mItr[inOffset];
     }
 
-    constexpr_20 decltype(auto) operator[](const int offset) const noexcept {
-        return itr[offset];
+    constexpr_20 decltype(auto) operator[](const int inOffset) const noexcept {
+        return mItr[inOffset];
     }
 
-    constexpr_20 bool operator==(TVirtualIterator otr) {
-        return itr == otr.itr;
+    constexpr_20 bool operator==(TVirtualIterator inOtr) {
+        return mItr == inOtr.mItr;
     }
 
-    constexpr_20 bool operator!=(TVirtualIterator otr) {
-        return itr != otr.itr;
+    constexpr_20 bool operator!=(TVirtualIterator inOtr) {
+        return mItr != inOtr.mItr;
     }
 
-    constexpr_20 bool operator<(const TVirtualIterator& otr) const noexcept {
-        return itr < otr.itr;
+    constexpr_20 bool operator<(const TVirtualIterator& inOtr) const noexcept {
+        return mItr < inOtr.mItr;
     }
 
-    constexpr_20 bool operator>(const TVirtualIterator& otr) const noexcept {
-        return otr < *this;
+    constexpr_20 bool operator>(const TVirtualIterator& inOtr) const noexcept {
+        return inOtr < *this;
     }
 
-    constexpr_20 bool operator<=(const TVirtualIterator& otr) const noexcept {
-        return !(otr < *this);
+    constexpr_20 bool operator<=(const TVirtualIterator& inOtr) const noexcept {
+        return !(inOtr < *this);
     }
 
-    constexpr_20 bool operator>=(const TVirtualIterator& otr) const noexcept {
-        return !(*this < otr);
+    constexpr_20 bool operator>=(const TVirtualIterator& inOtr) const noexcept {
+        return !(*this < inOtr);
     }
 
     constexpr TVirtualIterator& operator++() noexcept {
-        std::advance(itr, 1);
+        std::advance(mItr, 1);
         return *this;
     }
 
@@ -65,24 +65,24 @@ struct TVirtualIterator<TContainerType, TItrType> {
         return otr;
     }
 
-    constexpr TVirtualIterator& operator+=(const int offset) noexcept {
-        std::advance(itr, offset);
+    constexpr TVirtualIterator& operator+=(const int inOffset) noexcept {
+        std::advance(mItr, inOffset);
         return *this;
     }
 
-    constexpr TVirtualIterator operator+(const int offset) noexcept {
+    constexpr TVirtualIterator operator+(const int inOffset) noexcept {
         TVirtualIterator otr = *this;
-        otr += offset;
+        otr += inOffset;
         return otr;
     }
 
-    constexpr friend TVirtualIterator operator+(const int offset, TVirtualIterator otr) noexcept {
-        otr += offset;
-        return otr;
+    constexpr friend TVirtualIterator operator+(const int inOffset, TVirtualIterator inOtr) noexcept {
+        inOtr += inOffset;
+        return inOtr;
     }
 
     constexpr TVirtualIterator& operator--() noexcept {
-        std::advance(itr, -1);
+        std::advance(mItr, -1);
         return *this;
     }
 
@@ -92,23 +92,23 @@ struct TVirtualIterator<TContainerType, TItrType> {
         return otr;
     }
 
-    constexpr TVirtualIterator& operator-=(const int offset) noexcept {
-        std::advance(itr, -offset);
+    constexpr TVirtualIterator& operator-=(const int inOffset) noexcept {
+        std::advance(mItr, -inOffset);
         return *this;
     }
 
-    constexpr TVirtualIterator operator-(const int offset) noexcept {
+    constexpr TVirtualIterator operator-(const int inOffset) noexcept {
         TVirtualIterator otr = *this;
-        otr -= offset;
+        otr -= inOffset;
         return otr;
     }
 
-    constexpr friend TVirtualIterator operator-(const int offset, TVirtualIterator otr) noexcept {
-        otr -= offset;
-        return otr;
+    constexpr friend TVirtualIterator operator-(const int inOffset, TVirtualIterator inOtr) noexcept {
+        inOtr -= inOffset;
+        return inOtr;
     }
 
-    TItrType itr;
+    TItrType mItr;
 };
 
 // A basic container of any amount of objects
@@ -196,11 +196,11 @@ struct TSequenceContainer : SContainer {
     }
 
     // Checks if a certain index is contained within the container
-    [[nodiscard]] bool isValid(const size_t index) const  { return derived(*this).isValid(index); }
+    [[nodiscard]] bool isValid(const size_t inIndex) const  { return derived(*this).isValid(inIndex); }
 
     // Checks if a certain object is contained within the container
     template <typename TOtherType>
-    [[nodiscard]] bool contains(const TOtherType& obj) const { return derived(*this).contains(obj); }
+    [[nodiscard]] bool contains(const TOtherType& inObj) const { return derived(*this).contains(inObj); }
 
     [[nodiscard]] bool contains(const std::function<bool(const TType&)>& inFunction) {
         return derived(*this).contains(inFunction);
@@ -208,8 +208,8 @@ struct TSequenceContainer : SContainer {
 
     template <typename... TOtherType>
     requires std::conjunction_v<sutil::is_equality_comparable<TType, TOtherType>...>
-    [[nodiscard]] bool containsAll(const TOtherType&... obj) {
-        return derived(*this).containsAll(obj...);
+    [[nodiscard]] bool containsAll(const TOtherType&... inObj) {
+        return derived(*this).containsAll(inObj...);
     }
 
     template <typename... TFunc>
@@ -221,8 +221,8 @@ struct TSequenceContainer : SContainer {
     template <typename... TOtherType,
         std::enable_if_t<std::conjunction_v<sutil::is_equality_comparable<TType, TOtherType>...>, int> = 0
     >
-    [[nodiscard]] bool containsOne(const TOtherType&... obj) {
-        return derived(*this).containsOne(obj...);
+    [[nodiscard]] bool containsOne(const TOtherType&... inObj) {
+        return derived(*this).containsOne(inObj...);
     }
 
     template <typename... TFunc>
@@ -233,7 +233,7 @@ struct TSequenceContainer : SContainer {
 
     // Find a certain element in the container
     template <typename TOtherType>
-    [[nodiscard]] size_t find(const TOtherType& obj) const { return derived(*this).find(obj); }
+    [[nodiscard]] size_t find(const TOtherType& inObj) const { return derived(*this).find(inObj); }
 
     template <typename... TFunc>
     requires std::conjunction_v<std::is_invocable_r<bool, TFunc, const TType&>...>
@@ -248,23 +248,23 @@ struct TSequenceContainer : SContainer {
     }
 
     // Get an element at a specified index
-    [[nodiscard]] TType& get(size_t index)
+    [[nodiscard]] TType& get(size_t inIndex)
     requires (!bIsLimitedAccess) {
-        return derived(*this).get(index);
+        return derived(*this).get(inIndex);
     }
     // Get an element at a specified index
-    [[nodiscard]] const TType& get(size_t index) const
+    [[nodiscard]] const TType& get(size_t inIndex) const
     requires (!bIsLimitedAccess) {
-        return derived(*this).get(index);
+        return derived(*this).get(inIndex);
     }
 
-    [[nodiscard]] TType& operator[](const size_t index)
+    [[nodiscard]] TType& operator[](const size_t inIndex)
     requires (!bIsLimitedAccess) {
-        return get(index);
+        return get(inIndex);
     }
-    [[nodiscard]] const TType& operator[](const size_t index) const
+    [[nodiscard]] const TType& operator[](const size_t inIndex) const
     requires (!bIsLimitedAccess) {
-        return get(index);
+        return get(inIndex);
     }
 
     // Fills with default constructed objects
@@ -272,53 +272,53 @@ struct TSequenceContainer : SContainer {
     requires (bIsLimitedSize)  { derived(*this).fill(); }
 
     // Fills with specified objects
-    void fill(const TType& obj)
-    requires (bIsLimitedSize) { derived(*this).fill(obj); }
+    void fill(const TType& inObj)
+    requires (bIsLimitedSize) { derived(*this).fill(inObj); }
 
     // Fills with objects returned by func
-    void fill(const std::function<TType(size_t)>& func)
-    requires (bIsLimitedSize) { derived(*this).fill(func); }
+    void fill(const std::function<TType(size_t)>& inFunc)
+    requires (bIsLimitedSize) { derived(*this).fill(inFunc); }
 
     // Fills container with n defaulted elements
-    void resize(size_t amt)
-    requires (!bIsLimitedSize) { derived(*this).resize(amt); }
+    void resize(size_t inAmt)
+    requires (!bIsLimitedSize) { derived(*this).resize(inAmt); }
 
     // Fills container with TType& elements with size amt
-    void resize(size_t amt, const std::function<TType(size_t)>& func)
-    requires (!bIsLimitedSize) { derived(*this).resize(amt, func); }
+    void resize(size_t inAmt, const std::function<TType(size_t)>& inFunc)
+    requires (!bIsLimitedSize) { derived(*this).resize(inAmt, inFunc); }
 
     // Reserves memory for n elements
-    void reserve(size_t amt)
+    void reserve(size_t inAmt)
     requires bIsContiguousMemory {
-        derived(*this).reserve(amt);
+        derived(*this).reserve(inAmt);
     }
 
     // Adds a defaulted element to the container
     TType& push() requires (!bIsLimitedSize) { return derived(*this).push(); }
     // Adds an element to the container, returning the index where it was added
-    size_t push(const TType& obj) requires (!bIsLimitedSize) { return derived(*this).push(obj); }
+    size_t push(const TType& inObj) requires (!bIsLimitedSize) { return derived(*this).push(inObj); }
     // Adds an element to the container, returning the index where it was added
-    size_t push(TType&& obj) requires (!bIsLimitedSize) { return derived(*this).push(std::move(obj)); }
+    size_t push(TType&& inObj) requires (!bIsLimitedSize) { return derived(*this).push(std::move(inObj)); }
     // Inserts an element at a specified index
-    void push(size_t index, const TType& obj)
+    void push(size_t inIndex, const TType& inObj)
     requires (!bIsLimitedAccess) {
-        derived(*this).push(index, obj);
+        derived(*this).push(inIndex, inObj);
     }
     // Inserts an element at a specified index
-    void push(size_t index, TType&& obj)
+    void push(size_t inIndex, TType&& inObj)
     requires (!bIsLimitedAccess) {
-        derived(*this).push(index, std::move(obj));
+        derived(*this).push(inIndex, std::move(inObj));
     }
 
     // Replaces an element at a specified index, and returns the original
-    void replace(size_t index, const TType& obj)
+    void replace(size_t inIndex, const TType& inObj)
     requires (!bIsLimitedAccess) {
-        derived(*this).push(index, obj);
+        derived(*this).push(inIndex, inObj);
     }
     // Replaces an element at a specified index, and returns the original
-    void replace(size_t index, TType&& obj)
+    void replace(size_t inIndex, TType&& inObj)
     requires (!bIsLimitedAccess) {
-        derived(*this).replace(index, std::move(obj));
+        derived(*this).replace(inIndex, std::move(inObj));
     }
 
     // Removes all elements from the container
@@ -327,15 +327,15 @@ struct TSequenceContainer : SContainer {
     // Removes the topmost element from the container
     void pop() requires (!bIsLimitedSize) { derived(*this).pop(); }
     // Removes an element at the specified index
-    void popAt(size_t index)
+    void popAt(size_t inIndex)
     requires (!bIsLimitedAccess && !bIsLimitedSize) {
-        derived(*this).popAt(index);
+        derived(*this).popAt(inIndex);
     }
     // Removes a certain object from the container
     template <typename TOtherType>
     requires (!bIsLimitedAccess && !bIsLimitedSize)
-    void erase(const TOtherType& obj) {
-        derived(*this).erase(obj);
+    void erase(const TOtherType& inObj) {
+        derived(*this).erase(inObj);
     }
 
     void sort()
@@ -343,43 +343,43 @@ struct TSequenceContainer : SContainer {
         derived(*this).sort();
     }
 
-    template <typename Func>
+    template <typename TFunc>
     requires (!bIsLimitedAccess && !bIsForwardOnly)
-    void sort(Func&& func) {
-        derived(*this).sort(std::forward<Func>(func));
+    void sort(TFunc&& inFunc) {
+        derived(*this).sort(std::forward<TFunc>(inFunc));
     }
 
     // Moves an object at index from this to container otr
     template <typename TOtherContainerType>
     requires (!bIsLimitedAccess && !bIsLimitedSize)
-    void transfer(TSequenceContainer<TOtherContainerType>& otr, const size_t index) {
-        derived(*this).transfer(otr, index);
+    void transfer(TSequenceContainer<TOtherContainerType>& inOtr, const size_t inIndex) {
+        derived(*this).transfer(inOtr, inIndex);
     }
 
     // Appends another container to this current one
     template <typename TOtherContainerType>
     requires (!bIsLimitedSize)
-    void append(const TSequenceContainer<TOtherContainerType>& otr) {
-        derived(*this).append(otr);
+    void append(const TSequenceContainer<TOtherContainerType>& inOtr) {
+        derived(*this).append(inOtr);
     }
 
-    void doFor(const size_t index, const std::function<void(TType&)>& func) {
-        func(get(index));
+    void doFor(const size_t inIndex, const std::function<void(TType&)>& inFunc) {
+        inFunc(get(inIndex));
     }
 
-    void doFor(const size_t index, const std::function<void(const TType&)>& func) const {
-        func(get(index));
+    void doFor(const size_t inIndex, const std::function<void(const TType&)>& inFunc) const {
+        inFunc(get(inIndex));
     }
 
-    void doFor(const size_t start, const size_t end, const std::function<void(size_t, TType&)>& func) {
-        for (size_t i = start; i < end; ++i) {
-            func(i, get(i));
+    void doFor(const size_t inStart, const size_t inEnd, const std::function<void(size_t, TType&)>& inFunc) {
+        for (size_t i = inStart; i < inEnd; ++i) {
+            inFunc(i, get(i));
         }
     }
 
-    void doFor(const size_t start, const size_t end, const std::function<void(size_t, const TType&)>& func) const {
-        for (size_t i = start; i < end; ++i) {
-            func(i, get(i));
+    void doFor(const size_t inStart, const size_t inEnd, const std::function<void(size_t, const TType&)>& inFunc) const {
+        for (size_t i = inStart; i < inEnd; ++i) {
+            inFunc(i, get(i));
         }
     }
 

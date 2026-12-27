@@ -8,9 +8,9 @@ std::vector<std::string> gLoadedModules;
 struct SPrinter {
     SPrinter() {
         print << "TestTrueMain Library Loaded!" << EOL;
-        loaded = true;
+        mLoaded = true;
     }
-    bool loaded = false;
+    bool mLoaded = false;
 };
 SPrinter gPrinter;
 
@@ -18,6 +18,6 @@ std::vector<std::string> getModules() {
     return gLoadedModules;
 }
 
-void addModule(const std::string& str) {
-    gLoadedModules.emplace_back(str);
+void addModule(const std::string& inStr) {
+    gLoadedModules.emplace_back(inStr);
 }

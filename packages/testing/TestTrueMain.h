@@ -5,4 +5,4 @@
 
 EXPORT std::vector<std::string> getModules();
 
-EXPORT void addModule(const std::string& str);
+EXPORT void addModule(const std::string& inStr);

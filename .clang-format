@@ -32,7 +32,7 @@ AllowShortLambdasOnASingleLine: All
 # Templates, concepts and constructors
 BreakTemplateDeclarations: Leave
 SpaceAfterTemplateKeyword: true
-RequiresClausePosition: OwnLine
+RequiresClausePosition: OwnLineWithBrace
 IndentRequiresClause: false
 RequiresExpressionIndentation: OuterScope
 BreakConstructorInitializers: BeforeColon

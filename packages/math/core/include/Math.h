@@ -245,7 +245,7 @@ namespace Math {
 
             // Only a zero needs its bits read. Converting to double keeps the sign of a zero, and double has a fixed
             // layout to bit_cast (long double can contain padding).
-            return (std::bit_cast<uint64>(static_cast<double>(inValue)) >> 63) != 0;
+            return (std::bit_cast<uint64>(static_cast<double>(inValue)) >> 63u) != 0;
         }
 
         // The exact pi/2 minus TWorkType's correctly rounded pi/2 (Constants::halfPi), for each IEEE format's significand

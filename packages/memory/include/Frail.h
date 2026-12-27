@@ -12,111 +12,111 @@
 template <typename TType>
 struct TFrail {
 
-    TFrail(const TWeak<TType>& ptr) noexcept
-    : m_ptr(ptr.m_ptr.lock().get()) {}
+    TFrail(const TWeak<TType>& inPtr) noexcept
+    : m_Ptr(inPtr.m_ptr.lock().get()) {}
 
-    TFrail(const std::weak_ptr<TType>& ptr) noexcept
-    : m_ptr(ptr.lock().get()) {}
-
-    template <typename TOtherType>
-    TFrail(const TShared<TOtherType>& shared) noexcept
-    : m_ptr(shared.m_ptr.get()) {}
+    TFrail(const std::weak_ptr<TType>& inPtr) noexcept
+    : m_Ptr(inPtr.lock().get()) {}
 
     template <typename TOtherType>
-    TFrail(const std::shared_ptr<TOtherType>& shared) noexcept
-    : m_ptr(shared.get()) {}
+    TFrail(const TShared<TOtherType>& inShared) noexcept
+    : m_Ptr(inShared.m_ptr.get()) {}
 
     template <typename TOtherType>
-    TFrail(const TUnique<TOtherType>& unique) noexcept
-    : m_ptr(unique.m_ptr.get()) {}
+    TFrail(const std::shared_ptr<TOtherType>& inShared) noexcept
+    : m_Ptr(inShared.get()) {}
 
     template <typename TOtherType>
-    TFrail(const std::unique_ptr<TOtherType>& unique) noexcept
-    : m_ptr(unique.get()) {}
+    TFrail(const TUnique<TOtherType>& inUnique) noexcept
+    : m_Ptr(inUnique.m_ptr.get()) {}
+
+    template <typename TOtherType>
+    TFrail(const std::unique_ptr<TOtherType>& inUnique) noexcept
+    : m_Ptr(inUnique.get()) {}
 
     TFrail() = default;
 
-    TFrail(TType* ptr): m_ptr(ptr) {}
+    TFrail(TType* inPtr): m_Ptr(inPtr) {}
 
     TFrail(std::nullptr_t) noexcept {}
 
     TFrail& operator=(std::nullptr_t) noexcept {
-        m_ptr = nullptr;
+        m_Ptr = nullptr;
         return *this;
     }
 
     template <typename TOtherType>
-    TFrail(const TFrail<TOtherType>& otr) = delete;
+    TFrail(const TFrail<TOtherType>& inOtr) = delete;
 
     /*
      * Allow copies of same type
      */
 
-    TFrail(const TFrail& otr) noexcept = default;
+    TFrail(const TFrail& inOtr) noexcept = default;
 
     template <typename TOtherType = TType>
     requires std::is_convertible_v<TOtherType*, TType*>
-    TFrail(TFrail<TOtherType>&& otr)
+    TFrail(TFrail<TOtherType>&& inOtr)
 #ifdef __cpp_lib_is_nothrow_convertible
     noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>)
 #else
     noexcept
 #endif
-    : m_ptr(std::move(otr.m_ptr)) {}
+    : m_Ptr(std::move(inOtr.m_ptr)) {}
 
     template <typename TOtherType>
-    TFrail& operator=(const TFrail<TOtherType>& otr) = delete;
+    TFrail& operator=(const TFrail<TOtherType>& inOtr) = delete;
 
     /*
      * Allow copies of same type
      */
 
-    TFrail& operator=(const TFrail& otr) noexcept = default;
+    TFrail& operator=(const TFrail& inOtr) noexcept = default;
 
     template <typename TOtherType = TType>
     requires std::is_convertible_v<TOtherType*, TType*>
-    TFrail& operator=(TFrail<TOtherType>&& otr)
+    TFrail& operator=(TFrail<TOtherType>&& inOtr)
 #ifdef __cpp_lib_is_nothrow_convertible
 noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>) {
 #else
 noexcept {
 #endif
-        this->m_ptr = std::move(otr.m_ptr);
+        this->m_Ptr = std::move(inOtr.m_ptr);
         return *this;
     }
 
     template <typename TOtherType>
     TFrail<TOtherType> staticCast() const noexcept {
-        return TFrail<TOtherType>{static_cast<TOtherType*>(m_ptr)};
+        return TFrail<TOtherType>{static_cast<TOtherType*>(m_Ptr)};
     }
 
     template <typename TOtherType>
     TFrail<TOtherType> dynamicCast() const noexcept {
-        return TFrail<TOtherType>{dynamic_cast<TOtherType*>(m_ptr)};
+        return TFrail<TOtherType>{dynamic_cast<TOtherType*>(m_Ptr)};
     }
 
     template <typename TOtherType>
     TFrail<TOtherType> reinterpretCast() const noexcept {
-        return TFrail<TOtherType>{reinterpret_cast<TOtherType*>(m_ptr)};
+        return TFrail<TOtherType>{reinterpret_cast<TOtherType*>(m_Ptr)};
     }
 
     template <typename TOtherType>
     TFrail<TOtherType> constCast() const noexcept {
-        return TFrail<TOtherType>{const_cast<TOtherType*>(m_ptr)};
+        return TFrail<TOtherType>{const_cast<TOtherType*>(m_Ptr)};
     }
 
     TType* operator->() const noexcept {
-        return m_ptr;
+        return m_Ptr;
     }
 
     TType& operator*() const noexcept {
-        return *m_ptr;
+        return *m_Ptr;
     }
 
-    TType* get() const noexcept { return m_ptr; }
+    TType* get() const noexcept { return m_Ptr; }
 
     operator bool() const noexcept {
-        return m_ptr != nullptr;
+        return m_Ptr != nullptr;
     }
 
     template <typename TOtherType>
@@ -176,32 +176,32 @@ noexcept {
     }
 
     friend CBinaryReader& operator>>(CBinaryReader& inArchive, TFrail& inValue) {
-    inArchive >> inValue.m_ptr;
+    inArchive >> inValue.m_Ptr;
     return inArchive;
 }
 
     friend CBinaryWriter& operator<<(CBinaryWriter& inArchive, const TFrail& inValue) {
-    inArchive << inValue.m_ptr;
+    inArchive << inValue.m_Ptr;
     return inArchive;
 }
 
     friend CStringReader& operator>>(CStringReader& inArchive, TFrail& inValue) {
-    inArchive >> inValue.m_ptr;
+    inArchive >> inValue.m_Ptr;
     return inArchive;
 }
 
     friend CStringWriter& operator<<(CStringWriter& inArchive, const TFrail& inValue) {
-    inArchive << inValue.m_ptr;
+    inArchive << inValue.m_Ptr;
     return inArchive;
 }
 
     friend CTextReader& operator>>(CTextReader& inArchive, TFrail& inValue) {
-    inArchive >> inValue.m_ptr;
+    inArchive >> inValue.m_Ptr;
     return inArchive;
 }
 
     friend CTextWriter& operator<<(CTextWriter& inArchive, const TFrail& inValue) {
-    inArchive << inValue.m_ptr;
+    inArchive << inValue.m_Ptr;
     return inArchive;
 }
 
@@ -219,7 +219,7 @@ private:
     template <typename>
     friend struct TFrail;
 
-    TType* m_ptr = nullptr;
+    TType* m_Ptr = nullptr;
 };
 
 template <typename TType>
@@ -243,7 +243,7 @@ template<typename TType>
 struct std::hash<TFrail<TType>> {
     size_t operator()(const TFrail<TType>& obj) const noexcept {
         std::hash<TType*> ptrHash;
-        return ptrHash(obj.m_ptr);
+        return ptrHash(obj.m_Ptr);
     }
 };
 #endif

@@ -1,48 +1,56 @@
+include_guard(GLOBAL)
+
 include(${CMAKE_CURRENT_LIST_DIR}/assert.cmake)
 
 function (_link_package_impl LINK_TARGET LINK_VISIBILITY)
     _ensure_package_scope("Cannot link a package outside of package scope!")
 
+    get_package_scope(CURRENT_PACKAGE)
+    get_group_scope(CURRENT_GROUP)
+
     # Cannot link with itself
-    if ("${LINK_TARGET}" STREQUAL "${CURRENT_SCOPE_PACKAGE}")
-        project_message(FATAL_ERROR "Package ${CURRENT_SCOPE_PACKAGE} cannot link with itself!")
+    if ("${LINK_TARGET}" STREQUAL "${CURRENT_PACKAGE}")
+        project_message(FATAL_ERROR "Package ${CURRENT_PACKAGE} cannot link with itself!")
     endif ()
 
     # A package is inside its ancestors, so linking one would be a cycle.
     # Walk the real parents rather than matching names, 'cppns-test' is not inside 'cppns' even though it starts with it
-    set(ANCESTOR ${CURRENT_SCOPE_GROUP})
+    set(ANCESTOR ${CURRENT_GROUP})
     while (ANCESTOR)
         if ("${ANCESTOR}" STREQUAL "${LINK_TARGET}")
-            project_message(FATAL_ERROR "Package ${CURRENT_SCOPE_PACKAGE} cannot link with its ancestor ${LINK_TARGET}!")
+            project_message(FATAL_ERROR "Package ${CURRENT_PACKAGE} cannot link with its ancestor ${LINK_TARGET}!")
         endif ()
         get_target_property(ANCESTOR ${ANCESTOR} PARENT_GROUP)
     endwhile ()
 
     # The link type this package supports for the requested one, always INTERFACE for interfaces
-    get_target_property(INCLUDE_SCOPE ${CURRENT_SCOPE_PACKAGE} "${LINK_VISIBILITY}_INCLUDE_SCOPE")
+    get_target_property(INCLUDE_SCOPE ${CURRENT_PACKAGE} "${LINK_VISIBILITY}_INCLUDE_SCOPE")
     if (NOT INCLUDE_SCOPE)
-        package_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${CURRENT_SCOPE_PACKAGE} doesn't support that link type!")
+        project_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${CURRENT_PACKAGE} doesn't support that link type!")
     endif ()
 
-    package_message(STATUS "Linked To: ${INCLUDE_SCOPE} ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
-    target_link_libraries(${CURRENT_SCOPE_PACKAGE} ${INCLUDE_SCOPE} ${LINK_TARGET})
+    project_message(STATUS "${INCLUDE_SCOPE} link to ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
+    target_link_libraries(${CURRENT_PACKAGE} ${INCLUDE_SCOPE} ${LINK_TARGET})
 
     # Append the link for the verification check
-    set_property(TARGET ${CURRENT_SCOPE_PACKAGE} APPEND PROPERTY LINKS ${LINK_TARGET})
+    set_property(TARGET ${CURRENT_PACKAGE} APPEND PROPERTY LINKS ${LINK_TARGET})
 endfunction()
 
 function (_link_test_impl LINK_TARGET LINK_VISIBILITY)
     _ensure_test_scope("Cannot link a test outside of test scope!")
 
-    set(TEST_TARGET ${CURRENT_SCOPE_PACKAGE}-${CURRENT_SCOPE_TEST})
+    get_package_scope(CURRENT_PACKAGE)
+    get_test_scope(CURRENT_TEST)
+
+    set(TEST_TARGET ${CURRENT_PACKAGE}-${CURRENT_TEST})
 
     # The link type this package supports for the requested one, always INTERFACE for interfaces
     get_target_property(INCLUDE_SCOPE ${TEST_TARGET} "${LINK_VISIBILITY}_INCLUDE_SCOPE")
     if (NOT INCLUDE_SCOPE)
-        package_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${TEST_TARGET} doesn't support that link type!")
+        project_message(FATAL_ERROR "Cannot link ${LINK_TARGET} as ${LINK_VISIBILITY}, ${TEST_TARGET} doesn't support that link type!")
     endif ()
 
-    package_message(STATUS "Linked To: ${INCLUDE_SCOPE} ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
+    project_message(STATUS "${INCLUDE_SCOPE} link to ${LINK_TARGET} (asked for ${LINK_VISIBILITY})")
     target_link_libraries(${TEST_TARGET} ${INCLUDE_SCOPE} ${LINK_TARGET})
 
     # Append the link for the verification check

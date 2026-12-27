@@ -18,11 +18,11 @@ namespace Hash {
 
     public:
 
-        [[nodiscard]] size_t get() const { return hash; }
+        [[nodiscard]] size_t get() const { return m_Hash; }
 
         void operator+=(const size_t inHash) {
     #ifdef __cpp_lib_bitops
-            hash = std::rotl(hash, Limits::digits<size_t> / 3) ^ distribute(inHash);
+            m_Hash = std::rotl(m_Hash, Limits::digits<size_t> / 3) ^ distribute(inHash);
     #else
             hash = rotl(hash, Limits::digits<size_t> / 3) ^ distribute(inHash);
     #endif
@@ -58,7 +58,7 @@ namespace Hash {
          */
 
         template<typename TType>
-        constexpr static TType xorshift(const TType& n, int i) noexcept {
+        constexpr static TType xorshift(const TType& n, unsigned int i) noexcept {
             return n ^ (n >> i);
         }
 
@@ -82,7 +82,7 @@ namespace Hash {
         }
     #endif
 
-        size_t hash = 0;
+        size_t m_Hash = 0;
 
     };
 }

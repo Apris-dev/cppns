@@ -342,7 +342,7 @@ namespace Math {
         };
     }
 
-    template <Matrix::Order TOrder = Matrix::Order::RowMajor, Is::FloatingPoint TType>
+    template <Matrix::Order TOrder = Matrix::Order::ROW_MAJOR, Is::FloatingPoint TType>
     [[nodiscard]] constexpr TMat<3, 3, TType, TOrder> toMat3(const TQuaternion<TType>& inQuat) {
         const auto& q = inQuat;
         return {
@@ -353,7 +353,7 @@ namespace Math {
     }
 
     // The rotation as a 4x4 transform, with no translation
-    template <Matrix::Order TOrder = Matrix::Order::RowMajor, Is::FloatingPoint TType>
+    template <Matrix::Order TOrder = Matrix::Order::ROW_MAJOR, Is::FloatingPoint TType>
     [[nodiscard]] constexpr TMat<4, 4, TType, TOrder> toMat4(const TQuaternion<TType>& inQuat) {
         const TMat<3, 3, TType, TOrder> rotation = toMat3<TOrder>(inQuat);
         TMat<4, 4, TType, TOrder> result = TMat<4, 4, TType, TOrder>::identity();

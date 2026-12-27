@@ -6,36 +6,42 @@ on:
   pull_request:
     branches: [ main, dev ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# See: https://github.com/actions/runner-images
 jobs:
-  build:
-    name: c++${{ matrix.cxx_standard }}-${{ matrix.platform.name }}-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}-cmake-run
+  # Every platform but macOS, on both standards and at both CPU levels
+  test-platforms:
+    name: c++${{ matrix.cxx_standard }}-${{ matrix.configuration }}-cpu-v${{ matrix.cpu_level }}-${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}-cmake-run
     runs-on: ${{ matrix.platform.os }}
     strategy:
       fail-fast: false
       matrix:
-        # Run on the newest standard
-        cxx_standard: [23]
-
-        # See: https://github.com/actions/runner-images
+        cxx_standard: [ 23 ]
+        cpu_level: [ 1 ]
+        configuration: [ 'Release' ]
         platform:
-          # Linux (GCC, Clang)
-          - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
-          - { arch: x86, triplet: x86-linux, name: linux, os: ubuntu-26.04, compiler: clang }
-          - &gcc-x64 { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-26.04, compiler: gcc }
-          - &clang-x64 { arch: x64, triplet: x64-linux, name: linux, os: ubuntu-26.04, compiler: clang }
-          - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-26.04-arm, compiler: gcc }
-          - { arch: arm, triplet: arm-linux, name: linux, os: ubuntu-26.04-arm, compiler: clang }
-          - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-26.04-arm, compiler: gcc }
-          - { arch: arm64, triplet: arm64-linux, name: linux, os: ubuntu-26.04-arm, compiler: clang }
-          # Mac (Clang)
-          - { arch: x64, triplet: x64-osx, name: macos, os: macos-26-intel, compiler: clang }
-          - { arch: arm64, triplet: arm64-osx, name: macos, os: macos-26, compiler: clang }
-          # Windows (MSVC, MinGW)
-          - { arch: x86, triplet: x86-windows, name: windows, os: windows-2025, compiler: msvc }
-          - &msvc-x64 { arch: x64, triplet: x64-windows, name: windows, os: windows-2025, compiler: msvc }
-          - { arch: x64, triplet: x64-mingw-dynamic, name: windows, os: windows-2025, compiler: mingw }
-          #- { arch: arm, triplet: arm-windows, name: windows, os: windows-2025, compiler: msvc }
-          - { arch: arm64, triplet: arm64-windows, name: windows, os: windows-2025, compiler: msvc }
+            # GCC
+          - { os: ubuntu-26.04, triplet: x86-linux, compiler: gcc }
+          - { os: ubuntu-26.04, triplet: x64-linux, compiler: gcc }
+          - { os: ubuntu-26.04-arm, triplet: arm-linux, compiler: gcc }
+          - { os: ubuntu-26.04-arm, triplet: arm64-linux, compiler: gcc }
+            # Clang
+          - { os: ubuntu-26.04, triplet: x86-linux, compiler: clang }
+          - { os: ubuntu-26.04, triplet: x64-linux, compiler: clang }
+          - { os: ubuntu-26.04-arm, triplet: arm-linux, compiler: clang }
+          - { os: ubuntu-26.04-arm, triplet: arm64-linux, compiler: clang }
+            # MSVC
+          - { os: windows-2025, triplet: x86-windows, compiler: msvc }
+          - { os: windows-2025, triplet: x64-windows, compiler: msvc }
+          - { os: windows-2025, triplet: x64-mingw-dynamic, compiler: mingw }
+          #- { os: windows-11-arm, triplet: arm-windows, compiler: msvc }
+          - { os: windows-11-arm, triplet: arm64-windows, compiler: msvc }
+            # Mac Clang
+          - { os: macos-26-intel, triplet: x64-osx, compiler: clang }
+          #- { os: macos-26, triplet: arm64-osx, compiler: clang }
     env: &build-env
       vcpkgCommitId: '9e593bb18ea69cc5095e012465dcd675a822ed0d'
       VCPKG_DEFAULT_TRIPLET: ${{ matrix.platform.triplet }}
@@ -50,15 +56,13 @@ jobs:
       
       # Optional: Setup vcpkg
       - name: Setup vcpkg
+        if: matrix.platform.compiler == 'msvc'
         uses: lukka/run-vcpkg@v11
         id: runvcpkg
         with:
           vcpkgDirectory: '${{ runner.workspace }}/b/vcpkg'
           vcpkgGitCommitId: '${{ env.vcpkgCommitId }}'
           vcpkgJsonGlob: '**/scripts/vcpkg/example_vcpkg.json'
-
-      - name: Prints output of run-vcpkg's action
-        run: echo "root='${{ steps.runvcpkg.outputs.RUNVCPKG_VCPKG_ROOT_OUT }}', triplet='${{ steps.runvcpkg.outputs.RUNVCPKG_VCPKG_DEFAULT_TRIPLET_OUT }}'"
 
         # Install QEMU and x86 cross-compiler/toolchain for x86 builds on linux
       - name: Install QEMU and x86 GCC/G++
@@ -94,39 +98,84 @@ jobs:
       - name: Run CMake
         uses: lukka/run-cmake@v10
         with:
-          configurePreset: 'ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}']"
-          buildPreset: 'ninja-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
-          testPreset: 'test-release-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}'
+          configurePreset: '${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}'
+          configurePresetAdditionalArgs: "['-DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }}', '-DCPPNS_CPU_LEVEL=${{ matrix.cpu_level }}']"
+          buildPreset: '${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}'
+          buildPresetAdditionalArgs: "['--config ${{ matrix.configuration }}']"
+          testPreset: '${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}'
+          testPresetAdditionalArgs: "['-C', '${{ matrix.configuration }}', '--no-tests=error']"
 
-        # Upload test logs to github as a workflow artifact
+        # Upload test logs to GitHub as a workflow artifact
       - name: Upload test logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: 'c++${{ matrix.cxx_standard }}-${{ matrix.platform.name }}-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}-test-logs'
-          path: '${{ github.workspace }}/bin/ninja-multi-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}/Testing/Temporary/LastTest.log'
-  build-previous:
-    name: c++${{ matrix.cxx_standard }}-${{ matrix.platform.name }}-${{ matrix.platform.compiler }}-${{ matrix.platform.arch }}-cmake-run
+          name: 'c++${{ matrix.cxx_standard }}-${{ matrix.configuration }}-cpu-v${{ matrix.cpu_level }}-${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}-test-logs'
+          path: '${{ github.workspace }}/bin/${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}/Testing/Temporary/LastTest.log'
+  # Run different CPU Levels
+  test-cpu-levels:
+    name: c++${{ matrix.cxx_standard }}-${{ matrix.configuration }}-cpu-v${{ matrix.cpu_level }}-${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}-cmake-run
     runs-on: ${{ matrix.platform.os }}
     strategy:
       fail-fast: false
       matrix:
-        # Check older standards, but with only a few platforms
-        cxx_standard: [20]
-        platform: [ *gcc-x64, *clang-x64, *msvc-x64 ]
+        cxx_standard: [ 23 ]
+        cpu_level: [ 3 ]
+        configuration: [ 'Release' ]
+        platform:
+          - { os: ubuntu-26.04, triplet: x86-linux, compiler: gcc }
+          - { os: ubuntu-26.04, triplet: x64-linux, compiler: gcc }
+          - { os: ubuntu-26.04-arm, triplet: arm-linux, compiler: gcc }
+          - { os: ubuntu-26.04-arm, triplet: arm64-linux, compiler: gcc }
+    env: *build-env
+    steps: *build-steps
+  # Run older c++ versions
+  test-legacy-cxx:
+    name: c++${{ matrix.cxx_standard }}-${{ matrix.configuration }}-cpu-v${{ matrix.cpu_level }}-${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}-cmake-run
+    runs-on: ${{ matrix.platform.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx_standard: [ 20 ]
+        cpu_level: [ 1 ]
+        configuration: [ 'Release' ]
+        platform:
+          - { os: ubuntu-26.04, triplet: x64-linux, compiler: gcc }
+          - { os: windows-2025, triplet: x64-windows, compiler: msvc }
+    env: *build-env
+    steps: *build-steps
+  # Run older c++ versions
+  test-debug:
+    name: c++${{ matrix.cxx_standard }}-${{ matrix.configuration }}-cpu-v${{ matrix.cpu_level }}-${{ matrix.platform.triplet }}-${{ matrix.platform.compiler }}-cmake-run
+    runs-on: ${{ matrix.platform.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx_standard: [ 23 ]
+        cpu_level: [ 1 ]
+        configuration: [ 'Debug' ]
+        platform:
+          - { os: ubuntu-26.04, triplet: x64-linux, compiler: gcc }
+          - { os: windows-2025, triplet: x64-windows, compiler: msvc }
     env: *build-env
     steps: *build-steps
   all-checks-passed:
     name: All checks passed
     if: ${{ always() }}
     needs:
-      - build
-      - build-previous
+      - test-platforms
+      - test-cpu-levels
+      - test-legacy-cxx
+      - test-debug
     runs-on: ubuntu-latest
     steps:
       - name: Check build results
-        if: ${{ needs.build.result != 'success' || needs.build-previous.result != 'success' }}
+        if: ${{ 
+            needs.test-platforms.result != 'success' ||
+            needs.test-cpu-levels.result != 'success' ||
+            needs.test-legacy-cxx.result != 'success' ||
+            needs.test-debug.result != 'success'
+          }}
         run: |
           echo "One or more CMake builds failed."
           exit 1

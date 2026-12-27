@@ -10,15 +10,15 @@
 template <typename TType>
 struct TUnique {
 
-    constexpr_23 TUnique(std::unique_ptr<TType, sstl::delayed_deleter<TType>>&& ptr) noexcept
-    : m_ptr(std::move(ptr)) {}
+    constexpr_23 TUnique(std::unique_ptr<TType, sstl::delayed_deleter<TType>>&& inPtr) noexcept
+    : m_Ptr(std::move(inPtr)) {}
 
     constexpr_23 TUnique() noexcept {
         // If not default constructible, default to nullptr
         if constexpr (std::is_default_constructible_v<TType>) {
-            m_ptr = std::unique_ptr<TType, sstl::delayed_deleter<TType>>(new TType(), sstl::delayed_deleter<TType>(&sstl::delete_impl<TType>));
+            m_Ptr = std::unique_ptr<TType, sstl::delayed_deleter<TType>>(new TType(), sstl::delayed_deleter<TType>(&sstl::delete_impl<TType>));
             if constexpr (sstl::is_initializable_v<TType>) {
-                m_ptr->init();
+                m_Ptr->init();
             }
         }
     }
@@ -26,39 +26,39 @@ struct TUnique {
     constexpr_23 TUnique(std::nullptr_t) noexcept {}
 
     constexpr_23 TUnique& operator=(std::nullptr_t) noexcept {
-        m_ptr = nullptr;
+        m_Ptr = nullptr;
         return *this;
     }
 
     template <typename TOtherType = TType>
     requires std::is_convertible_v<TOtherType*, TType*>
-    constexpr_23 explicit TUnique(TOtherType* ptr)
+    constexpr_23 explicit TUnique(TOtherType* inPtr)
 #ifdef __cpp_lib_is_nothrow_convertible
     noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>)
 #else
     noexcept
 #endif
-    : m_ptr(ptr, sstl::delayed_deleter<TOtherType>(&sstl::delete_impl<TOtherType>)) {}
+    : m_Ptr(inPtr, sstl::delayed_deleter<TOtherType>(&sstl::delete_impl<TOtherType>)) {}
 
     template <typename... TArgs>
     requires std::conjunction_v<
         std::negation<std::is_null_pointer<std::decay_t<TArgs>>>...,
         std::negation<sstl::is_managed<TArgs>>...
     >
-    constexpr_23 explicit TUnique(TArgs&&... args) noexcept {
-        m_ptr = std::unique_ptr<TType, sstl::delayed_deleter<TType>>(new TType(std::forward<TArgs>(args)...), sstl::delayed_deleter<TType>(&sstl::delete_impl<TType>));
+    constexpr_23 explicit TUnique(TArgs&&... inArgs) noexcept {
+        m_Ptr = std::unique_ptr<TType, sstl::delayed_deleter<TType>>(new TType(std::forward<TArgs>(inArgs)...), sstl::delayed_deleter<TType>(&sstl::delete_impl<TType>));
         if constexpr (sstl::is_initializable_v<TType>) {
-            m_ptr->init();
+            m_Ptr->init();
         }
     }
 
     template <typename TChildType,
         std::enable_if_t<std::is_base_of_v<TType, TChildType>, int> = 0
     >
-    constexpr_23 explicit TUnique(TChildType&& obj) noexcept {
-        m_ptr = std::unique_ptr<TType, sstl::delayed_deleter<TType>>(new TChildType(std::forward<TChildType>(obj)), sstl::delayed_deleter<TType>(&sstl::delete_impl<TType>));
+    constexpr_23 explicit TUnique(TChildType&& inObj) noexcept {
+        m_Ptr = std::unique_ptr<TType, sstl::delayed_deleter<TType>>(new TChildType(std::forward<TChildType>(inObj)), sstl::delayed_deleter<TType>(&sstl::delete_impl<TType>));
         if constexpr (sstl::is_initializable_v<TType>) {
-            m_ptr->init();
+            m_Ptr->init();
         }
     }
 
@@ -68,67 +68,67 @@ struct TUnique {
 
     template <typename TOtherType = TType>
     requires std::is_convertible_v<TOtherType*, TType*>
-    constexpr_23 TUnique(TUnique<TOtherType>&& otr)
+    constexpr_23 TUnique(TUnique<TOtherType>&& inOtr)
 #ifdef __cpp_lib_is_nothrow_convertible
     noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>)
 #else
     noexcept
 #endif
-    : m_ptr(std::move(otr.m_ptr)) {}
+    : m_Ptr(std::move(inOtr.m_Ptr)) {}
 
     template <typename TOtherType = TType>
     requires std::is_convertible_v<TOtherType*, TType*>
-    constexpr_23 TUnique& operator=(const TUnique<TOtherType>& otr) = delete;
+    constexpr_23 TUnique& operator=(const TUnique<TOtherType>& inOtr) = delete;
 
     template <typename TOtherType = TType>
     requires std::is_convertible_v<TOtherType*, TType*>
-    constexpr_23 TUnique& operator=(TUnique<TOtherType>&& otr)
+    constexpr_23 TUnique& operator=(TUnique<TOtherType>&& inOtr)
 #ifdef __cpp_lib_is_nothrow_convertible
     noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>) {
 #else
     noexcept {
 #endif
-        this->m_ptr = std::move(otr.m_ptr);
+        this->m_Ptr = std::move(inOtr.m_ptr);
         return *this;
     }
 
     // Releases ownership of the pointer, in this case it will be destroyed
     void destroy() noexcept {
-        m_ptr.reset();
+        m_Ptr.reset();
     }
 
     template <typename TOtherType>
     constexpr_23 TOtherType* staticCast() const noexcept {
-        return static_cast<TOtherType*>(this->m_ptr.get());
+        return static_cast<TOtherType*>(this->m_Ptr.get());
     }
 
     template <typename TOtherType>
     constexpr_23 TOtherType* dynamicCast() const noexcept {
-        return dynamic_cast<TOtherType*>(this->m_ptr.get());
+        return dynamic_cast<TOtherType*>(this->m_Ptr.get());
     }
 
     template <typename TOtherType>
     constexpr_23 TOtherType* reinterpretCast() const noexcept {
-        return reinterpret_cast<TOtherType*>(this->m_ptr.get());
+        return reinterpret_cast<TOtherType*>(this->m_Ptr.get());
     }
 
     template <typename TOtherType>
     constexpr_23 TOtherType* constCast() const noexcept {
-        return const_cast<TOtherType*>(this->m_ptr.get());
+        return const_cast<TOtherType*>(this->m_Ptr.get());
     }
 
     constexpr_23 TType* operator->() const noexcept {
-        return m_ptr.get();
+        return m_Ptr.get();
     }
 
     constexpr_23 TType& operator*() const noexcept {
-        return *m_ptr.get();
+        return *m_Ptr.get();
     }
 
-    constexpr_23 TType* get() const noexcept { return m_ptr.get(); }
+    constexpr_23 TType* get() const noexcept { return m_Ptr.get(); }
 
     constexpr_23 operator bool() const noexcept {
-        return static_cast<bool>(m_ptr);
+        return static_cast<bool>(m_Ptr);
     }
 
     template <typename TOtherType>
@@ -140,8 +140,8 @@ struct TUnique {
     template <typename TOtherType,
         std::enable_if_t<!sstl::is_managed<TOtherType>::value, int> = 0
     >
-    constexpr_23 friend bool operator<(const TUnique& fst, const TOtherType& otr) noexcept {
-        return *fst < otr;
+    constexpr_23 friend bool operator<(const TUnique& fst, const TOtherType& snd) noexcept {
+        return *fst < snd;
     }
 
     template <typename TOtherType>
@@ -153,8 +153,8 @@ struct TUnique {
     template <typename TOtherType,
         std::enable_if_t<!sstl::is_managed<TOtherType>::value, int> = 0
     >
-    constexpr_23 friend bool operator<=(const TUnique& fst, const TOtherType& otr) noexcept {
-        return *fst <= otr;
+    constexpr_23 friend bool operator<=(const TUnique& fst, const TOtherType& snd) noexcept {
+        return *fst <= snd;
     }
 
     template <typename TOtherType>
@@ -166,8 +166,8 @@ struct TUnique {
     template <typename TOtherType,
         std::enable_if_t<!sstl::is_managed<TOtherType>::value, int> = 0
     >
-    constexpr_23 friend bool operator>(const TUnique& fst, const TOtherType& otr) noexcept {
-        return *fst > otr;
+    constexpr_23 friend bool operator>(const TUnique& fst, const TOtherType& snd) noexcept {
+        return *fst > snd;
     }
 
     template <typename TOtherType>
@@ -179,8 +179,8 @@ struct TUnique {
     template <typename TOtherType,
         std::enable_if_t<!sstl::is_managed<TOtherType>::value, int> = 0
     >
-    constexpr_23 friend bool operator>=(const TUnique& fst, const TOtherType& otr) noexcept {
-        return *fst >= otr;
+    constexpr_23 friend bool operator>=(const TUnique& fst, const TOtherType& snd) noexcept {
+        return *fst >= snd;
     }
 
     template <typename TOtherType>
@@ -192,8 +192,8 @@ struct TUnique {
     template <typename TOtherType,
         std::enable_if_t<!sstl::is_managed<TOtherType>::value, int> = 0
     >
-    constexpr_23 friend bool operator==(const TUnique& fst, const TOtherType& otr) noexcept {
-        return *fst == otr;
+    constexpr_23 friend bool operator==(const TUnique& fst, const TOtherType& snd) noexcept {
+        return *fst == snd;
     }
 
     // Compare raw pointer
@@ -215,8 +215,8 @@ struct TUnique {
     template <typename TOtherType,
         std::enable_if_t<!sstl::is_managed<TOtherType>::value, int> = 0
     >
-    constexpr_23 friend bool operator!=(const TUnique& fst, const TOtherType& otr) noexcept {
-        return *fst != otr;
+    constexpr_23 friend bool operator!=(const TUnique& fst, const TOtherType& snd) noexcept {
+        return *fst != snd;
     }
 
     // Compare raw pointer
@@ -272,7 +272,7 @@ private:
     template <typename>
     friend struct TFrail;
 
-    std::unique_ptr<TType, sstl::delayed_deleter<TType>> m_ptr = nullptr;
+    std::unique_ptr<TType, sstl::delayed_deleter<TType>> m_Ptr = nullptr;
 
 };
 
@@ -284,13 +284,13 @@ struct TUnfurled<TUnique<TType>> {
 
     template <typename TOtherType = TType, typename... TArgs>
     requires std::is_convertible_v<TOtherType*, TType*>
-    constexpr_23 static TUnique<TType> create(TArgs&&... args)
+    constexpr_23 static TUnique<TType> create(TArgs&&... inArgs)
 #ifdef __cpp_lib_is_nothrow_convertible
     noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>) {
 #else
     noexcept {
 #endif
-        return TUnique<TOtherType>(std::forward<TArgs>(args)...);
+        return TUnique<TOtherType>(std::forward<TArgs>(inArgs)...);
     }
 };
 
@@ -299,7 +299,7 @@ template<typename TType>
 struct std::hash<TUnique<TType>> {
     size_t operator()(const TUnique<TType>& obj) const noexcept {
         std::hash<std::unique_ptr<TType>> ptrHash;
-        return ptrHash(obj.m_ptr);
+        return ptrHash(obj.m_Ptr);
     }
 };
 #endif

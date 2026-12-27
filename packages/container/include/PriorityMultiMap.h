@@ -17,180 +17,180 @@ struct TPriorityMultiMap : TAssociativeContainer<TPriorityMultiMap<TKeyType, TVa
 
     template <typename TOtherValueType = TValueType>
     requires std::is_copy_constructible_v<TOtherValueType>
-    TPriorityMultiMap(TInitializerList<TPair<TKeyType, TValueType>> init) {
-        for (auto& pair : init) {
-            m_Container.emplace(pair.first(), pair.second());
+    TPriorityMultiMap(TInitializerList<TPair<TKeyType, TValueType>> inInit) {
+        for (auto& pair : inInit) {
+            mContainer.emplace(pair.first(), pair.second());
         }
     }
 
     template <typename... TPairs>
-    explicit TPriorityMultiMap(TPairs&&... args) {
-        (m_Container.emplace(std::forward<typename TPairs::KeyType>(args.first()), std::forward<typename TPairs::ValueType>(args.second())), ...);
+    explicit TPriorityMultiMap(TPairs&&... inArgs) {
+        (mContainer.emplace(std::forward<typename TPairs::KeyType>(inArgs.first()), std::forward<typename TPairs::ValueType>(inArgs.second())), ...);
     }
 
-    TPriorityMultiMap(const TSubcontainerType<>& otr): m_Container(otr) {}
+    TPriorityMultiMap(const TSubcontainerType<>& inOtr): mContainer(inOtr) {}
 
     [[nodiscard]] size_t getSize() const {
-        return m_Container.size();
+        return mContainer.size();
     }
 
     [[nodiscard]] bool isEmpty() const {
-        return m_Container.empty();
+        return mContainer.empty();
     }
 
     [[nodiscard]] TPair<TKeyType, const TValueType&> top() const {
-        return TPair<TKeyType, const TValueType&>{*m_Container.begin()};
+        return TPair<TKeyType, const TValueType&>{*mContainer.begin()};
     }
 
     [[nodiscard]] TPair<TKeyType, const TValueType&> bottom() const {
-        auto itr = m_Container.end();
+        auto itr = mContainer.end();
         --itr;
         return TPair<TKeyType, const TValueType&>{*itr};
     }
 
     [[nodiscard]] typename Super::Iterator begin() noexcept {
-        return m_Container.begin();
+        return mContainer.begin();
     }
 
     [[nodiscard]] typename Super::ConstIterator begin() const noexcept {
-        return m_Container.begin();
+        return mContainer.begin();
     }
 
     [[nodiscard]] typename Super::ReverseIterator rbegin() noexcept {
-        return m_Container.rbegin();
+        return mContainer.rbegin();
     }
 
     [[nodiscard]] typename Super::ConstReverseIterator rbegin() const noexcept {
-        return m_Container.rbegin();
+        return mContainer.rbegin();
     }
 
     [[nodiscard]] typename Super::Iterator end() noexcept {
-        return m_Container.end();
+        return mContainer.end();
     }
 
     [[nodiscard]] typename Super::ConstIterator end() const noexcept {
-        return m_Container.end();
+        return mContainer.end();
     }
 
     [[nodiscard]] typename Super::ReverseIterator rend() noexcept {
-        return m_Container.rend();
+        return mContainer.rend();
     }
 
     [[nodiscard]] typename Super::ConstReverseIterator rend() const noexcept {
-        return m_Container.rend();
+        return mContainer.rend();
     }
 
-    bool isValid(const TKeyType& key) const {
-        return m_Container.contains(key);
-    }
-
-    template <typename TOtherValueType>
-    requires sutil::is_equality_comparable_v<TValueType, TOtherValueType>
-    bool contains(const TOtherValueType& obj) const {
-        return std::find_if(m_Container.begin(), m_Container.end(), [&obj](const std::pair<TKeyType, const TValueType&>& pair) {
-            return pair.second == obj;
-        }) != m_Container.end();
+    bool isValid(const TKeyType& inKey) const {
+        return mContainer.contains(inKey);
     }
 
     template <typename TOtherValueType>
     requires sutil::is_equality_comparable_v<TValueType, TOtherValueType>
-    [[nodiscard]] TKeyType find(const TOtherValueType& obj) const {
-        return std::find_if(m_Container.begin(), m_Container.end(), [&obj](const std::pair<TKeyType, const TValueType&>& pair) {
-            return pair.second == obj;
+    bool contains(const TOtherValueType& inObj) const {
+        return std::find_if(mContainer.begin(), mContainer.end(), [&inObj](const std::pair<TKeyType, const TValueType&>& inPair) {
+            return inPair.second == inObj;
+        }) != mContainer.end();
+    }
+
+    template <typename TOtherValueType>
+    requires sutil::is_equality_comparable_v<TValueType, TOtherValueType>
+    [[nodiscard]] TKeyType find(const TOtherValueType& inObj) const {
+        return std::find_if(mContainer.begin(), mContainer.end(), [&inObj](const std::pair<TKeyType, const TValueType&>& inPair) {
+            return inPair.second == inObj;
         })->first;
     }
 
-    TValueType& get(const TKeyType& key) {
-        return m_Container.find(key)->second;
+    TValueType& get(const TKeyType& inKey) {
+        return mContainer.find(inKey)->second;
     }
 
-    const TValueType& get(const TKeyType& key) const {
-        return m_Container.find(key)->second;
+    const TValueType& get(const TKeyType& inKey) const {
+        return mContainer.find(inKey)->second;
     }
 
-    void resize(const size_t amt, const std::function<TPair<TKeyType, TValueType>()>& func) {
-        for (size_t i = getSize(); i < amt; ++i) {
-            TPair<TKeyType, TValueType> pair = func();
-            m_Container.emplace(std::forward<TKeyType>(pair.first()), std::forward<TValueType>(pair.second()));
+    void resize(const size_t inAmt, const std::function<TPair<TKeyType, TValueType>()>& inFunc) {
+        for (size_t i = getSize(); i < inAmt; ++i) {
+            TPair<TKeyType, TValueType> pair = inFunc();
+            mContainer.emplace(std::forward<TKeyType>(pair.first()), std::forward<TValueType>(pair.second()));
         }
     }
 
 
     TPair<TKeyType, const TValueType&> push()
     requires std::is_default_constructible_v<TKeyType> && std::is_default_constructible_v<TValueType> {
-        m_Container.emplace();
+        mContainer.emplace();
         return top();
     }
 
-    TValueType& push(const TKeyType& key)
+    TValueType& push(const TKeyType& inKey)
     requires std::is_default_constructible_v<TValueType> {
-        push(TPair<TKeyType, TValueType>{key, {}});
-        return get(key);
+        push(TPair<TKeyType, TValueType>{inKey, {}});
+        return get(inKey);
     }
 
-    TValueType& push(const TKeyType& key, const TValueType& value)
+    TValueType& push(const TKeyType& inKey, const TValueType& inValue)
     requires std::is_copy_constructible_v<TValueType> {
-        push(TPair<TKeyType, TValueType>{key, value});
-        return get(key);
+        push(TPair<TKeyType, TValueType>{inKey, inValue});
+        return get(inKey);
     }
 
-    TValueType& push(const TKeyType& key, TValueType&& value)
+    TValueType& push(const TKeyType& inKey, TValueType&& inValue)
     requires std::is_move_constructible_v<TValueType> {
-        push(TPair<TKeyType, TValueType>{key, std::move(value)});
-        return get(key);
+        push(TPair<TKeyType, TValueType>{inKey, std::move(inValue)});
+        return get(inKey);
     }
 
-    void push(const TPair<TKeyType, TValueType>& pair)
+    void push(const TPair<TKeyType, TValueType>& inPair)
     requires std::is_copy_constructible_v<TValueType> {
-        m_Container.emplace(pair.first(), pair.second());
+        mContainer.emplace(inPair.first(), inPair.second());
     }
 
-    void push(TPair<TKeyType, TValueType>&& pair)
+    void push(TPair<TKeyType, TValueType>&& inPair)
     requires std::is_move_constructible_v<TValueType> {
-        m_Container.emplace(std::move(pair.first()), std::move(pair.second()));
+        mContainer.emplace(std::move(inPair.first()), std::move(inPair.second()));
     }
 
-    void replace(const TKeyType& key, const TValueType& obj)
+    void replace(const TKeyType& inKey, const TValueType& inObj)
     requires std::is_copy_constructible_v<TValueType> {
-        pop(key);
-        push(TPair<TKeyType, TValueType>{key, obj});
+        pop(inKey);
+        push(TPair<TKeyType, TValueType>{inKey, inObj});
     }
 
-    void replace(const TKeyType& key, TValueType&& obj)
+    void replace(const TKeyType& inKey, TValueType&& inObj)
     requires std::is_move_constructible_v<TValueType> {
-        pop(key);
-        push(TPair<TKeyType, TValueType>{key, std::move(obj)});
+        pop(inKey);
+        push(TPair<TKeyType, TValueType>{inKey, std::move(inObj)});
     }
 
     void clear() {
-        m_Container.clear();
+        mContainer.clear();
     }
 
     void pop() {
-        pop(m_Container.begin()->first);
+        pop(mContainer.begin()->first);
     }
 
-    void pop(const TKeyType& key) {
-        m_Container.erase(key);
+    void pop(const TKeyType& inKey) {
+        mContainer.erase(inKey);
     }
 
     template <typename TOtherContainerType>
-    void transfer(TAssociativeContainer<TOtherContainerType>& otr, const TKeyType& key) {
-        auto itr = m_Container.extract(m_Container.find(key));
+    void transfer(TAssociativeContainer<TOtherContainerType>& inOtr, const TKeyType& inKey) {
+        auto itr = mContainer.extract(mContainer.find(inKey));
         // Prefer move, but copy if not available
         if constexpr (std::is_move_constructible_v<TValueType>) {
-            otr.push(itr.key(), std::move(itr.mapped()));
+            inOtr.push(itr.key(), std::move(itr.mapped()));
         } else {
-            otr.push(itr.key(), itr.mapped());
+            inOtr.push(itr.key(), itr.mapped());
         }
     }
 
     template <typename TOtherContainerType>
-    void append(const TAssociativeContainer<TOtherContainerType>& otr) {
+    void append(const TAssociativeContainer<TOtherContainerType>& inOtr) {
 #ifdef __cpp_lib_containers_ranges
-        m_Container.insert_range(SContainer::getSubcontainer(otr));
+        mContainer.insert_range(SContainer::getSubcontainer(inOtr));
 #else
-        m_Container.insert(SContainer::getSubcontainer(otr).begin(), SContainer::getSubcontainer(otr).end());
+        mContainer.insert(SContainer::getSubcontainer(inOtr).begin(), SContainer::getSubcontainer(inOtr).end());
 #endif
     }
 
@@ -198,10 +198,10 @@ protected:
 
     friend struct SContainer;
 
-    auto& getSubcontainer() { return m_Container; }
-    const auto& getSubcontainer() const { return m_Container; }
+    auto& getSubcontainer() { return mContainer; }
+    const auto& getSubcontainer() const { return mContainer; }
 
-    TSubcontainerType<> m_Container;
+    TSubcontainerType<> mContainer;
 };
 
 template <typename TKeyType, typename TValueType>

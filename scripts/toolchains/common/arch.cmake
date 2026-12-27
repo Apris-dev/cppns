@@ -1,7 +1,7 @@
 # Maps the different names hosts report for a CPU (AMD64, arm64, i686, ...) onto the names the toolchains use
 function(_cppns_normalize_arch IN OUT)
     string(TOLOWER "${IN}" ARCH)
-    if (ARCH MATCHES "^(x86_64|amd64)$")
+    if (ARCH MATCHES "^(x86_64|amd64|x64)$")
         set(ARCH x86_64)
     elseif (ARCH MATCHES "^(aarch64|arm64)$")
         set(ARCH aarch64)

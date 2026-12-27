@@ -8,21 +8,21 @@
 #include "UTF.h"
 
 namespace Convert {
-    template<typename To> struct Tag {};
+    template<typename TTo> struct Tag {};
 
-    template<typename To, typename... TArgs>
-    concept is_convertible_v = (sizeof...(TArgs) == 1 && (std::is_same_v<To, TArgs> && ...)) ||
-    requires(TArgs... args) {
-        { convert(args..., Tag<To>{}) } -> std::convertible_to<To>;
+    template<typename TTo, typename... TArgs>
+    concept is_convertible_v = (sizeof...(TArgs) == 1 && (std::is_same_v<TTo, TArgs> && ...)) ||
+    requires(TArgs... inArgs) {
+        { convert(inArgs..., Tag<TTo>{}) } -> std::convertible_to<TTo>;
     };
 
-    template<typename To, typename From, typename... TFromArgs>
-    requires is_convertible_v<To, From, TFromArgs...>
-    constexpr To to(const From& from, TFromArgs... fromArgs) {
-        if constexpr (std::is_same_v<To, From> && sizeof...(TFromArgs) <= 0) {
-            return from;
+    template<typename TTo, typename TFrom, typename... TFromArgs>
+    requires is_convertible_v<TTo, TFrom, TFromArgs...>
+    constexpr TTo to(const TFrom& inFrom, TFromArgs... inFromArgs) {
+        if constexpr (std::is_same_v<TTo, TFrom> && sizeof...(TFromArgs) <= 0) {
+            return inFrom;
         } else {
-            return convert(from, std::forward<TFromArgs>(fromArgs)..., Tag<To>{});
+            return convert(inFrom, std::forward<TFromArgs>(inFromArgs)..., Tag<TTo>{});
         }
     }
 }
@@ -445,29 +445,29 @@ namespace Convert {
     constexpr bool convert(const std::u16string_view inType, Tag<bool>) { return inType == u"true"; }
     constexpr bool convert(const std::u32string_view inType, Tag<bool>) { return inType == U"true"; }
 
-    template <typename To, typename TChar>
-    requires is_char_v<TChar> && is_convertible_v<To, std::basic_string_view<TChar>>
-    constexpr To convert(const std::basic_string<TChar>& inType, Tag<To>) {
-        return convert(std::basic_string_view<TChar>{inType}, Tag<To>{});
+    template <typename TTo, typename TChar>
+    requires is_char_v<TChar> && is_convertible_v<TTo, std::basic_string_view<TChar>>
+    constexpr TTo convert(const std::basic_string<TChar>& inType, Tag<TTo>) {
+        return convert(std::basic_string_view<TChar>{inType}, Tag<TTo>{});
     }
 
-    template <typename To, typename TChar>
-    requires is_char_v<TChar> && is_convertible_v<To, std::basic_string_view<TChar>>
-    constexpr To convert(const std::basic_string<TChar>& inType, UTF::Endian endian, Tag<To>) {
-        return convert(std::basic_string_view<TChar>{inType}, endian, Tag<To>{});
+    template <typename TTo, typename TChar>
+    requires is_char_v<TChar> && is_convertible_v<TTo, std::basic_string_view<TChar>>
+    constexpr TTo convert(const std::basic_string<TChar>& inType, UTF::Endian inEndian, Tag<TTo>) {
+        return convert(std::basic_string_view<TChar>{inType}, inEndian, Tag<TTo>{});
     }
 
-    template <typename To, typename TChar>
-    requires is_char_v<TChar> && is_char_v<To>
-    constexpr To convert(const std::basic_string_view<TChar> inType, Tag<To>) {
-        return Convert::to<To>(inType.at(0));
+    template <typename TTo, typename TChar>
+    requires is_char_v<TChar> && is_char_v<TTo>
+    constexpr TTo convert(const std::basic_string_view<TChar> inType, Tag<TTo>) {
+        return Convert::to<TTo>(inType.at(0));
     }
 
-    template <typename To, typename TChar>
-    requires fast_float::is_supported_char_type<TChar>::value && (fast_float::is_supported_integer_type<To>::value || fast_float::is_supported_float_type<To>::value) && (!is_char_v<To>) && (!std::is_same_v<To, bool>)
-    constexpr To convert(const std::basic_string_view<TChar> inType, Tag<To>) {
-        To to;
-        fast_float::from_chars<To>(inType.data(), inType.data() + inType.size(), to);
+    template <typename TTo, typename TChar>
+    requires fast_float::is_supported_char_type<TChar>::value && (fast_float::is_supported_integer_type<TTo>::value || fast_float::is_supported_float_type<TTo>::value) && (!is_char_v<TTo>) && (!std::is_same_v<TTo, bool>)
+    constexpr TTo convert(const std::basic_string_view<TChar> inType, Tag<TTo>) {
+        TTo to;
+        fast_float::from_chars<TTo>(inType.data(), inType.data() + inType.size(), to);
         return to;
     }
 
@@ -490,8 +490,8 @@ namespace Convert {
             str.reserve(inType.size());
             for (size_t i = 0; i < inType.size();) {
                 const auto res = UTF::decodeUTF(inType, i);
-                UTF::appendUTF(str, res.cp);
-                i += res.length;
+                UTF::appendUTF(str, res.mCp);
+                i += res.mLength;
             }
             return str;
         }
@@ -499,17 +499,17 @@ namespace Convert {
 
     template <typename TChar, typename TOtherChar>
     requires is_char_v<TChar> && is_char_v<TOtherChar>
-    constexpr std::basic_string<TOtherChar> convert(const std::basic_string_view<TChar> inType, UTF::Endian endian, Tag<std::basic_string<TOtherChar>>) {
+    constexpr std::basic_string<TOtherChar> convert(const std::basic_string_view<TChar> inType, UTF::Endian inEndian, Tag<std::basic_string<TOtherChar>>) {
         // Cant use the fast path if we need to switch endian
-        if constexpr (sizeof(TChar) == sizeof(TOtherChar) && endian == UTF::Endian::NATIVE) {
+        if constexpr (sizeof(TChar) == sizeof(TOtherChar) && inEndian == UTF::Endian::NATIVE) {
             return std::basic_string<TOtherChar>{inType.begin(), inType.end()};
         } else {
             std::basic_string<TOtherChar> str;
             str.reserve(inType.size());
             for (size_t i = 0; i < inType.size();) {
                 const auto res = UTF::decodeUTF(inType, i);
-                UTF::appendUTF(str, res.cp, endian);
-                i += res.length;
+                UTF::appendUTF(str, res.mCp, inEndian);
+                i += res.mLength;
             }
             return str;
         }

@@ -19,6 +19,7 @@ bin/
 !.editorconfig
 !.clang-format
 !.clang-format-ignore
+!.clang-tidy
 
 # Documentation
 README.md

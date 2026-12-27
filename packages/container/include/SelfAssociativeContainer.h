@@ -11,50 +11,50 @@ requires (TContainerTraits<TContainerType>::ContainerType == EContainerType::SEL
 struct TVirtualIterator<TContainerType, TItrType> {
     using Traits = TContainerTraits<TContainerType>;
 
-    constexpr_20 TVirtualIterator(const TItrType& inItr): itr(inItr) {}
+    constexpr_20 TVirtualIterator(const TItrType& inItr): mItr(inItr) {}
 
     constexpr_23 decltype(auto) operator*() noexcept { //returns ref
-        return *itr;
+        return *mItr;
     }
 
     constexpr_20 decltype(auto) operator->() noexcept { //returns pointer
-        return itr.operator->();
+        return mItr.operator->();
     }
 
-    constexpr_20 decltype(auto) operator[](const int offset) noexcept {
-        return itr[offset];
+    constexpr_20 decltype(auto) operator[](const int inOffset) noexcept {
+        return mItr[inOffset];
     }
 
-    constexpr_20 decltype(auto) operator[](const int offset) const noexcept {
-        return itr[offset];
+    constexpr_20 decltype(auto) operator[](const int inOffset) const noexcept {
+        return mItr[inOffset];
     }
 
-    constexpr_20 bool operator==(TVirtualIterator otr) {
-        return itr == otr.itr;
+    constexpr_20 bool operator==(TVirtualIterator inOtr) {
+        return mItr == inOtr.mItr;
     }
 
-    constexpr_20 bool operator!=(TVirtualIterator otr) {
-        return itr != otr.itr;
+    constexpr_20 bool operator!=(TVirtualIterator inOtr) {
+        return mItr != inOtr.mItr;
     }
 
-    constexpr_20 bool operator<(const TVirtualIterator& otr) const noexcept {
-        return itr < otr.itr;
+    constexpr_20 bool operator<(const TVirtualIterator& inOtr) const noexcept {
+        return mItr < inOtr.mItr;
     }
 
-    constexpr_20 bool operator>(const TVirtualIterator& otr) const noexcept {
-        return otr < *this;
+    constexpr_20 bool operator>(const TVirtualIterator& inOtr) const noexcept {
+        return inOtr < *this;
     }
 
-    constexpr_20 bool operator<=(const TVirtualIterator& otr) const noexcept {
-        return !(otr < *this);
+    constexpr_20 bool operator<=(const TVirtualIterator& inOtr) const noexcept {
+        return !(inOtr < *this);
     }
 
-    constexpr_20 bool operator>=(const TVirtualIterator& otr) const noexcept {
-        return !(*this < otr);
+    constexpr_20 bool operator>=(const TVirtualIterator& inOtr) const noexcept {
+        return !(*this < inOtr);
     }
 
     constexpr TVirtualIterator& operator++() noexcept {
-        std::advance(itr, 1);
+        std::advance(mItr, 1);
         return *this;
     }
 
@@ -64,24 +64,24 @@ struct TVirtualIterator<TContainerType, TItrType> {
         return otr;
     }
 
-    constexpr TVirtualIterator& operator+=(const int offset) noexcept {
-        std::advance(itr, offset);
+    constexpr TVirtualIterator& operator+=(const int inOffset) noexcept {
+        std::advance(mItr, inOffset);
         return *this;
     }
 
-    constexpr TVirtualIterator operator+(const int offset) noexcept {
+    constexpr TVirtualIterator operator+(const int inOffset) noexcept {
         TVirtualIterator otr = *this;
-        otr += offset;
+        otr += inOffset;
         return otr;
     }
 
-    constexpr friend TVirtualIterator operator+(const int offset, TVirtualIterator otr) noexcept {
-        otr += offset;
-        return otr;
+    constexpr friend TVirtualIterator operator+(const int inOffset, TVirtualIterator inOtr) noexcept {
+        inOtr += inOffset;
+        return inOtr;
     }
 
     constexpr TVirtualIterator& operator--() noexcept {
-        std::advance(itr, -1);
+        std::advance(mItr, -1);
         return *this;
     }
 
@@ -91,23 +91,23 @@ struct TVirtualIterator<TContainerType, TItrType> {
         return otr;
     }
 
-    constexpr TVirtualIterator& operator-=(const int offset) noexcept {
-        std::advance(itr, -offset);
+    constexpr TVirtualIterator& operator-=(const int inOffset) noexcept {
+        std::advance(mItr, -inOffset);
         return *this;
     }
 
-    constexpr TVirtualIterator operator-(const int offset) noexcept {
+    constexpr TVirtualIterator operator-(const int inOffset) noexcept {
         TVirtualIterator otr = *this;
-        otr -= offset;
+        otr -= inOffset;
         return otr;
     }
 
-    constexpr friend TVirtualIterator operator-(const int offset, TVirtualIterator otr) noexcept {
-        otr -= offset;
-        return otr;
+    constexpr friend TVirtualIterator operator-(const int inOffset, TVirtualIterator inOtr) noexcept {
+        inOtr -= inOffset;
+        return inOtr;
     }
 
-    TItrType itr;
+    TItrType mItr;
 };
 
 // Designed to be a container without indexing
@@ -161,34 +161,34 @@ struct TSelfAssociativeContainer : SContainer {
     [[nodiscard]] ConstReverseIterator rend() const noexcept requires (!bIsForwardOnly) { return derived(*this).rend(); }
 
     // Checks if a certain index is contained within the container
-    [[nodiscard]] bool isValid(const size_t index) const {
-        return index < getSize();
+    [[nodiscard]] bool isValid(const size_t inIndex) const {
+        return inIndex < getSize();
     }
 
     // Checks if a certain object is contained within the container
     template <typename TOtherType>
-    [[nodiscard]] bool contains(const TOtherType& obj) const { return derived(*this).contains(obj); }
+    [[nodiscard]] bool contains(const TOtherType& inObj) const { return derived(*this).contains(inObj); }
 
     // Fills container with n defaulted elements
-    void resize(size_t amt) { derived(*this).resize(amt); }
+    void resize(size_t inAmt) { derived(*this).resize(inAmt); }
 
     // Fills container with TType& elements with size amt
-    void resize(size_t amt, const std::function<TType()>& func) { derived(*this).resize(amt, func); }
+    void resize(size_t inAmt, const std::function<TType()>& inFunc) { derived(*this).resize(inAmt, inFunc); }
 
     // Reserves memory for n elements
-    void reserve(size_t amt) requires bHasHashing{ derived(*this).reserve(amt); }
+    void reserve(size_t inAmt) requires bHasHashing{ derived(*this).reserve(inAmt); }
 
     // Adds a defaulted element to the container
     const TType& push() { return derived(*this).push(); }
     // Adds an element to the container
-    void push(const TType& obj) { derived(*this).push(obj); }
+    void push(const TType& inObj) { derived(*this).push(inObj); }
     // Adds an element to the container
-    void push(TType&& obj) { derived(*this).push(std::move(obj)); }
+    void push(TType&& inObj) { derived(*this).push(std::move(inObj)); }
 
     // Replaces a specified element with another element
-    void replace(const TType& tgt, const TType& obj) { derived(*this).replace(tgt, obj); }
+    void replace(const TType& inTgt, const TType& inObj) { derived(*this).replace(inTgt, inObj); }
     // Replaces a specified element with another element
-    void replace(const TType& tgt, TType&& obj) { derived(*this).replace(tgt, std::move(obj)); }
+    void replace(const TType& inTgt, TType&& inObj) { derived(*this).replace(inTgt, std::move(inObj)); }
 
     // Removes all elements from the container
     void clear() { derived(*this).clear(); }
@@ -197,18 +197,18 @@ struct TSelfAssociativeContainer : SContainer {
     void pop() { derived(*this).pop(); }
     // Removes an element from the container
     template <typename TOtherType>
-    void erase(const TOtherType& obj) { derived(*this).erase(obj); }
+    void erase(const TOtherType& inObj) { derived(*this).erase(inObj); }
 
     // Moves an object from this to container otr
     template <typename TOtherContainerType, typename TOtherType>
-    void transfer(TSelfAssociativeContainer<TOtherContainerType>& otr, TOtherType& obj) {
-        derived(*this).transfer(otr, obj);
+    void transfer(TSelfAssociativeContainer<TOtherContainerType>& inOtr, TOtherType& inObj) {
+        derived(*this).transfer(inOtr, inObj);
     }
 
     // Appends another container to this current one
     template <typename TOtherContainerType>
-    void append(const TSelfAssociativeContainer<TOtherContainerType>& otr) {
-        derived(*this).append(otr);
+    void append(const TSelfAssociativeContainer<TOtherContainerType>& inOtr) {
+        derived(*this).append(inOtr);
     }
 
     friend CBinaryReader& operator>>(CBinaryReader& inArchive, TSelfAssociativeContainer& inValue) {

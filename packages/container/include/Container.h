@@ -75,63 +75,63 @@ struct SContainer {
 protected:
 
     template <typename TContainerType>
-    static TContainerType& derived(TSequenceContainer<TContainerType>& self) {
-        return static_cast<TContainerType&>(self);
+    static TContainerType& derived(TSequenceContainer<TContainerType>& inSelf) {
+        return static_cast<TContainerType&>(inSelf);
     }
 
     template <typename TContainerType>
-    static const TContainerType& derived(const TSequenceContainer<TContainerType>& self) {
-        return static_cast<const TContainerType&>(self);
+    static const TContainerType& derived(const TSequenceContainer<TContainerType>& inSelf) {
+        return static_cast<const TContainerType&>(inSelf);
     }
 
     template <typename TContainerType>
-    static TContainerType& derived(TAssociativeContainer<TContainerType>& self) {
-        return static_cast<TContainerType&>(self);
+    static TContainerType& derived(TAssociativeContainer<TContainerType>& inSelf) {
+        return static_cast<TContainerType&>(inSelf);
     }
 
     template <typename TContainerType>
-    static const TContainerType& derived(const TAssociativeContainer<TContainerType>& self) {
-        return static_cast<const TContainerType&>(self);
+    static const TContainerType& derived(const TAssociativeContainer<TContainerType>& inSelf) {
+        return static_cast<const TContainerType&>(inSelf);
     }
 
     template <typename TContainerType>
-    static TContainerType& derived(TSelfAssociativeContainer<TContainerType>& self) {
-        return static_cast<TContainerType&>(self);
+    static TContainerType& derived(TSelfAssociativeContainer<TContainerType>& inSelf) {
+        return static_cast<TContainerType&>(inSelf);
     }
 
     template <typename TContainerType>
-    static const TContainerType& derived(const TSelfAssociativeContainer<TContainerType>& self) {
-        return static_cast<const TContainerType&>(self);
+    static const TContainerType& derived(const TSelfAssociativeContainer<TContainerType>& inSelf) {
+        return static_cast<const TContainerType&>(inSelf);
     }
 
     template <typename TContainerType>
-    static decltype(auto) getSubcontainer(TSequenceContainer<TContainerType>& self) {
-        return derived(self).getSubcontainer();
+    static decltype(auto) getSubcontainer(TSequenceContainer<TContainerType>& inSelf) {
+        return derived(inSelf).getSubcontainer();
     }
 
     template <typename TContainerType>
-    static decltype(auto) getSubcontainer(const TSequenceContainer<TContainerType>& self) {
-        return derived(self).getSubcontainer();
+    static decltype(auto) getSubcontainer(const TSequenceContainer<TContainerType>& inSelf) {
+        return derived(inSelf).getSubcontainer();
     }
 
     template <typename TContainerType>
-    static decltype(auto) getSubcontainer(TAssociativeContainer<TContainerType>& self) {
-        return derived(self).getSubcontainer();
+    static decltype(auto) getSubcontainer(TAssociativeContainer<TContainerType>& inSelf) {
+        return derived(inSelf).getSubcontainer();
     }
 
     template <typename TContainerType>
-    static decltype(auto) getSubcontainer(const TAssociativeContainer<TContainerType>& self) {
-        return derived(self).getSubcontainer();
+    static decltype(auto) getSubcontainer(const TAssociativeContainer<TContainerType>& inSelf) {
+        return derived(inSelf).getSubcontainer();
     }
 
     template <typename TContainerType>
-    static decltype(auto) getSubcontainer(TSelfAssociativeContainer<TContainerType>& self) {
-        return derived(self).getSubcontainer();
+    static decltype(auto) getSubcontainer(TSelfAssociativeContainer<TContainerType>& inSelf) {
+        return derived(inSelf).getSubcontainer();
     }
 
     template <typename TContainerType>
-    static decltype(auto) getSubcontainer(const TSelfAssociativeContainer<TContainerType>& self) {
-        return derived(self).getSubcontainer();
+    static decltype(auto) getSubcontainer(const TSelfAssociativeContainer<TContainerType>& inSelf) {
+        return derived(inSelf).getSubcontainer();
     }
 
 };

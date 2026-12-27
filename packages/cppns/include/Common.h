@@ -2,7 +2,7 @@
 
 #include "PlatformDefinition.h"
 
-#define _CPPNS_CONCAT(x, y) x##y
+#define _CPPNS_CONCAT(x, y) x##y // NOLINT
 #define CONCAT(x, y) _CPPNS_CONCAT(x, y)
 
 #if USING_MSVC
@@ -11,7 +11,11 @@
     #define EXPORT __attribute__((visibility("default")))
 #endif
 
-#define EXPORTC extern "C" EXPORT
+#ifdef __cplusplus
+    #define EXPORTC extern "C" EXPORT
+#else
+    #define EXPORTC EXPORT
+#endif
 
 #ifdef USING_BOOTSTRAPPER
     #define cppns_main EXPORTC int run
@@ -19,24 +23,43 @@
     #define cppns_main int main
 #endif
 
+// The env var set by the bootstrapper to the executable's path
+// If not set, gExecutablePath will fallback to bare OS calls
+#define CPPNS_EXECUTABLE_PATH_ENV "CPPNS_EXECUTABLE_PATH"
+
 // MSVC might not set __cplusplus properly
-#if defined(_MSVC_LANG) && _MSVC_LANG > __cplusplus
-    #define CXX_VERSION _MSVC_LANG
+#ifdef __cplusplus
+    #if defined(_MSVC_LANG) && _MSVC_LANG > __cplusplus
+        #define CXX_VERSION _MSVC_LANG
+    #else
+        #define CXX_VERSION __cplusplus
+    #endif
+
+    #define USING_CXX20 (CXX_VERSION > 201703L)
+    #define USING_CXX23 (CXX_VERSION > 202002L)
+    #define USING_CXX26 (CXX_VERSION > 202302L)
+
+    #if USING_CXX20
+        #define constexpr_20 constexpr
+    #else
+        #define constexpr_20 inline
+    #endif
+
+    #if USING_CXX23
+        #define constexpr_23 constexpr
+    #else
+        #define constexpr_23 inline
+    #endif
+
 #else
-    #define CXX_VERSION __cplusplus
+    #define CXX_VERSION 0
+    #define USING_CXX20 0
+    #define USING_CXX23 0
+    #define USING_CXX26 0
 #endif
 
-#if CXX_VERSION <= 201703L
-    #error cppns requires c++20 or later!
-#endif
-
-#define USING_CXX23 (CXX_VERSION > 202002L)
-#define USING_CXX26 (CXX_VERSION > 202302L)
-
-#define constexpr_20 constexpr
-
-#if USING_CXX23
-    #define constexpr_23 constexpr
+#if defined(__STDC_VERSION__)
+    #define C_VERSION __STDC_VERSION__
 #else
-    #define constexpr_23 inline
+    #define C_VERSION 0
 #endif

@@ -29,17 +29,17 @@ namespace Transform {
     // Which way a camera looks in view space
     enum class Handedness : uint8 {
         // Down -Z, with +X right and +Y up (glm, OpenGL, Vulkan)
-        Right,
+        RIGHT,
         // Down +Z, with +X right and +Y up (D3D, Unity, Unreal)
-        Left
+        LEFT
     };
 
     // The clip-space depth range the near and far planes map to
     enum class DepthRange : uint8 {
         // Vulkan, D3D, Metal and WebGPU
-        ZeroToOne,
+        ZERO_TO_ONE,
         // OpenGL's default
-        NegativeOneToOne
+        NEGATIVE_ONE_TO_ONE
     };
 }
 
@@ -49,7 +49,7 @@ namespace Math {
      * Model transforms
      */
 
-    template <Matrix::Order TOrder = Matrix::Order::RowMajor, Is::FloatingPoint TType>
+    template <Matrix::Order TOrder = Matrix::Order::ROW_MAJOR, Is::FloatingPoint TType>
     [[nodiscard]] constexpr TMat<4, 4, TType, TOrder> translate(const TVec<3, TType>& inOffset) {
         TMat<4, 4, TType, TOrder> result = TMat<4, 4, TType, TOrder>::identity();
         result(0, 3) = inOffset.x;
@@ -58,7 +58,7 @@ namespace Math {
         return result;
     }
 
-    template <Matrix::Order TOrder = Matrix::Order::RowMajor, Is::FloatingPoint TType>
+    template <Matrix::Order TOrder = Matrix::Order::ROW_MAJOR, Is::FloatingPoint TType>
     [[nodiscard]] constexpr TMat<4, 4, TType, TOrder> scale(const TVec<3, TType>& inFactors) {
         TMat<4, 4, TType, TOrder> result = TMat<4, 4, TType, TOrder>::identity();
         result(0, 0) = inFactors.x;
@@ -68,7 +68,7 @@ namespace Math {
     }
 
     // A rotation of inRadians around inAxis, following the right-hand rule like TQuaternion::fromAxisAngle
-    template <Matrix::Order TOrder = Matrix::Order::RowMajor, Is::FloatingPoint TType>
+    template <Matrix::Order TOrder = Matrix::Order::ROW_MAJOR, Is::FloatingPoint TType>
     [[nodiscard]] constexpr TMat<4, 4, TType, TOrder> rotate(const TVec<3, TType>& inAxis, const TType inRadians) {
         return toMat4<TOrder>(TQuaternion<TType>::fromAxisAngle(inAxis, inRadians));
     }
@@ -104,15 +104,15 @@ namespace Math {
     // The view matrix for a camera at inEye looking at inTarget. inUp only needs to point roughly up: it can be any
     // length and doesn't need to be perpendicular to the view direction. Throws Error::Math::DegenerateView if inEye is
     // inTarget, or inUp is zero or parallel to the view direction.
-    template <Matrix::Order TOrder = Matrix::Order::RowMajor, Is::FloatingPoint TType>
+    template <Matrix::Order TOrder = Matrix::Order::ROW_MAJOR, Is::FloatingPoint TType>
     [[nodiscard]] constexpr TMat<4, 4, TType, TOrder> lookAt(const TVec<3, TType>& inEye, const TVec<3, TType>& inTarget, const TVec<3, TType>& inUp,
-                                                             const Transform::Handedness inHandedness = Transform::Handedness::Right) {
+                                                             const Transform::Handedness inHandedness = Transform::Handedness::RIGHT) {
         const TVec<3, TType> toTarget = inTarget - inEye;
         if (lengthSquared(toTarget) == TType(0)) {
             throw Error::Math::DegenerateView();
         }
 
-        const bool isRightHanded = inHandedness == Transform::Handedness::Right;
+        const bool isRightHanded = inHandedness == Transform::Handedness::RIGHT;
         const TVec<3, TType> forward = normalize(toTarget);
 
         // Before normalizing, its length is |up| * sin(angle between up and forward), so this also catches an up that is
@@ -139,10 +139,10 @@ namespace Math {
     // and inFar are distances in front of the camera. For reversed-Z, which spreads depth precision more evenly, pass
     // the far distance as inNear and the near distance as inFar: the near plane then maps to 1 and the far plane to 0.
     // Throws Error::Math::InvalidProjection for parameters that can't form a projection.
-    template <Matrix::Order TOrder = Matrix::Order::RowMajor, Is::FloatingPoint TType>
+    template <Matrix::Order TOrder = Matrix::Order::ROW_MAJOR, Is::FloatingPoint TType>
     [[nodiscard]] constexpr TMat<4, 4, TType, TOrder> perspective(const TType inFovY, const TType inAspect, const TType inNear, const TType inFar,
-                                                                  const Transform::Handedness inHandedness = Transform::Handedness::Right,
-                                                                  const Transform::DepthRange inDepthRange = Transform::DepthRange::ZeroToOne) {
+                                                                  const Transform::Handedness inHandedness = Transform::Handedness::RIGHT,
+                                                                  const Transform::DepthRange inDepthRange = Transform::DepthRange::ZERO_TO_ONE) {
         // Written as !(a > b) so NaN fails too
         if (!(inFovY > TType(0)) || !(inFovY < Constants::pi<TType>) || !(inAspect > TType(0)) || !(inNear > TType(0)) || !(inFar > TType(0)) || inNear == inFar) {
             throw Error::Math::InvalidProjection();
@@ -152,11 +152,11 @@ namespace Math {
         const TType depthLength = inFar - inNear;
 
         // View-space z of a point in front of the camera has this sign, and clip-space w becomes its distance
-        const TType viewDirection = inHandedness == Transform::Handedness::Right ? TType(-1) : TType(1);
+        const TType viewDirection = inHandedness == Transform::Handedness::RIGHT ? TType(-1) : TType(1);
 
         // Clip z = depthScale * view z + depthOffset, which after dividing by w maps the near plane to 0 or -1 and the
         // far plane to 1
-        const bool isZeroToOne = inDepthRange == Transform::DepthRange::ZeroToOne;
+        const bool isZeroToOne = inDepthRange == Transform::DepthRange::ZERO_TO_ONE;
         const TType depthScale = viewDirection * (isZeroToOne ? inFar : inFar + inNear) / depthLength;
         const TType depthOffset = -(isZeroToOne ? TType(1) : TType(2)) * inFar * inNear / depthLength;
 
@@ -170,11 +170,11 @@ namespace Math {
 
     // An orthographic projection of the box from inLeft to inRight, inBottom to inTop, and inNear to inFar in front of
     // the camera. Throws Error::Math::InvalidProjection if any pair of opposite sides is equal.
-    template <Matrix::Order TOrder = Matrix::Order::RowMajor, Is::FloatingPoint TType>
+    template <Matrix::Order TOrder = Matrix::Order::ROW_MAJOR, Is::FloatingPoint TType>
     [[nodiscard]] constexpr TMat<4, 4, TType, TOrder> ortho(const TType inLeft, const TType inRight, const TType inBottom, const TType inTop,
                                                             const TType inNear, const TType inFar,
-                                                            const Transform::Handedness inHandedness = Transform::Handedness::Right,
-                                                            const Transform::DepthRange inDepthRange = Transform::DepthRange::ZeroToOne) {
+                                                            const Transform::Handedness inHandedness = Transform::Handedness::RIGHT,
+                                                            const Transform::DepthRange inDepthRange = Transform::DepthRange::ZERO_TO_ONE) {
         const TType width = inRight - inLeft;
         const TType height = inTop - inBottom;
         const TType depthLength = inFar - inNear;
@@ -183,8 +183,8 @@ namespace Math {
             throw Error::Math::InvalidProjection();
         }
 
-        const TType viewDirection = inHandedness == Transform::Handedness::Right ? TType(-1) : TType(1);
-        const bool isZeroToOne = inDepthRange == Transform::DepthRange::ZeroToOne;
+        const TType viewDirection = inHandedness == Transform::Handedness::RIGHT ? TType(-1) : TType(1);
+        const bool isZeroToOne = inDepthRange == Transform::DepthRange::ZERO_TO_ONE;
         const TType depthScale = viewDirection * (isZeroToOne ? TType(1) : TType(2)) / depthLength;
         const TType depthOffset = -(isZeroToOne ? inNear : inFar + inNear) / depthLength;
 

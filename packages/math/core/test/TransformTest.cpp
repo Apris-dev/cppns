@@ -24,12 +24,12 @@ static_assert(Math::isNearlyEqual(Math::transformPoint(Math::rotate(zAxis, Math:
 static_assert(Math::rotate(TVec3{1, 2, 3}, 0.7f) == Math::toMat4(TQuat::fromAxisAngle(TVec3{1, 2, 3}, 0.7f)));
 
 // The memory order is an optional template argument, and only changes the storage
-static_assert(std::is_same_v<decltype(Math::translate<Matrix::Order::ColumnMajor>(xAxis)), TMat<4, 4, float, Matrix::Order::ColumnMajor>>);
-static_assert(Math::translate<Matrix::Order::ColumnMajor>(TVec3{1, 2, 3}) == TMat<4, 4, float, Matrix::Order::ColumnMajor>(Math::translate(TVec3{1, 2, 3})));
+static_assert(std::is_same_v<decltype(Math::translate<Matrix::Order::COLUMN_MAJOR>(xAxis)), TMat<4, 4, float, Matrix::Order::COLUMN_MAJOR>>);
+static_assert(Math::translate<Matrix::Order::COLUMN_MAJOR>(TVec3{1, 2, 3}) == TMat<4, 4, float, Matrix::Order::COLUMN_MAJOR>(Math::translate(TVec3{1, 2, 3})));
 
 // Column-major puts the translation in elements 12 to 14, which is where GLSL and glm expect it
 static_assert([] {
-    const auto columnMajor = Math::translate<Matrix::Order::ColumnMajor>(TVec3{1, 2, 3});
+    const auto columnMajor = Math::translate<Matrix::Order::COLUMN_MAJOR>(TVec3{1, 2, 3});
     const auto rowMajor = Math::translate(TVec3{1, 2, 3});
     return columnMajor.data()[12] == 1 && columnMajor.data()[13] == 2 && columnMajor.data()[14] == 3
         && rowMajor.data()[3] == 1 && rowMajor.data()[7] == 2 && rowMajor.data()[11] == 3;
@@ -49,7 +49,7 @@ static_assert([] {
 static_assert(Math::isNearlyEqual(Math::rotate(TMat4::identity(), TQuat::fromAxisAngle(xAxis, 1.2f)), Math::rotate(TMat4::identity(), xAxis, 1.2f)));
 
 // The overloads keep the input matrix's memory order
-static_assert(std::is_same_v<decltype(Math::scale(TMat<4, 4, double, Matrix::Order::ColumnMajor>(), TVec3d{})), TMat<4, 4, double, Matrix::Order::ColumnMajor>>);
+static_assert(std::is_same_v<decltype(Math::scale(TMat<4, 4, double, Matrix::Order::COLUMN_MAJOR>(), TVec3d{})), TMat<4, 4, double, Matrix::Order::COLUMN_MAJOR>>);
 
 /*
  * Camera
@@ -59,7 +59,7 @@ static_assert(std::is_same_v<decltype(Math::scale(TMat<4, 4, double, Matrix::Ord
 template <Transform::Handedness THandedness>
 constexpr static bool isViewCorrect(const TVec3d& inEye, const TVec3d& inTarget, const TVec3d& inUp) {
     const TMat4d view = Math::lookAt(inEye, inTarget, inUp, THandedness);
-    const double viewDirection = THandedness == Transform::Handedness::Right ? -1.0 : 1.0;
+    const double viewDirection = THandedness == Transform::Handedness::RIGHT ? -1.0 : 1.0;
     const double distance = Math::distance(inEye, inTarget);
 
     // A point straight above the eye, as far as inUp allows when it isn't perpendicular to the view direction
@@ -75,14 +75,14 @@ constexpr static bool isViewCorrect(const TVec3d& inEye, const TVec3d& inTarget,
         && Math::isNearlyEqual(Math::distance(Math::transformPoint(view, somePoint), Math::transformPoint(view, otherPoint)), Math::distance(somePoint, otherPoint));
 }
 
-static_assert(isViewCorrect<Transform::Handedness::Right>(TVec3d{1, 2, 3}, TVec3d{1, 2, -7}, TVec3d{0, 1, 0}));
-static_assert(isViewCorrect<Transform::Handedness::Left>(TVec3d{1, 2, 3}, TVec3d{1, 2, -7}, TVec3d{0, 1, 0}));
-static_assert(isViewCorrect<Transform::Handedness::Right>(TVec3d{-4, 0.5, 2}, TVec3d{3, 1, -1}, TVec3d{0.2, 3, 1}));
-static_assert(isViewCorrect<Transform::Handedness::Left>(TVec3d{-4, 0.5, 2}, TVec3d{3, 1, -1}, TVec3d{0.2, 3, 1}));
+static_assert(isViewCorrect<Transform::Handedness::RIGHT>(TVec3d{1, 2, 3}, TVec3d{1, 2, -7}, TVec3d{0, 1, 0}));
+static_assert(isViewCorrect<Transform::Handedness::LEFT>(TVec3d{1, 2, 3}, TVec3d{1, 2, -7}, TVec3d{0, 1, 0}));
+static_assert(isViewCorrect<Transform::Handedness::RIGHT>(TVec3d{-4, 0.5, 2}, TVec3d{3, 1, -1}, TVec3d{0.2, 3, 1}));
+static_assert(isViewCorrect<Transform::Handedness::LEFT>(TVec3d{-4, 0.5, 2}, TVec3d{3, 1, -1}, TVec3d{0.2, 3, 1}));
 
 // +X is the camera's right: looking down world -Z with +Y up, that's world +X when right-handed and -X when left-handed
 static_assert(Math::isNearlyEqual(Math::transformPoint(Math::lookAt(TVec3d(), TVec3d{0, 0, -1}, TVec3d{0, 1, 0}), TVec3d{1, 0, -1}), TVec3d{1, 0, -1}));
-static_assert(Math::isNearlyEqual(Math::transformPoint(Math::lookAt(TVec3d(), TVec3d{0, 0, -1}, TVec3d{0, 1, 0}, Transform::Handedness::Left), TVec3d{-1, 0, -1}), TVec3d{1, 0, 1}));
+static_assert(Math::isNearlyEqual(Math::transformPoint(Math::lookAt(TVec3d(), TVec3d{0, 0, -1}, TVec3d{0, 1, 0}, Transform::Handedness::LEFT), TVec3d{-1, 0, -1}), TVec3d{1, 0, 1}));
 
 // inUp's length doesn't matter
 static_assert(Math::isNearlyEqual(Math::lookAt(TVec3{1, 2, 3}, TVec3(), TVec3{0, 5, 0}), Math::lookAt(TVec3{1, 2, 3}, TVec3(), yAxis)));
@@ -100,8 +100,8 @@ constexpr static bool isPerspectiveCorrect() {
     constexpr double farDistance = 200.0;
 
     const TMat4d projection = Math::perspective(fovY, aspect, nearDistance, farDistance, THandedness, TDepthRange);
-    const double viewDirection = THandedness == Transform::Handedness::Right ? -1.0 : 1.0;
-    const double nearDepth = TDepthRange == Transform::DepthRange::ZeroToOne ? 0.0 : -1.0;
+    const double viewDirection = THandedness == Transform::Handedness::RIGHT ? -1.0 : 1.0;
+    const double nearDepth = TDepthRange == Transform::DepthRange::ZERO_TO_ONE ? 0.0 : -1.0;
 
     // Half the frustum's height at a given distance
     const double halfHeightPerDistance = Math::tan(fovY / 2);
@@ -119,10 +119,10 @@ constexpr static bool isPerspectiveCorrect() {
         && middle.z > 0.99;
 }
 
-static_assert(isPerspectiveCorrect<Transform::Handedness::Right, Transform::DepthRange::ZeroToOne>());
-static_assert(isPerspectiveCorrect<Transform::Handedness::Right, Transform::DepthRange::NegativeOneToOne>());
-static_assert(isPerspectiveCorrect<Transform::Handedness::Left, Transform::DepthRange::ZeroToOne>());
-static_assert(isPerspectiveCorrect<Transform::Handedness::Left, Transform::DepthRange::NegativeOneToOne>());
+static_assert(isPerspectiveCorrect<Transform::Handedness::RIGHT, Transform::DepthRange::ZERO_TO_ONE>());
+static_assert(isPerspectiveCorrect<Transform::Handedness::RIGHT, Transform::DepthRange::NEGATIVE_ONE_TO_ONE>());
+static_assert(isPerspectiveCorrect<Transform::Handedness::LEFT, Transform::DepthRange::ZERO_TO_ONE>());
+static_assert(isPerspectiveCorrect<Transform::Handedness::LEFT, Transform::DepthRange::NEGATIVE_ONE_TO_ONE>());
 
 // Swapping the planes gives reversed-Z: near maps to 1 and far to 0
 static_assert([] {
@@ -134,8 +134,8 @@ static_assert([] {
 template <Transform::Handedness THandedness, Transform::DepthRange TDepthRange>
 constexpr static bool isOrthoCorrect() {
     const TMat4d projection = Math::ortho(-4.0, 6.0, -1.0, 3.0, -2.0, 10.0, THandedness, TDepthRange);
-    const double viewDirection = THandedness == Transform::Handedness::Right ? -1.0 : 1.0;
-    const double nearDepth = TDepthRange == Transform::DepthRange::ZeroToOne ? 0.0 : -1.0;
+    const double viewDirection = THandedness == Transform::Handedness::RIGHT ? -1.0 : 1.0;
+    const double nearDepth = TDepthRange == Transform::DepthRange::ZERO_TO_ONE ? 0.0 : -1.0;
 
     return Math::isNearlyEqual(Math::transformPoint(projection, TVec3d{-4, -1, viewDirection * -2}), TVec3d{-1, -1, nearDepth})
         && Math::isNearlyEqual(Math::transformPoint(projection, TVec3d{6, 3, viewDirection * 10}), TVec3d{1, 1, 1})
@@ -143,10 +143,10 @@ constexpr static bool isOrthoCorrect() {
         && Math::isNearlyEqual(Math::transformPoint(projection, TVec3d{1, 1, viewDirection * 4}), TVec3d{0, 0, (nearDepth + 1) / 2});
 }
 
-static_assert(isOrthoCorrect<Transform::Handedness::Right, Transform::DepthRange::ZeroToOne>());
-static_assert(isOrthoCorrect<Transform::Handedness::Right, Transform::DepthRange::NegativeOneToOne>());
-static_assert(isOrthoCorrect<Transform::Handedness::Left, Transform::DepthRange::ZeroToOne>());
-static_assert(isOrthoCorrect<Transform::Handedness::Left, Transform::DepthRange::NegativeOneToOne>());
+static_assert(isOrthoCorrect<Transform::Handedness::RIGHT, Transform::DepthRange::ZERO_TO_ONE>());
+static_assert(isOrthoCorrect<Transform::Handedness::RIGHT, Transform::DepthRange::NEGATIVE_ONE_TO_ONE>());
+static_assert(isOrthoCorrect<Transform::Handedness::LEFT, Transform::DepthRange::ZERO_TO_ONE>());
+static_assert(isOrthoCorrect<Transform::Handedness::LEFT, Transform::DepthRange::NEGATIVE_ONE_TO_ONE>());
 
 // A whole model-view-projection chain puts a point in front of the camera inside the clip volume
 static_assert([] {
@@ -185,8 +185,8 @@ cppns_main() {
         const TMat4d runtime = Math::perspective(Math::radians(static_cast<double>(fovDegrees)), 16.0 / 9.0, 0.5, 200.0);
         constexpr TMat4d compileTime = Math::perspective(Math::radians(60.0), 16.0 / 9.0, 0.5, 200.0);
         Assert::True(Math::isNearlyEqual(runtime, compileTime), "Runtime perspective should match the constexpr result");
-        Assert::True(isPerspectiveCorrect<Transform::Handedness::Right, Transform::DepthRange::ZeroToOne>(), "Runtime perspective should map the frustum");
-        Assert::True(isViewCorrect<Transform::Handedness::Left>(TVec3d{-4, 0.5, 2}, TVec3d{3, 1, -1}, TVec3d{0.2, 3, 1}), "Runtime lookAt should map the view");
+        Assert::True(isPerspectiveCorrect<Transform::Handedness::RIGHT, Transform::DepthRange::ZERO_TO_ONE>(), "Runtime perspective should map the frustum");
+        Assert::True(isViewCorrect<Transform::Handedness::LEFT>(TVec3d{-4, 0.5, 2}, TVec3d{3, 1, -1}, TVec3d{0.2, 3, 1}), "Runtime lookAt should map the view");
     }
 
     // Parameters that can't form a projection throw instead of producing infinities or NaN

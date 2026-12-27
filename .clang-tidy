@@ -1,0 +1,97 @@
+---
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-macro-parentheses,
+  -bugprone-unhandled-exception-at-new,
+  -bugprone-std-namespace-modification,
+  misc-definitions-in-headers,
+  misc-misplaced-const,
+  misc-throw-by-value-catch-by-reference,
+  misc-unused-using-decls,
+  modernize-use-nodiscard,
+  modernize-use-nullptr,
+  modernize-use-using,
+  modernize-use-equals-default,
+  modernize-use-equals-delete,
+  performance-*,
+  portability-restrict-system-includes,
+  readability-identifier-naming,
+  cppcoreguidelines-virtual-class-destructor,
+  cppcoreguidelines-slicing,
+  custom-override-needs-virtual,
+  custom-override-needs-override
+
+HeaderFilterRegex: 'packages/|scripts/'
+ExcludeHeaderFilterRegex: 'fast_float\.h'
+
+# Overriding members are written 'virtual ... override' ('final' may stand in for 'override'). No built-in check
+# allows that, modernize-use-override flags the 'virtual' as redundant. These need clang-tidy 21 or newer and its
+# --experimental-custom-checks flag, which scripts/clang-tidy.sh adds.
+CustomChecks:
+  - Name: override-needs-virtual
+    Query: |
+      match cxxMethodDecl(isOverride(), unless(isImplicit()), unless(isVirtualAsWritten())).bind("method")
+    Diagnostic:
+      - BindName: method
+        Message: "overriding member function must also be declared 'virtual'"
+        Level: Warning
+  - Name: override-needs-override
+    Query: |
+      match cxxMethodDecl(isOverride(), unless(isImplicit()), unless(hasAttr("attr::Override")), unless(hasAttr("attr::Final"))).bind("method")
+    Diagnostic:
+      - BindName: method
+        Message: "overriding member function must be declared 'override'"
+        Level: Warning
+
+CheckOptions:
+  # The standard assert is banned: CI tests in Release, where NDEBUG removes it. Use Assert:: instead.
+  portability-restrict-system-includes.Includes: '*,-cassert,-assert.h'
+
+  # static_assert(0 < sizeof(TType)) is how incomplete types are rejected
+  bugprone-sizeof-expression.WarnOnSizeOfCompareToConstant: false
+
+  # MSVC's std::shared_ptr looks for these names to support enable_shared_from_this (memory/SharedFrom.h)
+  bugprone-reserved-identifier.AllowedIdentifiers: '_Esft_type;_Wptr'
+  readability-identifier-naming.TypeAliasIgnoredRegexp: '^_Esft_type$'
+  readability-identifier-naming.PrivateMemberIgnoredRegexp: '^_Wptr$'
+
+  # Types: CamelCase. The C/S/E/T prefixes are a convention checked in review, since domain-namespace types drop them.
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.UnionCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.ConceptCase: CamelCase
+  readability-identifier-naming.NamespaceCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: UPPER_CASE
+
+  # Template parameters: T prefix (TType, TSize)
+  readability-identifier-naming.TemplateParameterCase: CamelCase
+  readability-identifier-naming.TemplateParameterPrefix: T
+
+  # Functions: camelCase, apart from the Assert:: API and the EOL manipulator
+  readability-identifier-naming.FunctionCase: camelBack
+  readability-identifier-naming.FunctionIgnoredRegexp: '^(True|False|NoError|FileOK|EOL)$'
+  readability-identifier-naming.MethodCase: camelBack
+
+  # Members: mName for public and protected, m_Name for private. Vector and color components (x, y, r, g...) stay
+  readability-identifier-naming.PublicMemberCase: CamelCase
+  readability-identifier-naming.PublicMemberPrefix: m
+  readability-identifier-naming.PublicMemberIgnoredRegexp: '^[a-z]$'
+  readability-identifier-naming.ProtectedMemberCase: CamelCase
+  readability-identifier-naming.ProtectedMemberPrefix: m
+  readability-identifier-naming.PrivateMemberCase: CamelCase
+  readability-identifier-naming.PrivateMemberPrefix: m_
+
+  # Parameters: inName for inputs, outName for outputs
+  readability-identifier-naming.ParameterCase: CamelCase
+  readability-identifier-naming.ParameterPrefix: in
+  readability-identifier-naming.ParameterIgnoredRegexp: '^(out[A-Z][A-Za-z0-9]*|fst|snd|lhs|rhs|[a-z])$'
+
+  # Macros: UPPER_CASE, apart from the project's keyword-like macros
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+  readability-identifier-naming.MacroDefinitionIgnoredRegexp: '^(constexpr_20|constexpr_23|cppns_main)$'
+...

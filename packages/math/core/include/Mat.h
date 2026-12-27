@@ -21,13 +21,13 @@ namespace Matrix {
     // How a TMat lays out its elements in memory
     enum class Order : uint8 {
         // Each row is contiguous, like a C 2D array
-        RowMajor,
+        ROW_MAJOR,
         // Each column is contiguous, which is what GLSL, OpenGL, Vulkan and glm expect
-        ColumnMajor
+        COLUMN_MAJOR
     };
 }
 
-template <size_t TRows, size_t TCols, Is::Arithmetic TType, Matrix::Order TOrder = Matrix::Order::RowMajor>
+template <size_t TRows, size_t TCols, Is::Arithmetic TType, Matrix::Order TOrder = Matrix::Order::ROW_MAJOR>
 requires (TRows > 0 && TCols > 0)
 struct TMat {
 
@@ -214,7 +214,7 @@ struct TMat {
 
 private:
     [[nodiscard]] static constexpr size_t index(const size_t inRow, const size_t inColumn) {
-        if constexpr (TOrder == Matrix::Order::RowMajor) {
+        if constexpr (TOrder == Matrix::Order::ROW_MAJOR) {
             return inRow * TCols + inColumn;
         } else {
             return inColumn * TRows + inRow;

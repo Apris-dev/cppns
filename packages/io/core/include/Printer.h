@@ -10,10 +10,10 @@ inline class CPrinter {
 
     // Writes to stdout upon destruction to avoid the loss of output
     struct SLineBuffer {
-        std::vector<char> bytes;
+        std::vector<char> mBytes;
         ~SLineBuffer() {
-            if (!bytes.empty())
-                fwrite(bytes.data(), sizeof(char), bytes.size(), stdout);
+            if (!mBytes.empty())
+                fwrite(mBytes.data(), sizeof(char), mBytes.size(), stdout);
         }
     };
 
@@ -25,7 +25,7 @@ inline class CPrinter {
 
 public:
 
-    CPrinter() {}
+    CPrinter() = default;
 
     template <typename TType>
     requires Convert::is_convertible_v<std::string, TType>
@@ -35,7 +35,7 @@ public:
     }
 
     friend CPrinter& operator<<(CPrinter& inPrinter, const std::string& inValue) {
-        buffer().bytes.insert(buffer().bytes.end(), inValue.data(), inValue.data() + inValue.size() * sizeof(std::string::value_type));
+        buffer().mBytes.insert(buffer().mBytes.end(), inValue.data(), inValue.data() + inValue.size() * sizeof(std::string::value_type));
         return inPrinter;
     }
 

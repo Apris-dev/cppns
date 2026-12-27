@@ -1,8 +1,11 @@
+include_guard(GLOBAL)
+
 include(${CMAKE_CURRENT_LIST_DIR}/util.cmake)
 
 function(_generate_forwarding_includes TARGET_NAME)
     # Dont generate forwarding includes if
-    if (NOT USE_FORWARDING_INCLUDES)
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (NOT ARE_FORWARDING_INCLUDES_ENABLED)
         return()
     endif ()
 
@@ -16,7 +19,8 @@ function(_generate_forwarding_includes TARGET_NAME)
     set_target_properties(${TARGET_NAME} PROPERTIES FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
 
     # Make the forwarding includes directory for this directory
-    set(CURRENT_FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/${CURRENT_SCOPE_PROJECT}/${RELATIVE_DIR}")
+    get_project_scope(PROJECT)
+    set(CURRENT_FORWARDING_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT}/${RELATIVE_DIR}")
     file(MAKE_DIRECTORY ${CURRENT_FORWARDING_INCLUDE_DIR})
 
     # Every forwarding header this package writes, so ones that stop being written can be pruned once all packages are added
@@ -60,11 +64,18 @@ endfunction()
 
 # Makes cmake compile each header by itself to verify non-included headers compile
 function(_add_header_verification TARGET_NAME)
-    if (NOT CPPNS_VERIFY_HEADERS)
+    is_verifying_headers_enabled(IS_VERIFYING_HEADERS_ENABLED)
+    if (NOT IS_VERIFYING_HEADERS_ENABLED)
         return()
     endif ()
 
-    if (USE_FORWARDING_INCLUDES)
+    if (NOT CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+        project_message(WARNING "VERIFY_HEADERS requires cmake 3.24! Turn VERIFY_HEADERS off to suppress this warning.")
+        return()
+    endif ()
+
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (ARE_FORWARDING_INCLUDES_ENABLED)
         # Use the forwarding includes
         get_target_property(HEADER_FILES ${TARGET_NAME} FORWARDING_HEADERS)
         get_target_property(BASE_DIR ${TARGET_NAME} FORWARDING_INCLUDE_DIR)
@@ -102,6 +113,14 @@ macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
     _ensure_not_package_scope("Package ${TARGET_NAME} was created in the scope of another package!")
     _ensure_is_not_package(${TARGET_NAME} "Package ${TARGET_NAME} already exists!")
 
+    # A directory can hold several packages, each one ends the one before it
+    end_package_scope()
+
+    project_message(STATUS "Configuring ${LIBRARY_TYPE} Package: ${TARGET_NAME}")
+
+    # Set the package of the current scope
+    set_package_scope(${TARGET_NAME})
+
     # Create library with headers and sources
     add_library(${TARGET_NAME} ${LIBRARY_TYPE}
             ${ARGN}
@@ -116,21 +135,21 @@ macro(_add_package_impl TARGET_NAME LIBRARY_TYPE)
     target_compile_definitions(${TARGET_NAME} INTERFACE USING_${MACRO_NAME})
 
     # Link parent group with child package
-    target_link_libraries(${CURRENT_SCOPE_GROUP} INTERFACE ${TARGET_NAME})
-    set_target_properties(${TARGET_NAME} PROPERTIES PARENT_GROUP ${CURRENT_SCOPE_GROUP})
+    get_group_scope(PACKAGE_PARENT_GROUP)
+    target_link_libraries(${PACKAGE_PARENT_GROUP} INTERFACE ${TARGET_NAME})
+    set_target_properties(${TARGET_NAME} PROPERTIES PARENT_GROUP ${PACKAGE_PARENT_GROUP})
 
     # Add to list of project packages
     # Prepend to ensure that the lowest dependency is at the bottom
-    set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
-
-    # Set the package of the current scope
-    set(CURRENT_SCOPE_PACKAGE ${TARGET_NAME} PARENT_SCOPE)
+    get_project_scope(PACKAGE_PROJECT)
+    set_property(TARGET ${PACKAGE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
 endmacro()
 
 function(add_interface_package TARGET_NAME)
     _ensure_group_scope("Package ${TARGET_NAME} cannot be created outside of a group!")
 
-    set(PACKAGE_TARGET ${CURRENT_SCOPE_GROUP}-${TARGET_NAME})
+    get_group_scope(PARENT_GROUP)
+    set(PACKAGE_TARGET ${PARENT_GROUP}-${TARGET_NAME})
     _add_package_impl(${PACKAGE_TARGET} INTERFACE ${ARGN})
 
     set_target_properties(${PACKAGE_TARGET} PROPERTIES
@@ -145,7 +164,8 @@ function(add_interface_package TARGET_NAME)
     _add_header_verification(${PACKAGE_TARGET} ${ARGN})
 
     # Include Headers for this package
-    if (USE_FORWARDING_INCLUDES)
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (ARE_FORWARDING_INCLUDES_ENABLED)
         get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${PACKAGE_TARGET} FORWARDING_INCLUDE_DIR)
 
         target_include_directories(${PACKAGE_TARGET}
@@ -163,7 +183,8 @@ endfunction()
 function(add_static_package TARGET_NAME)
     _ensure_group_scope("Package ${TARGET_NAME} cannot be created outside of a group!")
 
-    set(PACKAGE_TARGET ${CURRENT_SCOPE_GROUP}-${TARGET_NAME})
+    get_group_scope(PARENT_GROUP)
+    set(PACKAGE_TARGET ${PARENT_GROUP}-${TARGET_NAME})
     _add_package_impl(${PACKAGE_TARGET} STATIC ${ARGN})
 
     set_target_properties(${PACKAGE_TARGET} PROPERTIES
@@ -178,7 +199,8 @@ function(add_static_package TARGET_NAME)
     _add_header_verification(${PACKAGE_TARGET} ${ARGN})
 
     # Include Headers for this package
-    if (USE_FORWARDING_INCLUDES)
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (ARE_FORWARDING_INCLUDES_ENABLED)
         get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${PACKAGE_TARGET} FORWARDING_INCLUDE_DIR)
 
         target_include_directories(${PACKAGE_TARGET}
@@ -200,7 +222,8 @@ endfunction()
 function(add_shared_package TARGET_NAME)
     _ensure_group_scope("Package ${TARGET_NAME} cannot be created outside of a group!")
 
-    set(PACKAGE_TARGET ${CURRENT_SCOPE_GROUP}-${TARGET_NAME})
+    get_group_scope(PARENT_GROUP)
+    set(PACKAGE_TARGET ${PARENT_GROUP}-${TARGET_NAME})
     _add_package_impl(${PACKAGE_TARGET} SHARED ${ARGN})
 
     set_target_properties(${PACKAGE_TARGET} PROPERTIES
@@ -215,7 +238,8 @@ function(add_shared_package TARGET_NAME)
     _add_header_verification(${PACKAGE_TARGET} ${ARGN})
 
     # Include Headers for this package
-    if (USE_FORWARDING_INCLUDES)
+    are_forwarding_includes_enabled(ARE_FORWARDING_INCLUDES_ENABLED)
+    if (ARE_FORWARDING_INCLUDES_ENABLED)
         get_target_property(CURRENT_FORWARDING_INCLUDE_DIR ${PACKAGE_TARGET} FORWARDING_INCLUDE_DIR)
 
         target_include_directories(${PACKAGE_TARGET}
@@ -235,7 +259,8 @@ function(add_shared_package TARGET_NAME)
 endfunction()
 
 function(add_project_precompiled_package)
-    set(TARGET_NAME ${CURRENT_SCOPE_PROJECT}-pch)
+    get_project_scope(PROJECT)
+    set(TARGET_NAME ${PROJECT}-pch)
 
     _ensure_project_scope("Precompiled Package ${TARGET_NAME} was not created in the scope of a project!")
     _ensure_not_package_scope("Precompiled Package ${TARGET_NAME} was created in the scope of another package!")
@@ -261,10 +286,20 @@ function(add_package_executable TARGET_NAME)
     _ensure_not_package_scope("Executable ${TARGET_NAME} was created in the scope of another package!")
     _ensure_is_not_package(${TARGET_NAME} "Executable ${TARGET_NAME} already exists!")
 
+    get_project_scope(PROJECT)
+
+    # A directory can hold several packages, each one ends the one before it
+    end_package_scope()
+
+    project_message(STATUS "Configuring Executable: ${TARGET_NAME}")
+
+    # Set the package of the current scope
+    set_package_scope(${TARGET_NAME})
+
     _add_exec(${TARGET_NAME} ${ARGN})
 
     # Get Packages
-    get_target_property(PROJECT_PACKAGES ${CURRENT_SCOPE_PROJECT}-settings PACKAGES)
+    get_target_property(PROJECT_PACKAGES ${PROJECT}-settings PACKAGES)
 
     # Ensure all packages get compiled regardless of link status
     foreach (PACKAGE IN LISTS PROJECT_PACKAGES)
@@ -282,20 +317,20 @@ function(add_package_executable TARGET_NAME)
 
     # Add to list of project packages
     # Prepend to ensure that the lowest dependency is at the bottom
-    set_property(TARGET ${CURRENT_SCOPE_PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
-
-    # Set the package of the current scope
-    set(CURRENT_SCOPE_PACKAGE ${TARGET_NAME} PARENT_SCOPE)
+    set_property(TARGET ${PROJECT}-settings APPEND PROPERTY PACKAGES ${TARGET_NAME})
 endfunction()
 
 # Quickly add an option with a message to a package
 function(package_option OPTION_NAME OPTION_DESCRIPTION OPTION_DEFAULT)
     _ensure_package_scope("Attempted to create a package option while not in the scope of a package!")
 
+    get_package_scope(PACKAGE_NAME)
+
     option(${OPTION_NAME} ${OPTION_DESCRIPTION} ${OPTION_DEFAULT})
 
     if(${OPTION_NAME})
-        package_message(STATUS "${OPTION_NAME} Is On")
-        target_compile_definitions(${CURRENT_SCOPE_PACKAGE} INTERFACE ${OPTION_NAME})
+        project_message(STATUS "${OPTION_NAME} Is On")
+        get_package_scope(CURRENT_PACKAGE)
+        target_compile_definitions(${CURRENT_PACKAGE} INTERFACE ${OPTION_NAME})
     endif()
 endfunction()

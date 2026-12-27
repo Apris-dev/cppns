@@ -7,30 +7,30 @@ class CReadCursor {
 public:
 
     // Overloads, only set proportional if the stream is actually proportional
-    explicit CReadCursor(CSource& inStream): source(inStream), positional(nullptr) {}
-    explicit CReadCursor(CRandomSource& inStream): source(inStream), positional(&inStream) {}
+    explicit CReadCursor(CSource& inStream): m_Source(inStream), m_Positional(nullptr) {}
+    explicit CReadCursor(CRandomSource& inStream): m_Source(inStream), m_Positional(&inStream) {}
 
     size_t read(void* outValue, const size_t inBytes) {
         if (!isPositional())
-            return source.read(outValue, inBytes);
-        const size_t bytesRead = positional->read(position, outValue, inBytes);
-        position += bytesRead;
+            return m_Source.read(outValue, inBytes);
+        const size_t bytesRead = m_Positional->read(m_Position, outValue, inBytes);
+        m_Position += bytesRead;
         return bytesRead;
     }
 
-    [[nodiscard]] bool isPositional() const { return positional != nullptr; }
+    [[nodiscard]] bool isPositional() const { return m_Positional != nullptr; }
 
     // Has no effect on streams that aren't positional
-    void setPosition(const size_t inPosition) { position = inPosition; }
+    void setPosition(const size_t inPosition) { m_Position = inPosition; }
 
     // Always 0 on streams that aren't positional
-    [[nodiscard]] size_t getPosition() const { return position; }
+    [[nodiscard]] size_t getPosition() const { return m_Position; }
 
 private:
 
-    CSource& source;
-    CRandomSource* positional;
-    size_t position = 0;
+    CSource& m_Source;
+    CRandomSource* m_Positional;
+    size_t m_Position = 0;
 };
 
 class CWriteCursor {
@@ -38,28 +38,28 @@ class CWriteCursor {
 public:
 
     // Overloads, only set proportional if the stream is actually proportional
-    explicit CWriteCursor(CSink& inStream): sink(inStream), positional(nullptr) {}
-    explicit CWriteCursor(CRandomSink& inStream): sink(inStream), positional(&inStream) {}
+    explicit CWriteCursor(CSink& inStream): m_Sink(inStream), m_Positional(nullptr) {}
+    explicit CWriteCursor(CRandomSink& inStream): m_Sink(inStream), m_Positional(&inStream) {}
 
     size_t write(const void* inValue, const size_t inBytes) {
         if (!isPositional())
-            return sink.write(inValue, inBytes);
-        const size_t bytesWritten = positional->write(position, inValue, inBytes);
-        position += bytesWritten;
+            return m_Sink.write(inValue, inBytes);
+        const size_t bytesWritten = m_Positional->write(m_Position, inValue, inBytes);
+        m_Position += bytesWritten;
         return bytesWritten;
     }
 
-    [[nodiscard]] bool isPositional() const { return positional != nullptr; }
+    [[nodiscard]] bool isPositional() const { return m_Positional != nullptr; }
 
     // Has no effect on streams that aren't positional
-    void setPosition(const size_t inPosition) { position = inPosition; }
+    void setPosition(const size_t inPosition) { m_Position = inPosition; }
 
     // Always 0 on streams that aren't positional
-    [[nodiscard]] size_t getPosition() const { return position; }
+    [[nodiscard]] size_t getPosition() const { return m_Position; }
 
 private:
 
-    CSink& sink;
-    CRandomSink* positional;
-    size_t position = 0;
+    CSink& m_Sink;
+    CRandomSink* m_Positional;
+    size_t m_Position = 0;
 };

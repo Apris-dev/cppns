@@ -82,7 +82,7 @@ constexpr TQuat variedRotations[] = {
 
 static_assert([] {
     for (const TQuat& quat : variedRotations) {
-        if (!matchesMatrix<Matrix::Order::RowMajor>(quat) || !matchesMatrix<Matrix::Order::ColumnMajor>(quat)) {
+        if (!matchesMatrix<Matrix::Order::ROW_MAJOR>(quat) || !matchesMatrix<Matrix::Order::COLUMN_MAJOR>(quat)) {
             return false;
         }
     }

@@ -108,15 +108,15 @@ static_assert(std::is_same_v<decltype(TVec3d{}.swizzle<0, 1>()), TVec2d>);
 
 // Masks that can't produce a vector are rejected at compile time
 template <typename TVecType>
-concept CanSwizzleXYZ = requires(TVecType vec) { vec.template swizzle<"xyz">(); };
+concept CanSwizzleXYZ = requires(TVecType inVec) { inVec.template swizzle<"xyz">(); };
 template <typename TVecType>
-concept CanSwizzleIndex2 = requires(TVecType vec) { vec.template swizzle<0, 2>(); };
+concept CanSwizzleIndex2 = requires(TVecType inVec) { inVec.template swizzle<0, 2>(); };
 template <typename TVecType>
-concept CanSwizzleX = requires(TVecType vec) { vec.template swizzle<"x">(); };
+concept CanSwizzleX = requires(TVecType inVec) { inVec.template swizzle<"x">(); };
 template <typename TVecType>
-concept CanSwizzleXQ = requires(TVecType vec) { vec.template swizzle<"xq">(); };
+concept CanSwizzleXQ = requires(TVecType inVec) { inVec.template swizzle<"xq">(); };
 template <typename TVecType>
-concept CanSwizzleEmpty = requires(TVecType vec) { vec.template swizzle<>(); };
+concept CanSwizzleEmpty = requires(TVecType inVec) { inVec.template swizzle<>(); };
 
 // z doesn't exist in a TVec2
 static_assert(CanSwizzleXYZ<TVec3> && !CanSwizzleXYZ<TVec2>);

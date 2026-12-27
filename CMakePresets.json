@@ -1,13 +1,13 @@
 {
-  "version": 9,
+  "version": 3,
   "cmakeMinimumRequired": {
     "major": 3,
-    "minor": 31,
+    "minor": 23,
     "patch": 0
   },
   "configurePresets": [
     {
-      "name": "ninja-multi-msvc",
+      "name": "msvc",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "generator": "Ninja Multi-Config",
       "toolset": {
@@ -16,8 +16,8 @@
       }
     },
     {
-      "name": "ninja-multi-msvc-x64",
-      "inherits": "ninja-multi-msvc",
+      "name": "x64-windows-msvc",
+      "inherits": "msvc",
       "displayName": "Ninja Multi-Config (MSVC x64)",
       "toolchainFile": "${sourceDir}/scripts/toolchains/msvc-x64.cmake",
       "architecture": {
@@ -26,8 +26,8 @@
       }
     },
     {
-      "name": "ninja-multi-msvc-arm64",
-      "inherits": "ninja-multi-msvc",
+      "name": "arm64-windows-msvc",
+      "inherits": "msvc",
       "displayName": "Ninja Multi-Config (MSVC ARM64)",
       "toolchainFile": "${sourceDir}/scripts/toolchains/msvc-arm64.cmake",
       "architecture": {
@@ -36,8 +36,8 @@
       }
     },
     {
-      "name": "ninja-multi-msvc-x86",
-      "inherits": "ninja-multi-msvc",
+      "name": "x86-windows-msvc",
+      "inherits": "msvc",
       "displayName": "Ninja Multi-Config (MSVC x86)",
       "toolchainFile": "${sourceDir}/scripts/toolchains/msvc-x86.cmake",
       "architecture": {
@@ -46,8 +46,8 @@
       }
     },
     {
-      "name": "ninja-multi-msvc-arm",
-      "inherits": "ninja-multi-msvc",
+      "name": "arm-windows-msvc",
+      "inherits": "msvc",
       "displayName": "Ninja Multi-Config (MSVC ARM)",
       "toolchainFile": "${sourceDir}/scripts/toolchains/msvc-arm.cmake",
       "architecture": {
@@ -56,8 +56,8 @@
       }
     },
     {
-      "name": "ninja-multi-clang-cl-x64",
-      "inherits": "ninja-multi-msvc",
+      "name": "x64-windows-clang-cl",
+      "inherits": "msvc",
       "displayName": "Ninja Multi-Config (clang-cl x64)",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-cl-x64.cmake",
       "architecture": {
@@ -66,407 +66,283 @@
       }
     },
     {
-      "name": "ninja-multi-mingw-x64",
+      "name": "x64-mingw-dynamic-mingw",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "displayName": "Ninja Multi-Config (MinGW x64)",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/mingw-x64.cmake"
     },
     {
-      "name": "ninja-multi-gcc-x64",
+      "name": "x64-linux-gcc",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "displayName": "Ninja Multi-Config (GCC x64)",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/gcc-x64.cmake"
     },
     {
-      "name": "ninja-multi-gcc-arm64",
+      "name": "arm64-linux-gcc",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "displayName": "Ninja Multi-Config (GCC ARM64)",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/gcc-arm64.cmake"
     },
     {
-      "name": "ninja-multi-gcc-x86",
+      "name": "x86-linux-gcc",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "displayName": "Ninja Multi-Config (GCC x86)",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/gcc-x86.cmake"
     },
     {
-      "name": "ninja-multi-gcc-arm",
+      "name": "arm-linux-gcc",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "displayName": "Ninja Multi-Config (GCC ARM)",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/gcc-arm.cmake"
     },
     {
-      "name": "ninja-multi-clang-x64",
+      "name": "x64-linux-clang",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "displayName": "Ninja Multi-Config (Clang x64)",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-x64.cmake"
     },
     {
-      "name": "ninja-multi-clang-arm64",
+      "name": "arm64-linux-clang",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "displayName": "Ninja Multi-Config (Clang ARM64)",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-arm64.cmake"
     },
     {
-      "name": "ninja-multi-clang-x86",
+      "name": "x86-linux-clang",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "displayName": "Ninja Multi-Config (Clang x86)",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-x86.cmake"
     },
     {
-      "name": "ninja-multi-clang-arm",
+      "name": "arm-linux-clang",
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "displayName": "Ninja Multi-Config (Clang ARM)",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-arm.cmake"
+    },
+    {
+      "name": "x64-osx-clang",
+      "binaryDir": "${sourceDir}/bin/${presetName}",
+      "displayName": "Ninja Multi-Config (Clang macOS x64)",
+      "generator": "Ninja Multi-Config",
+      "toolchainFile": "${sourceDir}/scripts/toolchains/clang-x64.cmake",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
+    },
+    {
+      "name": "arm64-osx-clang",
+      "binaryDir": "${sourceDir}/bin/${presetName}",
+      "displayName": "Ninja Multi-Config (Clang macOS ARM64)",
+      "generator": "Ninja Multi-Config",
+      "toolchainFile": "${sourceDir}/scripts/toolchains/clang-arm64.cmake",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     }
   ],
   "buildPresets": [
     {
-      "name": "ninja-debug-msvc-x64",
-      "configurePreset": "ninja-multi-msvc-x64",
-      "displayName": "Build (MSVC-Debug x64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-debug-msvc-arm64",
-      "configurePreset": "ninja-multi-msvc-arm64",
-      "displayName": "Build (MSVC-Debug ARM64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-debug-msvc-x86",
-      "configurePreset": "ninja-multi-msvc-x86",
-      "displayName": "Build (MSVC-Debug x86)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-debug-msvc-arm",
-      "configurePreset": "ninja-multi-msvc-arm",
-      "displayName": "Build (MSVC-Debug ARM)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-release-msvc-x64",
-      "configurePreset": "ninja-multi-msvc-x64",
-      "displayName": "Build (MSVC-Release x64)",
+      "name": "x64-windows-msvc",
+      "configurePreset": "x64-windows-msvc",
+      "displayName": "Build (MSVC x64)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-release-msvc-arm64",
-      "configurePreset": "ninja-multi-msvc-arm64",
-      "displayName": "Build (MSVC-Release)",
+      "name": "arm64-windows-msvc",
+      "configurePreset": "arm64-windows-msvc",
+      "displayName": "Build (MSVC ARM64)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-release-msvc-x86",
-      "configurePreset": "ninja-multi-msvc-x86",
-      "displayName": "Build (MSVC-Release)",
+      "name": "x86-windows-msvc",
+      "configurePreset": "x86-windows-msvc",
+      "displayName": "Build (MSVC x86)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-release-msvc-arm",
-      "configurePreset": "ninja-multi-msvc-arm",
-      "displayName": "Build (MSVC-Release)",
+      "name": "arm-windows-msvc",
+      "configurePreset": "arm-windows-msvc",
+      "displayName": "Build (MSVC ARM)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-debug-clang-cl-x64",
-      "configurePreset": "ninja-multi-clang-cl-x64",
-      "displayName": "Build (clang-cl-Debug x64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-release-clang-cl-x64",
-      "configurePreset": "ninja-multi-clang-cl-x64",
-      "displayName": "Build (clang-cl-Release x64)",
+      "name": "x64-windows-clang-cl",
+      "configurePreset": "x64-windows-clang-cl",
+      "displayName": "Build (clang-cl x64)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-debug-mingw-x64",
-      "configurePreset": "ninja-multi-mingw-x64",
-      "displayName": "Build (MinGW-Debug x64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-release-mingw-x64",
-      "configurePreset": "ninja-multi-mingw-x64",
-      "displayName": "Build (MinGW-Release x64)",
+      "name": "x64-mingw-dynamic-mingw",
+      "configurePreset": "x64-mingw-dynamic-mingw",
+      "displayName": "Build (MinGW x64)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-debug-gcc-x64",
-      "configurePreset": "ninja-multi-gcc-x64",
-      "displayName": "Build (GCC-Debug x64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-debug-gcc-arm64",
-      "configurePreset": "ninja-multi-gcc-arm64",
-      "displayName": "Build (GCC-Debug ARM64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-debug-gcc-x86",
-      "configurePreset": "ninja-multi-gcc-x86",
-      "displayName": "Build (GCC-Debug x86)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-debug-gcc-arm",
-      "configurePreset": "ninja-multi-gcc-arm",
-      "displayName": "Build (GCC-Debug ARM)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-release-gcc-x64",
-      "configurePreset": "ninja-multi-gcc-x64",
-      "displayName": "Build (GCC-Release x64)",
+      "name": "x64-linux-gcc",
+      "configurePreset": "x64-linux-gcc",
+      "displayName": "Build (GCC x64)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-release-gcc-arm64",
-      "configurePreset": "ninja-multi-gcc-arm64",
-      "displayName": "Build (GCC-Release ARM64)",
+      "name": "arm64-linux-gcc",
+      "configurePreset": "arm64-linux-gcc",
+      "displayName": "Build (GCC ARM64)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-release-gcc-x86",
-      "configurePreset": "ninja-multi-gcc-x86",
-      "displayName": "Build (GCC-Release x86)",
+      "name": "x86-linux-gcc",
+      "configurePreset": "x86-linux-gcc",
+      "displayName": "Build (GCC x86)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-release-gcc-arm",
-      "configurePreset": "ninja-multi-gcc-arm",
-      "displayName": "Build (GCC-Release ARM)",
+      "name": "arm-linux-gcc",
+      "configurePreset": "arm-linux-gcc",
+      "displayName": "Build (GCC ARM)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-debug-clang-x64",
-      "configurePreset": "ninja-multi-clang-x64",
-      "displayName": "Build (Clang-Debug x64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-debug-clang-arm64",
-      "configurePreset": "ninja-multi-clang-arm64",
-      "displayName": "Build (Clang-Debug ARM64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-debug-clang-x86",
-      "configurePreset": "ninja-multi-clang-x86",
-      "displayName": "Build (Clang-Debug x86)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-debug-clang-arm",
-      "configurePreset": "ninja-multi-clang-arm",
-      "displayName": "Build (Clang-Debug ARM)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "ninja-release-clang-x64",
-      "configurePreset": "ninja-multi-clang-x64",
-      "displayName": "Build (Clang-Release x64)",
+      "name": "x64-linux-clang",
+      "configurePreset": "x64-linux-clang",
+      "displayName": "Build (Clang x64)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-release-clang-arm64",
-      "configurePreset": "ninja-multi-clang-arm64",
-      "displayName": "Build (Clang-Release ARM64)",
+      "name": "arm64-linux-clang",
+      "configurePreset": "arm64-linux-clang",
+      "displayName": "Build (Clang ARM64)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-release-clang-x86",
-      "configurePreset": "ninja-multi-clang-x86",
-      "displayName": "Build (Clang-Release x86)",
+      "name": "x86-linux-clang",
+      "configurePreset": "x86-linux-clang",
+      "displayName": "Build (Clang x86)",
       "configuration": "Release"
     },
     {
-      "name": "ninja-release-clang-arm",
-      "configurePreset": "ninja-multi-clang-arm",
-      "displayName": "Build (Clang-Release ARM)",
+      "name": "arm-linux-clang",
+      "configurePreset": "arm-linux-clang",
+      "displayName": "Build (Clang ARM)",
       "configuration": "Release"
+    },
+    {
+      "name": "x64-osx-clang",
+      "configurePreset": "x64-osx-clang",
+      "displayName": "Build (Clang macOS x64)",
+      "configuration": "Release",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
+    },
+    {
+      "name": "arm64-osx-clang",
+      "configurePreset": "arm64-osx-clang",
+      "displayName": "Build (Clang macOS ARM64)",
+      "configuration": "Release",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     }
   ],
   "testPresets": [
     {
-      "name": "test-debug-msvc-x64",
-      "configurePreset": "ninja-multi-msvc-x64",
-      "displayName": "Test (MSVC-Debug x64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-debug-msvc-arm64",
-      "configurePreset": "ninja-multi-msvc-arm64",
-      "displayName": "Test (MSVC-Debug ARM64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-debug-msvc-x86",
-      "configurePreset": "ninja-multi-msvc-x86",
-      "displayName": "Test (MSVC-Debug x86)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-debug-msvc-arm",
-      "configurePreset": "ninja-multi-msvc-arm",
-      "displayName": "Test (MSVC-Debug ARM)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-release-msvc-x64",
-      "configurePreset": "ninja-multi-msvc-x64",
-      "displayName": "Test (MSVC-Release x64)",
+      "name": "x64-windows-msvc",
+      "configurePreset": "x64-windows-msvc",
+      "displayName": "Test (MSVC x64)",
       "configuration": "Release"
     },
     {
-      "name": "test-release-msvc-arm64",
-      "configurePreset": "ninja-multi-msvc-arm64",
-      "displayName": "Test (MSVC-Release ARM64)",
+      "name": "arm64-windows-msvc",
+      "configurePreset": "arm64-windows-msvc",
+      "displayName": "Test (MSVC ARM64)",
       "configuration": "Release"
     },
     {
-      "name": "test-release-msvc-x86",
-      "configurePreset": "ninja-multi-msvc-x86",
-      "displayName": "Test (MSVC-Release x86)",
+      "name": "x86-windows-msvc",
+      "configurePreset": "x86-windows-msvc",
+      "displayName": "Test (MSVC x86)",
       "configuration": "Release"
     },
     {
-      "name": "test-release-msvc-arm",
-      "configurePreset": "ninja-multi-msvc-arm",
-      "displayName": "Test (MSVC-Release ARM)",
+      "name": "arm-windows-msvc",
+      "configurePreset": "arm-windows-msvc",
+      "displayName": "Test (MSVC ARM)",
       "configuration": "Release"
     },
     {
-      "name": "test-debug-clang-cl-x64",
-      "configurePreset": "ninja-multi-clang-cl-x64",
-      "displayName": "Test (clang-cl-Debug x64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-release-clang-cl-x64",
-      "configurePreset": "ninja-multi-clang-cl-x64",
-      "displayName": "Test (clang-cl-Release x64)",
+      "name": "x64-windows-clang-cl",
+      "configurePreset": "x64-windows-clang-cl",
+      "displayName": "Test (clang-cl x64)",
       "configuration": "Release"
     },
     {
-      "name": "test-debug-mingw-x64",
-      "configurePreset": "ninja-multi-mingw-x64",
-      "displayName": "Test (MinGW-Debug x64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-release-mingw-x64",
-      "configurePreset": "ninja-multi-mingw-x64",
-      "displayName": "Test (MinGW-Release x64)",
+      "name": "x64-mingw-dynamic-mingw",
+      "configurePreset": "x64-mingw-dynamic-mingw",
+      "displayName": "Test (MinGW x64)",
       "configuration": "Release"
     },
     {
-      "name": "test-debug-gcc-x64",
-      "configurePreset": "ninja-multi-gcc-x64",
-      "displayName": "Test (GCC-Debug x64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-debug-gcc-arm64",
-      "configurePreset": "ninja-multi-gcc-arm64",
-      "displayName": "Test (GCC-Debug ARM64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-debug-gcc-x86",
-      "configurePreset": "ninja-multi-gcc-x86",
-      "displayName": "Test (GCC-Debug x86)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-debug-gcc-arm",
-      "configurePreset": "ninja-multi-gcc-arm",
-      "displayName": "Test (GCC-Debug ARM)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-release-gcc-x64",
-      "configurePreset": "ninja-multi-gcc-x64",
-      "displayName": "Test (GCC-Release x64)",
+      "name": "x64-linux-gcc",
+      "configurePreset": "x64-linux-gcc",
+      "displayName": "Test (GCC x64)",
       "configuration": "Release"
     },
     {
-      "name": "test-release-gcc-arm64",
-      "configurePreset": "ninja-multi-gcc-arm64",
-      "displayName": "Test (GCC-Release ARM64)",
+      "name": "arm64-linux-gcc",
+      "configurePreset": "arm64-linux-gcc",
+      "displayName": "Test (GCC ARM64)",
       "configuration": "Release"
     },
     {
-      "name": "test-release-gcc-x86",
-      "configurePreset": "ninja-multi-gcc-x86",
-      "displayName": "Test (GCC-Release x86)",
+      "name": "x86-linux-gcc",
+      "configurePreset": "x86-linux-gcc",
+      "displayName": "Test (GCC x86)",
       "configuration": "Release"
     },
     {
-      "name": "test-release-gcc-arm",
-      "configurePreset": "ninja-multi-gcc-arm",
-      "displayName": "Test (GCC-Release ARM)",
+      "name": "arm-linux-gcc",
+      "configurePreset": "arm-linux-gcc",
+      "displayName": "Test (GCC ARM)",
       "configuration": "Release"
     },
     {
-      "name": "test-debug-clang-x64",
-      "configurePreset": "ninja-multi-clang-x64",
-      "displayName": "Test (Clang-Debug x64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-debug-clang-arm64",
-      "configurePreset": "ninja-multi-clang-arm64",
-      "displayName": "Test (Clang-Debug ARM64)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-debug-clang-x86",
-      "configurePreset": "ninja-multi-clang-x86",
-      "displayName": "Test (Clang-Debug x86)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-debug-clang-arm",
-      "configurePreset": "ninja-multi-clang-arm",
-      "displayName": "Test (Clang-Debug ARM)",
-      "configuration": "Debug"
-    },
-    {
-      "name": "test-release-clang-x64",
-      "configurePreset": "ninja-multi-clang-x64",
-      "displayName": "Test (Clang-Release x64)",
+      "name": "x64-linux-clang",
+      "configurePreset": "x64-linux-clang",
+      "displayName": "Test (Clang x64)",
       "configuration": "Release"
     },
     {
-      "name": "test-release-clang-arm64",
-      "configurePreset": "ninja-multi-clang-arm64",
-      "displayName": "Test (Clang-Release ARM64)",
+      "name": "arm64-linux-clang",
+      "configurePreset": "arm64-linux-clang",
+      "displayName": "Test (Clang ARM64)",
       "configuration": "Release"
     },
     {
-      "name": "test-release-clang-x86",
-      "configurePreset": "ninja-multi-clang-x86",
-      "displayName": "Test (Clang-Release x86)",
+      "name": "x86-linux-clang",
+      "configurePreset": "x86-linux-clang",
+      "displayName": "Test (Clang x86)",
       "configuration": "Release"
     },
     {
-      "name": "test-release-clang-arm",
-      "configurePreset": "ninja-multi-clang-arm",
-      "displayName": "Test (Clang-Release ARM)",
+      "name": "arm-linux-clang",
+      "configurePreset": "arm-linux-clang",
+      "displayName": "Test (Clang ARM)",
       "configuration": "Release"
+    },
+    {
+      "name": "x64-osx-clang",
+      "configurePreset": "x64-osx-clang",
+      "displayName": "Test (Clang macOS x64)",
+      "configuration": "Release",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
+    },
+    {
+      "name": "arm64-osx-clang",
+      "configurePreset": "arm64-osx-clang",
+      "displayName": "Test (Clang macOS ARM64)",
+      "configuration": "Release",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     }
   ]
 }

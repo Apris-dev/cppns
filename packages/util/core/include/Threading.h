@@ -122,7 +122,7 @@ public:
 
     static size_t totalThreads() { return std::thread::hardware_concurrency(); }
 
-    explicit CThread(const std::function<void()>& func): m_Thread(func) {}
+    explicit CThread(const std::function<void()>& inFunc): m_Thread(inFunc) {}
 
     explicit CThread(CWorker& inWorker): m_Thread([&inWorker] {
         while (inWorker.isWorkerRunning()) {
@@ -240,19 +240,19 @@ private:
 template <typename TType>
 class TThreadSafe {
     template<typename TParent, typename TMutex>
-    struct safe_lock : std::lock_guard<TMutex> {
+    struct SafeLock : std::lock_guard<TMutex> {
 
-        explicit safe_lock(TParent* parent, TMutex& mtx) noexcept(false)
-        : std::lock_guard<TMutex>(mtx),
-          parent(parent) {}
+        explicit SafeLock(TParent* inParent, TMutex& inMtx) noexcept(false)
+        : std::lock_guard<TMutex>(inMtx),
+          mParent(inParent) {}
 
-        decltype(auto) operator->() const noexcept { return parent; }
+        decltype(auto) operator->() const noexcept { return mParent; }
 
-        TParent* parent;
+        TParent* mParent;
     };
 
     template<typename TParent, typename TMutex>
-    safe_lock(TParent* parent, TMutex& mtx) -> safe_lock<TParent, TMutex>;
+    SafeLock(TParent* inParent, TMutex& inMtx) -> SafeLock<TParent, TMutex>;
 
 public:
 
@@ -260,152 +260,152 @@ public:
      * Mutex cannot be copied nor moved, so we ignore it
      */
 
-    TThreadSafe() noexcept {
-        /*if constexpr (sstl::is_initializable_v<TType>) {
+    TThreadSafe() noexcept = default; /*{
+        if constexpr (sstl::is_initializable_v<TType>) {
             m_obj.init();
-        }*/
-    }
+        }
+    }*/
 
     template <typename... TArgs>
     requires std::conjunction_v<
         std::negation<std::is_null_pointer<std::decay_t<TArgs>>>...,
         std::negation<std::is_same<std::decay_t<TArgs>, TThreadSafe>>...
     >
-    explicit TThreadSafe(TArgs&&... args) noexcept {
-        m_obj = TType{std::forward<TArgs>(args)...};
+    explicit TThreadSafe(TArgs&&... inArgs) noexcept {
+        m_Obj = TType{std::forward<TArgs>(inArgs)...};
         /*if constexpr (sstl::is_initializable_v<TType>) {
             m_obj.init();
         }*/
     }
 
-    TThreadSafe(const TThreadSafe& otr) noexcept
-    : TThreadSafe(otr.m_obj) {}
+    TThreadSafe(const TThreadSafe& inOtr) noexcept
+    : TThreadSafe(inOtr.m_Obj) {}
 
-    TThreadSafe(TThreadSafe&& otr) noexcept
-    : TThreadSafe(std::move(otr.m_obj)) {}
+    TThreadSafe(TThreadSafe&& inOtr) noexcept
+    : TThreadSafe(std::move(inOtr.m_Obj)) {}
 
     template <typename TOtherType = TType>
     requires std::is_convertible_v<TOtherType*, TType*>
-    TThreadSafe(const TThreadSafe<TOtherType>& otr)
+    TThreadSafe(const TThreadSafe<TOtherType>& inOtr)
 #ifdef __cpp_lib_is_nothrow_convertible
     noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>)
 #else
     noexcept
 #endif
-    : TThreadSafe(otr.m_obj) {}
+    : TThreadSafe(inOtr.m_obj) {}
 
     template <typename TOtherType = TType>
     requires std::is_convertible_v<TOtherType*, TType*>
-    TThreadSafe(TThreadSafe<TOtherType>&& otr)
+    TThreadSafe(TThreadSafe<TOtherType>&& inOtr)
 #ifdef __cpp_lib_is_nothrow_convertible
     noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>)
 #else
     noexcept
 #endif
-    : TThreadSafe(std::move(otr.m_obj)) {}
+    : TThreadSafe(std::move(inOtr.m_obj)) {}
 
-    TThreadSafe& operator=(const TThreadSafe& otr) noexcept {
-        this->m_obj = otr.m_obj;
+    TThreadSafe& operator=(const TThreadSafe& inOtr) noexcept {
+        this->m_Obj = inOtr.m_Obj;
         return *this;
     }
 
-    TThreadSafe& operator=(TThreadSafe&& otr) noexcept {
-        this->m_obj = std::move(otr.m_obj);
-        return *this;
-    }
-
-    template <typename TOtherType = TType>
-    requires std::is_convertible_v<TOtherType*, TType*>
-    TThreadSafe& operator=(const TThreadSafe<TOtherType>& otr)
-#ifdef __cpp_lib_is_nothrow_convertible
-    noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>) {
-#else
-    noexcept {
-#endif
-        this->m_obj = otr.m_obj;
+    TThreadSafe& operator=(TThreadSafe&& inOtr) noexcept {
+        this->m_Obj = std::move(inOtr.m_Obj);
         return *this;
     }
 
     template <typename TOtherType = TType>
     requires std::is_convertible_v<TOtherType*, TType*>
-    TThreadSafe& operator=(TThreadSafe<TOtherType>& otr)
+    TThreadSafe& operator=(const TThreadSafe<TOtherType>& inOtr)
 #ifdef __cpp_lib_is_nothrow_convertible
     noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>) {
 #else
     noexcept {
 #endif
-        this->m_obj = otr.m_obj;
+        this->m_Obj = inOtr.m_obj;
         return *this;
     }
 
     template <typename TOtherType = TType>
     requires std::is_convertible_v<TOtherType*, TType*>
-    TThreadSafe& operator=(TThreadSafe<TOtherType>&& otr)
+    TThreadSafe& operator=(TThreadSafe<TOtherType>& inOtr)
 #ifdef __cpp_lib_is_nothrow_convertible
     noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>) {
 #else
     noexcept {
 #endif
-        this->m_obj = std::move(otr.m_obj);
+        this->m_Obj = inOtr.m_obj;
         return *this;
     }
 
-    void lockFor(const std::function<void(TType&)>& func) noexcept(false) {
-        std::lock_guard lock(mtx);
-        func(m_obj);
+    template <typename TOtherType = TType>
+    requires std::is_convertible_v<TOtherType*, TType*>
+    TThreadSafe& operator=(TThreadSafe<TOtherType>&& inOtr)
+#ifdef __cpp_lib_is_nothrow_convertible
+    noexcept(std::is_nothrow_convertible_v<TOtherType*, TType*>) {
+#else
+    noexcept {
+#endif
+        this->m_Obj = std::move(inOtr.m_obj);
+        return *this;
+    }
+
+    void lockFor(const std::function<void(TType&)>& inFunc) noexcept(false) {
+        std::lock_guard lock(m_Mtx);
+        inFunc(m_Obj);
     }
 
     decltype(auto) operator->() noexcept(false) {
-        return safe_lock(&m_obj, mtx);
+        return SafeLock(&m_Obj, m_Mtx);
         /*if constexpr (TUnfurled<std::remove_reference_t<TType>>::isManaged) {
-            return safe_lock(m_obj.get(), mtx);
+            return SafeLock(m_obj.get(), mtx);
         } else {
-            return safe_lock(&m_obj, mtx);
+            return SafeLock(&m_obj, mtx);
         }*/
     }
 
     decltype(auto) operator->() const noexcept(false) {
-        return safe_lock(&m_obj, mtx);
+        return SafeLock(&m_Obj, m_Mtx);
         /*if constexpr (TUnfurled<std::remove_reference_t<TType>>::isManaged) {
-            return safe_lock(m_obj.get(), mtx);
+            return SafeLock(m_obj.get(), mtx);
         } else {
-            return safe_lock(&m_obj, mtx);
+            return SafeLock(&m_obj, mtx);
         }*/
     }
 
     friend bool operator<(const TThreadSafe& fst, const TThreadSafe& snd) noexcept {
-        return fst.m_obj < snd.m_obj;
+        return fst.m_Obj < snd.m_Obj;
     }
 
     friend bool operator<=(const TThreadSafe& fst, const TThreadSafe& snd) noexcept {
-        return fst.m_obj <= snd.m_obj;
+        return fst.m_Obj <= snd.m_Obj;
     }
 
     friend bool operator>(const TThreadSafe& fst, const TThreadSafe& snd) noexcept {
-        return fst.m_obj > snd.m_obj;
+        return fst.m_Obj > snd.m_Obj;
     }
 
     friend bool operator>=(const TThreadSafe& fst, const TThreadSafe& snd) noexcept {
-        return fst.m_obj >= snd.m_obj;
+        return fst.m_Obj >= snd.m_Obj;
     }
 
     friend bool operator==(const TThreadSafe& fst, const TThreadSafe& snd) noexcept {
-        return fst.m_obj == snd.m_obj;
+        return fst.m_Obj == snd.m_Obj;
     }
 
     friend bool operator!=(const TThreadSafe& fst, const TThreadSafe& snd) noexcept {
-        return fst.m_obj != snd.m_obj;
+        return fst.m_Obj != snd.m_Obj;
     }
 
-    friend size_t getHash(const TThreadSafe& obj) noexcept {
-        return getHash(static_cast<const TType&>(obj));
+    friend size_t getHash(const TThreadSafe& inObj) noexcept {
+        return getHash(static_cast<const TType&>(inObj));
     }
 
 private:
     template <typename>
     friend class TThreadSafe;
 
-    TType m_obj;
+    TType m_Obj;
 
-    mutable std::recursive_mutex mtx;
+    mutable std::recursive_mutex m_Mtx;
 };
