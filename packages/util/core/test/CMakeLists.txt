@@ -9,3 +9,12 @@ private_links(
         PROJECT cppns
         PACKAGE memory
 )
+
+add_package_test(SwapTest
+        SwapTest.cpp
+)
+
+private_links(
+        PROJECT cppns
+        GROUP io
+)
