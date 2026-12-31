@@ -23,7 +23,7 @@ namespace Is::NoThrow {
 // The unqualified swap calls pick up a type's own swap, and fall back to std::swap
 namespace Swap {
     template <Is::Swappable TType>
-    constexpr void value(TType& lhs, TType& rhs)
+    constexpr void of(TType& lhs, TType& rhs)
     noexcept(Is::NoThrow::Swappable<TType>) {
         using std::swap;
         swap(lhs, rhs);
@@ -31,7 +31,7 @@ namespace Swap {
 
     template <typename TType, typename TOtherType>
     requires Is::SwappableWith<TType&, TOtherType&>
-    constexpr void value(TType& lhs, TOtherType& rhs)
+    constexpr void of(TType& lhs, TOtherType& rhs)
     noexcept(Is::NoThrow::SwappableWith<TType&, TOtherType&>) {
         using std::swap;
         swap(lhs, rhs);
@@ -39,7 +39,7 @@ namespace Swap {
 
     // Swaps member by member, so that each member's own swap is used
     template <Is::Swappable TKeyType, Is::Swappable TValueType>
-    constexpr void value(TPair<TKeyType, TValueType>& lhs, TPair<TKeyType, TValueType>& rhs)
+    constexpr void of(TPair<TKeyType, TValueType>& lhs, TPair<TKeyType, TValueType>& rhs)
     noexcept(Is::NoThrow::Swappable<TKeyType> && Is::NoThrow::Swappable<TValueType>) {
         using std::swap;
         swap(lhs.first(), rhs.first());

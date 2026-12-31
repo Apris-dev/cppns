@@ -27,29 +27,29 @@ void swap(SKelvin& inKelvin, SCelsius& inCelsius) { swap(inCelsius, inKelvin); }
 
 constexpr static bool swapsValuesAtCompileTime() {
     int first = 1, second = 2;
-    Swap::value(first, second);
+    Swap::of(first, second);
     return first == 2 && second == 1;
 }
 
 constexpr static bool swapsPairsAtCompileTime() {
     TPair first{1, 'a'};
     TPair second{2, 'b'};
-    Swap::value(first, second);
+    Swap::of(first, second);
     return first.first() == 2 && first.second() == 'b' && second.first() == 1 && second.second() == 'a';
 }
 
 static_assert(swapsValuesAtCompileTime());
 static_assert(swapsPairsAtCompileTime());
 
-static_assert(noexcept(Swap::value(std::declval<int&>(), std::declval<int&>())));
-static_assert(noexcept(Swap::value(std::declval<SPinned&>(), std::declval<SPinned&>())));
-static_assert(!noexcept(Swap::value(std::declval<SCelsius&>(), std::declval<SKelvin&>())));
+static_assert(noexcept(Swap::of(std::declval<int&>(), std::declval<int&>())));
+static_assert(noexcept(Swap::of(std::declval<SPinned&>(), std::declval<SPinned&>())));
+static_assert(!noexcept(Swap::of(std::declval<SCelsius&>(), std::declval<SKelvin&>())));
 
 static void testObjects() {
     SObject first{0, "Hello"};
     SObject second{1, "World"};
 
-    Swap::value(first, second);
+    Swap::of(first, second);
 
     print << "Swapped objects: " << first.mName << " " << second.mName << EOL;
     Assert::Equal(first.mId, 1);
@@ -62,7 +62,7 @@ static void testPairs() {
     TPair first{1, std::string("Hello")};
     TPair second{2, std::string("World")};
 
-    Swap::value(first, second);
+    Swap::of(first, second);
 
     print << "Swapped pairs: " << first.second() << " " << second.second() << EOL;
     Assert::Equal(first.first(), 2);
@@ -75,7 +75,7 @@ static void testOwnSwap() {
     SPinned first{1};
     SPinned second{2};
 
-    Swap::value(first, second);
+    Swap::of(first, second);
 
     Assert::Equal(first.mValue, 2);
     Assert::Equal(second.mValue, 1);
@@ -85,7 +85,7 @@ static void testPairMemberOwnSwap() {
     TPair<SPinned, int> first{1, 10};
     TPair<SPinned, int> second{2, 20};
 
-    Swap::value(first, second);
+    Swap::of(first, second);
 
     Assert::Equal(first.first().mValue, 2);
     Assert::Equal(first.second(), 20);
@@ -97,7 +97,7 @@ static void testDifferentTypes() {
     SCelsius celsius{1};
     SKelvin kelvin{2};
 
-    Swap::value(celsius, kelvin);
+    Swap::of(celsius, kelvin);
 
     Assert::Equal(celsius.mDegrees, 2);
     Assert::Equal(kelvin.mDegrees, 1);
