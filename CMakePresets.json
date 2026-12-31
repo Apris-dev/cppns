@@ -8,6 +8,7 @@
   "configurePresets": [
     {
       "name": "msvc",
+      "hidden": true,
       "binaryDir": "${sourceDir}/bin/${presetName}",
       "generator": "Ninja Multi-Config",
       "toolset": {
@@ -18,7 +19,7 @@
     {
       "name": "x64-windows-msvc",
       "inherits": "msvc",
-      "displayName": "Ninja Multi-Config (MSVC x64)",
+      "displayName": "Preset - MSVC x64",
       "toolchainFile": "${sourceDir}/scripts/toolchains/msvc-x64.cmake",
       "architecture": {
         "value": "x64",
@@ -28,7 +29,7 @@
     {
       "name": "arm64-windows-msvc",
       "inherits": "msvc",
-      "displayName": "Ninja Multi-Config (MSVC ARM64)",
+      "displayName": "Preset - MSVC ARM64",
       "toolchainFile": "${sourceDir}/scripts/toolchains/msvc-arm64.cmake",
       "architecture": {
         "value": "ARM64",
@@ -38,7 +39,7 @@
     {
       "name": "x86-windows-msvc",
       "inherits": "msvc",
-      "displayName": "Ninja Multi-Config (MSVC x86)",
+      "displayName": "Preset - MSVC x86",
       "toolchainFile": "${sourceDir}/scripts/toolchains/msvc-x86.cmake",
       "architecture": {
         "value": "x86",
@@ -48,7 +49,7 @@
     {
       "name": "arm-windows-msvc",
       "inherits": "msvc",
-      "displayName": "Ninja Multi-Config (MSVC ARM)",
+      "displayName": "Preset - MSVC ARM",
       "toolchainFile": "${sourceDir}/scripts/toolchains/msvc-arm.cmake",
       "architecture": {
         "value": "ARM",
@@ -58,7 +59,7 @@
     {
       "name": "x64-windows-clang-cl",
       "inherits": "msvc",
-      "displayName": "Ninja Multi-Config (clang-cl x64)",
+      "displayName": "Preset - clang-cl x64",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-cl-x64.cmake",
       "architecture": {
         "value": "x64",
@@ -68,70 +69,70 @@
     {
       "name": "x64-mingw-dynamic-mingw",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (MinGW x64)",
+      "displayName": "Preset - MinGW x64",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/mingw-x64.cmake"
     },
     {
       "name": "x64-linux-gcc",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (GCC x64)",
+      "displayName": "Preset - GCC x64",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/gcc-x64.cmake"
     },
     {
       "name": "arm64-linux-gcc",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (GCC ARM64)",
+      "displayName": "Preset - GCC ARM64",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/gcc-arm64.cmake"
     },
     {
       "name": "x86-linux-gcc",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (GCC x86)",
+      "displayName": "Preset - GCC x86",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/gcc-x86.cmake"
     },
     {
       "name": "arm-linux-gcc",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (GCC ARM)",
+      "displayName": "Preset - GCC ARM",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/gcc-arm.cmake"
     },
     {
       "name": "x64-linux-clang",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (Clang x64)",
+      "displayName": "Preset - Clang x64",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-x64.cmake"
     },
     {
       "name": "arm64-linux-clang",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (Clang ARM64)",
+      "displayName": "Preset - Clang ARM64",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-arm64.cmake"
     },
     {
       "name": "x86-linux-clang",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (Clang x86)",
+      "displayName": "Preset - Clang x86",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-x86.cmake"
     },
     {
       "name": "arm-linux-clang",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (Clang ARM)",
+      "displayName": "Preset - Clang ARM",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-arm.cmake"
     },
     {
       "name": "x64-osx-clang",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (Clang macOS x64)",
+      "displayName": "Preset - Clang macOS x64",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-x64.cmake",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
@@ -139,7 +140,7 @@
     {
       "name": "arm64-osx-clang",
       "binaryDir": "${sourceDir}/bin/${presetName}",
-      "displayName": "Ninja Multi-Config (Clang macOS ARM64)",
+      "displayName": "Preset - Clang macOS ARM64",
       "generator": "Ninja Multi-Config",
       "toolchainFile": "${sourceDir}/scripts/toolchains/clang-arm64.cmake",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
@@ -149,98 +150,98 @@
     {
       "name": "x64-windows-msvc",
       "configurePreset": "x64-windows-msvc",
-      "displayName": "Build (MSVC x64)",
+      "displayName": "Preset Build - MSVC x64",
       "configuration": "Release"
     },
     {
       "name": "arm64-windows-msvc",
       "configurePreset": "arm64-windows-msvc",
-      "displayName": "Build (MSVC ARM64)",
+      "displayName": "Preset Build - MSVC ARM64",
       "configuration": "Release"
     },
     {
       "name": "x86-windows-msvc",
       "configurePreset": "x86-windows-msvc",
-      "displayName": "Build (MSVC x86)",
+      "displayName": "Preset Build - MSVC x86",
       "configuration": "Release"
     },
     {
       "name": "arm-windows-msvc",
       "configurePreset": "arm-windows-msvc",
-      "displayName": "Build (MSVC ARM)",
+      "displayName": "Preset Build - MSVC ARM",
       "configuration": "Release"
     },
     {
       "name": "x64-windows-clang-cl",
       "configurePreset": "x64-windows-clang-cl",
-      "displayName": "Build (clang-cl x64)",
+      "displayName": "Preset Build - clang-cl x64",
       "configuration": "Release"
     },
     {
       "name": "x64-mingw-dynamic-mingw",
       "configurePreset": "x64-mingw-dynamic-mingw",
-      "displayName": "Build (MinGW x64)",
+      "displayName": "Preset Build - MinGW x64",
       "configuration": "Release"
     },
     {
       "name": "x64-linux-gcc",
       "configurePreset": "x64-linux-gcc",
-      "displayName": "Build (GCC x64)",
+      "displayName": "Preset Build - GCC x64",
       "configuration": "Release"
     },
     {
       "name": "arm64-linux-gcc",
       "configurePreset": "arm64-linux-gcc",
-      "displayName": "Build (GCC ARM64)",
+      "displayName": "Preset Build - GCC ARM64",
       "configuration": "Release"
     },
     {
       "name": "x86-linux-gcc",
       "configurePreset": "x86-linux-gcc",
-      "displayName": "Build (GCC x86)",
+      "displayName": "Preset Build - GCC x86",
       "configuration": "Release"
     },
     {
       "name": "arm-linux-gcc",
       "configurePreset": "arm-linux-gcc",
-      "displayName": "Build (GCC ARM)",
+      "displayName": "Preset Build - GCC ARM",
       "configuration": "Release"
     },
     {
       "name": "x64-linux-clang",
       "configurePreset": "x64-linux-clang",
-      "displayName": "Build (Clang x64)",
+      "displayName": "Preset Build - Clang x64",
       "configuration": "Release"
     },
     {
       "name": "arm64-linux-clang",
       "configurePreset": "arm64-linux-clang",
-      "displayName": "Build (Clang ARM64)",
+      "displayName": "Preset Build - Clang ARM64",
       "configuration": "Release"
     },
     {
       "name": "x86-linux-clang",
       "configurePreset": "x86-linux-clang",
-      "displayName": "Build (Clang x86)",
+      "displayName": "Preset Build - Clang x86",
       "configuration": "Release"
     },
     {
       "name": "arm-linux-clang",
       "configurePreset": "arm-linux-clang",
-      "displayName": "Build (Clang ARM)",
+      "displayName": "Preset Build - Clang ARM",
       "configuration": "Release"
     },
     {
       "name": "x64-osx-clang",
       "configurePreset": "x64-osx-clang",
-      "displayName": "Build (Clang macOS x64)",
+      "displayName": "Preset Build - Clang macOS x64",
       "configuration": "Release",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     },
     {
       "name": "arm64-osx-clang",
       "configurePreset": "arm64-osx-clang",
-      "displayName": "Build (Clang macOS ARM64)",
+      "displayName": "Preset Build - Clang macOS ARM64",
       "configuration": "Release",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     }
@@ -249,98 +250,98 @@
     {
       "name": "x64-windows-msvc",
       "configurePreset": "x64-windows-msvc",
-      "displayName": "Test (MSVC x64)",
+      "displayName": "Preset Test - MSVC x64",
       "configuration": "Release"
     },
     {
       "name": "arm64-windows-msvc",
       "configurePreset": "arm64-windows-msvc",
-      "displayName": "Test (MSVC ARM64)",
+      "displayName": "Preset Test - MSVC ARM64",
       "configuration": "Release"
     },
     {
       "name": "x86-windows-msvc",
       "configurePreset": "x86-windows-msvc",
-      "displayName": "Test (MSVC x86)",
+      "displayName": "Preset Test - MSVC x86",
       "configuration": "Release"
     },
     {
       "name": "arm-windows-msvc",
       "configurePreset": "arm-windows-msvc",
-      "displayName": "Test (MSVC ARM)",
+      "displayName": "Preset Test - MSVC ARM",
       "configuration": "Release"
     },
     {
       "name": "x64-windows-clang-cl",
       "configurePreset": "x64-windows-clang-cl",
-      "displayName": "Test (clang-cl x64)",
+      "displayName": "Preset Test - clang-cl x64",
       "configuration": "Release"
     },
     {
       "name": "x64-mingw-dynamic-mingw",
       "configurePreset": "x64-mingw-dynamic-mingw",
-      "displayName": "Test (MinGW x64)",
+      "displayName": "Preset Test - MinGW x64",
       "configuration": "Release"
     },
     {
       "name": "x64-linux-gcc",
       "configurePreset": "x64-linux-gcc",
-      "displayName": "Test (GCC x64)",
+      "displayName": "Preset Test - GCC x64",
       "configuration": "Release"
     },
     {
       "name": "arm64-linux-gcc",
       "configurePreset": "arm64-linux-gcc",
-      "displayName": "Test (GCC ARM64)",
+      "displayName": "Preset Test - GCC ARM64",
       "configuration": "Release"
     },
     {
       "name": "x86-linux-gcc",
       "configurePreset": "x86-linux-gcc",
-      "displayName": "Test (GCC x86)",
+      "displayName": "Preset Test - GCC x86",
       "configuration": "Release"
     },
     {
       "name": "arm-linux-gcc",
       "configurePreset": "arm-linux-gcc",
-      "displayName": "Test (GCC ARM)",
+      "displayName": "Preset Test - GCC ARM",
       "configuration": "Release"
     },
     {
       "name": "x64-linux-clang",
       "configurePreset": "x64-linux-clang",
-      "displayName": "Test (Clang x64)",
+      "displayName": "Preset Test - Clang x64",
       "configuration": "Release"
     },
     {
       "name": "arm64-linux-clang",
       "configurePreset": "arm64-linux-clang",
-      "displayName": "Test (Clang ARM64)",
+      "displayName": "Preset Test - Clang ARM64",
       "configuration": "Release"
     },
     {
       "name": "x86-linux-clang",
       "configurePreset": "x86-linux-clang",
-      "displayName": "Test (Clang x86)",
+      "displayName": "Preset Test - Clang x86",
       "configuration": "Release"
     },
     {
       "name": "arm-linux-clang",
       "configurePreset": "arm-linux-clang",
-      "displayName": "Test (Clang ARM)",
+      "displayName": "Preset Test - Clang ARM",
       "configuration": "Release"
     },
     {
       "name": "x64-osx-clang",
       "configurePreset": "x64-osx-clang",
-      "displayName": "Test (Clang macOS x64)",
+      "displayName": "Preset Test - Clang macOS x64",
       "configuration": "Release",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     },
     {
       "name": "arm64-osx-clang",
       "configurePreset": "arm64-osx-clang",
-      "displayName": "Test (Clang macOS ARM64)",
+      "displayName": "Preset Test - Clang macOS ARM64",
       "configuration": "Release",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     }

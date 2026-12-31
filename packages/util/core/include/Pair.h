@@ -40,7 +40,7 @@ struct TPair {
 #endif
     TPair(const TPair<TOtherKeyType, TOtherValueType>& inPair)
     noexcept(std::is_nothrow_constructible_v<TKeyType, const TOtherKeyType&> && std::is_nothrow_constructible_v<TValueType, const TOtherValueType&>)
-    : m_Pair(inPair._pair.first, inPair._pair.second) {}
+    : m_Pair(inPair.m_Pair.first, inPair.m_Pair.second) {}
 
     template <typename TOtherKeyType = TKeyType, typename TOtherValueType = TValueType>
     requires std::conjunction_v<std::is_constructible<TKeyType, TOtherKeyType>, std::is_constructible<TValueType, TOtherValueType>>
@@ -49,7 +49,7 @@ struct TPair {
 #endif
     TPair(TPair<TOtherKeyType, TOtherValueType>&& inPair)
     noexcept(std::is_nothrow_constructible_v<TKeyType, TOtherKeyType> && std::is_nothrow_constructible_v<TValueType, TOtherValueType>)
-    : m_Pair(std::forward<TOtherKeyType>(inPair._pair.first), std::forward<TOtherValueType>(inPair._pair.second)) {}
+    : m_Pair(std::forward<TOtherKeyType>(inPair.m_Pair.first), std::forward<TOtherValueType>(inPair.m_Pair.second)) {}
 
     template <typename TOtherKeyType = TKeyType, typename TOtherValueType = TValueType>
     requires std::conjunction_v<std::is_constructible<TKeyType, const TOtherKeyType&>, std::is_constructible<TValueType, const TOtherValueType&>>
@@ -58,7 +58,7 @@ struct TPair {
 #endif
     TPair(const std::pair<TOtherKeyType, TOtherValueType>& inPair)
     noexcept(std::is_nothrow_constructible_v<TKeyType, const TOtherKeyType&> && std::is_nothrow_constructible_v<TValueType, const TOtherValueType&>)
-    : m_Pair(inPair._pair.first, inPair._pair.second) {}
+    : m_Pair(inPair.m_Pair.first, inPair.m_Pair.second) {}
 
     template <typename TOtherKeyType = TKeyType, typename TOtherValueType = TValueType>
     requires std::conjunction_v<std::is_constructible<TKeyType, TOtherKeyType>, std::is_constructible<TValueType, TOtherValueType>>
@@ -67,7 +67,7 @@ struct TPair {
 #endif
     TPair(std::pair<TOtherKeyType, TOtherValueType>&& inPair)
     noexcept(std::is_nothrow_constructible_v<TKeyType, TOtherKeyType> && std::is_nothrow_constructible_v<TValueType, TOtherValueType>)
-    : m_Pair(std::forward<TOtherKeyType>(inPair._pair.first), std::forward<TOtherValueType>(inPair._pair.second)) {}
+    : m_Pair(std::forward<TOtherKeyType>(inPair.m_Pair.first), std::forward<TOtherValueType>(inPair.m_Pair.second)) {}
 
     template <typename TOtherKeyType = TKeyType, typename TOtherValueType = TValueType>
     requires std::conjunction_v<std::is_constructible<TKeyType, const TOtherKeyType&>, std::is_constructible<TValueType, const TOtherValueType&>>
@@ -95,8 +95,8 @@ struct TPair {
     requires std::conjunction_v<std::is_assignable<TKeyType&, const TOtherKeyType&>, std::is_assignable<TValueType&, const TOtherValueType&>>
     TPair& operator=(const TPair<TOtherKeyType, TOtherValueType>& inOtr)
     noexcept(std::is_nothrow_assignable_v<TKeyType&, const TOtherKeyType&> && std::is_nothrow_assignable_v<TValueType&, const TOtherValueType&>) {
-        m_Pair.first = inOtr._pair.first;
-        m_Pair.second = inOtr._pair.second;
+        m_Pair.first = inOtr.m_Pair.first;
+        m_Pair.second = inOtr.m_Pair.second;
         return *this;
     }
 
@@ -104,8 +104,8 @@ struct TPair {
     requires std::conjunction_v<std::is_assignable<TKeyType&, TOtherKeyType>, std::is_assignable<TValueType&, TOtherValueType>>
     TPair& operator=(TPair<TOtherKeyType, TOtherValueType>&& inOtr)
     noexcept(std::is_nothrow_assignable_v<TKeyType&, TOtherKeyType> && std::is_nothrow_assignable_v<TValueType&, TOtherValueType>) {
-        m_Pair.first = std::forward<TOtherKeyType>(inOtr._pair.first);
-        m_Pair.second = std::forward<TOtherValueType>(inOtr._pair.second);
+        m_Pair.first = std::forward<TOtherKeyType>(inOtr.m_Pair.first);
+        m_Pair.second = std::forward<TOtherValueType>(inOtr.m_Pair.second);
         return *this;
     }
 
@@ -113,8 +113,8 @@ struct TPair {
     requires std::conjunction_v<std::is_assignable<TKeyType&, const TOtherKeyType&>, std::is_assignable<TValueType&, const TOtherValueType&>>
     TPair& operator=(const std::pair<TOtherKeyType, TOtherValueType>& inOtr)
     noexcept(std::is_nothrow_assignable_v<TKeyType&, const TOtherKeyType&> && std::is_nothrow_assignable_v<TValueType&, const TOtherValueType&>) {
-            m_Pair.first = inOtr._pair.first;
-            m_Pair.second = inOtr._pair.second;
+            m_Pair.first = inOtr.m_Pair.first;
+            m_Pair.second = inOtr.m_Pair.second;
             return *this;
     }
 
@@ -122,30 +122,30 @@ struct TPair {
     requires std::conjunction_v<std::is_assignable<TKeyType&, TOtherKeyType>, std::is_assignable<TValueType&, TOtherValueType>>
     TPair& operator=(std::pair<TOtherKeyType, TOtherValueType>&& inOtr)
     noexcept(std::is_nothrow_assignable_v<TKeyType&, TOtherKeyType> && std::is_nothrow_assignable_v<TValueType&, TOtherValueType>) {
-            m_Pair.first = std::forward<TOtherKeyType>(inOtr._pair.first);
-            m_Pair.second = std::forward<TOtherValueType>(inOtr._pair.second);
+            m_Pair.first = std::forward<TOtherKeyType>(inOtr.m_Pair.first);
+            m_Pair.second = std::forward<TOtherValueType>(inOtr.m_Pair.second);
             return *this;
     }
 
     template <class TOtherKeyType, class TOtherValueType>
     friend constexpr bool operator==(const TPair& lhs, const TPair<TOtherKeyType, TOtherValueType>& rhs) {
-        return lhs.m_Pair.first == rhs._pair.first && lhs.m_Pair.second == rhs._pair.second;
+        return lhs.m_Pair.first == rhs.m_Pair.first && lhs.m_Pair.second == rhs.m_Pair.second;
     }
 
     template <class TOtherKeyType, class TOtherValueType>
     friend constexpr bool operator==(const TPair& lhs, const std::pair<TOtherKeyType, TOtherValueType>& rhs) {
-        return lhs.m_Pair.first == rhs._pair.first && lhs.m_Pair.second == rhs._pair.second;
+        return lhs.m_Pair.first == rhs.m_Pair.first && lhs.m_Pair.second == rhs.m_Pair.second;
     }
 
-    auto& first() { return m_Pair.first; }
-    const auto& first() const { return m_Pair.first; }
+    constexpr auto& first() { return m_Pair.first; }
+    constexpr const auto& first() const { return m_Pair.first; }
     auto& key() { return m_Pair.first; }
     const auto& key() const { return m_Pair.first; }
     auto& index() { return m_Pair.first; }
     const auto& index() const { return m_Pair.first; }
 
-    auto& second() { return m_Pair.second; }
-    const auto& second() const { return m_Pair.second; }
+    constexpr auto& second() { return m_Pair.second; }
+    constexpr const auto& second() const { return m_Pair.second; }
     auto& value() { return m_Pair.second; }
     const auto& value() const { return m_Pair.second; }
     auto& object() { return m_Pair.second; }

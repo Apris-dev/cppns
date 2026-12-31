@@ -1,5 +1,6 @@
 add_interface_package(core
         include/Env.h
+        include/Swap.h
         include/ErrorHandling.h
         include/InitializerList.h
         include/Pair.h
