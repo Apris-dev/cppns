@@ -49,7 +49,7 @@ static CString readCapturedFile(const CPathArchive& inPath) {
 
 cppns_main() {
 
-    CPathArchive capturePath("~");
+    CPathArchive capturePath(Path::get(Path::Location::CACHE));
     capturePath / "io_test_capture.txt";
 
     // Fragments composed with '<<' should land on a single line, only ending at EOL

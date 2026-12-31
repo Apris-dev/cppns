@@ -1,6 +1,7 @@
 include_guard(GLOBAL)
 
 include(${CMAKE_CURRENT_LIST_DIR}/assert.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/layout.cmake)
 
 # Sets OUT_SUPPORTED to whether the bootstrapper can work with this compiler and platform.
 function(_is_bootstrapper_supported OUT_SUPPORTED)
@@ -64,17 +65,9 @@ macro (_set_target_defaults TARGET_NAME INCLUDE_SCOPE)
             $<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:USING_DEBUG>
     )
 
-    # Get the top level source directory, can be used to determine the executable directory from a build environment
-    set(DEBUG_ROOT_DIR ${CMAKE_SOURCE_DIR})
-    set(DEBUG_BINARY_ROOT_DIR ${CMAKE_BINARY_DIR})
-    if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
-        string(REPLACE "/" "\\\\" DEBUG_ROOT_DIR "${DEBUG_ROOT_DIR}")
-        string(REPLACE "/" "\\\\" DEBUG_BINARY_ROOT_DIR "${DEBUG_BINARY_ROOT_DIR}")
-    endif()
-    target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} DEBUG_ROOT_DIR="${DEBUG_ROOT_DIR}")
-
-    # Get the top level binary directory, can be used to determine the where the binary is and where the source is.
-    target_compile_definitions(${TARGET_NAME} ${INCLUDE_SCOPE} DEBUG_BINARY_ROOT_DIR="${DEBUG_BINARY_ROOT_DIR}")
+    # The layout source to compile into this target, if it is a binary (see _add_layout_source)
+    get_target_property(LAYOUT_SOURCE ${DEFAULTS_PROJECT}-settings LAYOUT_SOURCE)
+    set_target_properties(${TARGET_NAME} PROPERTIES CPPNS_LAYOUT_SOURCE "${LAYOUT_SOURCE}")
 endmacro()
 
 function(_resolve_target OUT_TARGET)
@@ -272,6 +265,9 @@ function(_add_exec TARGET_NAME)
                 ${ARGN}
         )
     endif ()
+
+    _set_binary_directory(${TARGET_NAME})
+    _stage_resources(${TARGET_NAME})
 
     # Tell user this target is using an emulator
     if (CMAKE_CROSSCOMPILING AND DEFINED CMAKE_CROSSCOMPILING_EMULATOR)

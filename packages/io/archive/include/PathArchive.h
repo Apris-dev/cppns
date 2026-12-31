@@ -55,7 +55,7 @@ namespace Error::Path {
  * 'data/file.txt, ./data/file.txt' - working directory (standard)
  * '/data/file.txt, C:/data/file.txt' - absolute (standard)
  * '../x, .' - standard: parent / this directory
- * '~/data/file.txt' - resource root (the executable directory in release builds)
+ * '~/data/file.txt' - the application's resources, which may be read-only (Path::get has the directories to write to)
  */
 
 // Builds a path and guarantees that the path does exist, unless the trailing component is a file (in which it may or may not exist)
@@ -217,12 +217,13 @@ private:
     [[nodiscard]] FsPath getResolvedPath(const String::UTF8& inStr) const {
         const bool fresh = m_Path.empty();
 
-        // If a fresh archive we check for '~' to construct a path from the executable
+        // If a fresh archive we check for '~' to construct a path from the resources
         if (fresh) {
             if (const size_t slash = inStr.find(u8'/'); inStr.substr(0, slash) == u8"~") {
+                FsPath resources = Path::get(Path::Location::RESOURCES);
                 if (slash == String::UTF8::npos)
-                    return gExecutablePath;
-                return (gExecutablePath / FsPath(inStr.substr(slash)).relative_path()).lexically_normal();
+                    return resources;
+                return (resources / FsPath(inStr.substr(slash)).relative_path()).lexically_normal();
             }
         }
 

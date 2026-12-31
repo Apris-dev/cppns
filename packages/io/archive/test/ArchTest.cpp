@@ -47,9 +47,14 @@ cppns_main() {
         print << (perms & Path::Permissions::EXECUTE ? "x" : "_") << EOL;
     }
 
-    CPathArchive path("~");
+    Assert::True(
+        CPathArchive("~").get() == CPathArchive(Path::get(Path::Location::RESOURCES)).get(),
+        "'~' should be the resources directory"
+        );
 
-    // Executable directory should have reliable permissions to test for
+    CPathArchive path(Path::get(Path::Location::CACHE));
+
+    // Cache directory should have reliable permissions to test for
     Path::Permissions perms = path.getPermissions();
     Assert::True(perms & Path::Permissions::READ, "Working directory does not have read permissions");
     Assert::True(perms & Path::Permissions::WRITE, "Working directory does not have write permissions");

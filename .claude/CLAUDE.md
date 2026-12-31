@@ -24,6 +24,15 @@ Code that only works on the compiler in front of you is not done.
 - `packages/cppns/`: precompiled-header package (`Common.h`, `PlatformDefinition.h`, `Types.h`, `Paths.h`) applied to
   every target. Its macros (`USING_*`, `LINE_ENDING`, `cppns_main`, `constexpr_20/23`, `EXPORT`) and types
   (`uint8`…`int64`, `char8/16/32`) are available everywhere, so don't include these headers explicitly.
+- Directories: `Path::get`/`Path::find` (`packages/util/core/include/Paths.h`) resolve an application's files from the
+  layout its project chose (`define_project(... LAYOUT PORTABLE|USER|SERVICE)`, see Directories in `README.md`).
+  `scripts/cppns/layout.cmake` generates one source per project with that choice, and `cppns-util-core` compiles it into
+  every binary that links it. Binaries are built into `<build dir of their CMakeLists.txt>/<Config>/bin`, and a
+  `resources` directory next to that `CMakeLists.txt` is staged beside `bin`. `Path::get(location)` is the
+  directory to write to, in the layout's default scope unless given a `Path::Scope`. `Paths.h` documents what a program
+  can count on in each. `DirectoryTest` checks `PORTABLE`, and `UserDirectoryTest` and `ServiceDirectoryTest` (in
+  `scripts/cppns/test`, a project per layout) the others. Resource files are ignored by git until a `.gitignore`
+  re-includes their extension.
 - `scripts/packages.cmake` pulls in the helpers in `scripts/cppns/`. CPU levels (`define_project(... CPU_LEVEL n)` or
   `-DCPPNS_CPU_LEVEL=n`) are in `scripts/cppns/cpu.cmake` and documented in `README.md`.
 

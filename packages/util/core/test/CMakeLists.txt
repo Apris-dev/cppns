@@ -9,3 +9,7 @@ private_links(
         PROJECT cppns
         PACKAGE memory
 )
+
+add_package_test(DirectoryTest
+        DirectoryTest.cpp
+)

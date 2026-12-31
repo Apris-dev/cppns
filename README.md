@@ -43,6 +43,112 @@ target_link_libraries(your_target cppns-container)
 ...
 ```
 
+## Directories
+
+`Path::get` (in `cppns/util/core/Paths.h`) knows where an application's files go. Which directories it uses is chosen in `define_project`:
+
+```
+define_project(your_project packages LAYOUT USER)
+```
+
+Or when configuring, with an option named after the project: `-DYOUR_PROJECT_LAYOUT=USER`.
+
+- `PORTABLE` (default) keeps everything in one directory that can be moved around as a whole. For programs that are unpacked and run from anywhere, containers, and tests, which shouldn't leave files in your home directory.
+- `USER` keeps the files it writes in the current user's directories. For installed applications and command line tools, no matter if they are installed for one user or for all of them.
+- `SERVICE` keeps the files it writes in the machine's directories. For services and daemons, whose account might not have a home directory.
+
+The root is the parent of the directory the executable is in, so **the executable has to be in a `bin` directory** in every layout.
+
+| `Path::Location` | For                                     | `PORTABLE`         | `USER`                             | `SERVICE`                |
+|------------------|-----------------------------------------|--------------------|------------------------------------|--------------------------|
+| `EXECUTABLE`     | The executable and its shared libraries | `<root>/bin`       | `<root>/bin`                       | `<root>/bin`             |
+| `RESOURCES`      | Files shipped with it, maybe read-only  | `<root>/resources` | `<root>/share/<project>`           | `<root>/share/<project>` |
+| `CONFIG`         | Settings                                | `<root>/config`    | The user's, and reads the machine's | The machine's           |
+| `DATA`           | Files it makes and needs to keep        | `<root>/data`      | The user's                         | The machine's            |
+| `CACHE`          | Files it can make again                 | `<root>/cache`     | The user's                         | The machine's            |
+
+Windows programs don't have a `share` directory, so there the resources are in `<root>/resources` in every layout.
+
+The layout only picks the default. A `USER` application can still ask for a directory of the machine, like for a cache that every user shares, with `Path::Scope::MACHINE`. These are the user's and the machine's directories:
+
+| OS      | `CONFIG`, user                                      | `DATA`, user                                | `CACHE`, user                    |
+|---------|-----------------------------------------------------|---------------------------------------------|----------------------------------|
+| Linux   | `~/.config/<project>`                               | `~/.local/share/<project>/data`             | `~/.cache/<project>`             |
+| Windows | `%APPDATA%\<project>`                               | `%LOCALAPPDATA%\<project>\data`             | `%LOCALAPPDATA%\<project>\cache` |
+| macOS   | `~/Library/Application Support/<project>/config`    | `~/Library/Application Support/<project>/data` | `~/Library/Caches/<project>`  |
+
+| OS      | `CONFIG`, machine                                                   | `DATA`, machine                      | `CACHE`, machine                      |
+|---------|---------------------------------------------------------------------|--------------------------------------|---------------------------------------|
+| Linux   | `/etc/<project>` if the root is `/usr`, else `<root>/etc/<project>` | `/var/lib/<project>`, same rule      | `/var/cache/<project>`, same rule     |
+| Windows | `%ProgramData%\<project>\config`                                    | `%ProgramData%\<project>\data`       | `%ProgramData%\<project>\cache`       |
+| macOS   | `/Library/Application Support/<project>/config`                     | `/Library/Application Support/<project>/data` | `/Library/Caches/<project>`  |
+
+Linux also follows `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_CACHE_HOME`. User data has a `data` directory of its own, because a program installed for one user (in `~/.local`) has its resources in `~/.local/share/<project>`, the same place Linux keeps that user's data, and the two shouldn't mix. A `PORTABLE` layout has no machine scope, everything is in the root and both scopes give the same directory.
+
+The machine's directories are for services and for files an administrator provides. They are not made for you: an installer or service manager creates them with the permissions the program needs (with systemd, `StateDirectory=` and friends).
+
+### What a program can count on
+
+As an ordinary user or the account of a service, in a `USER` or `SERVICE` layout:
+
+| `Path::Location`       | Read            | Write                                                        |
+|------------------------|-----------------|--------------------------------------------------------------|
+| `EXECUTABLE`           | yes             | no, and a running executable can't be replaced on Windows    |
+| `RESOURCES`            | yes             | **not guaranteed**, a system-wide install is read-only       |
+| `CONFIG`, user         | yes             | yes                                                          |
+| `CONFIG`, machine      | if it exists    | no, an administrator or installer edits it                   |
+| `DATA`, user           | yes             | yes                                                          |
+| `CACHE`, user          | yes             | yes, but it can be deleted at any time                       |
+| `DATA`, `CACHE`, machine | if it exists  | only if an installer or service manager allowed it           |
+
+A `PORTABLE` layout is as writable as the place it was unpacked in, which is not Program Files or `/usr`. Directories might not exist yet: `CPathArchive` creates them, nothing else does. A sandbox (Flatpak, a container, a read-only file system) can take any of this away, so use `CPathArchive::canCreate` where a program has to know.
+
+### Installing
+
+Installing for the current user or for every user is up to the installer, not the build. The directories are found from where the executable is, so the same build works in both. Install for every user in `/usr` (or `/usr/local`, `/opt/<project>`), `%ProgramFiles%` or `/Applications`, and for one user in `~/.local`, `%LOCALAPPDATA%\Programs` or `~/Applications`. With CMake that is `cmake --install --prefix <directory>`.
+
+### Using them
+
+`Path::get` is the directory to write to. To read a file use `Path::find`, which in a `USER` layout also looks at the machine's settings:
+
+```
+// std::optional, empty if there is no such file
+const auto settings = Path::find(Path::Location::CONFIG, "settings.ini");
+
+// CPathArchive creates directories that don't exist yet, Path::get and Path::find don't
+CPathArchive save(Path::get(Path::Location::DATA));
+
+// Not the layout's default, but the machine's directory
+CPathArchive shared(Path::get(Path::Location::CACHE, Path::Scope::MACHINE));
+
+// '~' is short for the resources
+CPathArchive icon("~/icon.png");
+```
+
+### Resources
+
+Put resources in a `resources` directory next to the `CMakeLists.txt` that calls `add_package_executable` or `add_package_test`. Building makes them show up where the executable looks for them, so running from an IDE works too. They are a link to the source directory, or on Windows without Developer Mode a copy that every build updates.
+
+### Names
+
+The directories of a `PORTABLE` layout can be renamed. `RESOURCES_DIR` also names the directory in the source tree, in every layout, and the installed one on Windows.
+
+```
+define_project(your_project packages
+        RESOURCES_DIR assets
+        CONFIG_DIR settings
+        DATA_DIR saves
+        CACHE_DIR temp
+)
+```
+
+### Limits
+
+- Executables that aren't made with `add_package_executable` always use the default `PORTABLE` layout. Putting them in a `bin` directory and their resources beside it is up to you.
+- A project has one layout. A service and an application for users that come together have to be a project each.
+- A shared library uses the layout of the project it was made in, so an application's shared libraries should come from the same project as its executable.
+- cppns doesn't install anything. An `install` has to put files where the tables say.
+
 ## CPU Levels
 
 A CPU level picks how new a CPU your binaries require. Higher levels let the compiler use newer instructions (like AVX2), but the result crashes on CPUs that don't have them. Levels are numbered the same on every architecture:

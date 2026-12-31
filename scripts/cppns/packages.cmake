@@ -225,6 +225,7 @@ function(add_shared_package TARGET_NAME)
     get_group_scope(PARENT_GROUP)
     set(PACKAGE_TARGET ${PARENT_GROUP}-${TARGET_NAME})
     _add_package_impl(${PACKAGE_TARGET} SHARED ${ARGN})
+    _set_binary_directory(${PACKAGE_TARGET})
 
     set_target_properties(${PACKAGE_TARGET} PROPERTIES
             INTERFACE_INCLUDE_SCOPE "INTERFACE"

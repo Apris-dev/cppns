@@ -1,6 +1,7 @@
 include_guard(GLOBAL)
 
 include(${CMAKE_CURRENT_LIST_DIR}/assert.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/layout.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/link.cmake)
 
 # Removes forwarding headers an earlier configure wrote that this one didn't, like ones from renamed sources or removed packages.
@@ -41,7 +42,8 @@ function(_add_package_test_directory PACKAGE)
     set_package_scope("${PREVIOUS_PACKAGE}")
 endfunction()
 
-# define_project(<name> <package subdirectory> [CPU_LEVEL <1-4>] [FORWARDING_INCLUDES <ON|OFF>] [BOOTSTRAPPER <ON|OFF>])
+# define_project(<name> <package subdirectory> [CPU_LEVEL <1-4>] [FORWARDING_INCLUDES <ON|OFF>] [BOOTSTRAPPER <ON|OFF>]
+#         [LAYOUT <PORTABLE|USER|SERVICE>] [RESOURCES_DIR <name>] [CONFIG_DIR <name>] [DATA_DIR <name>] [CACHE_DIR <name>])
 macro(define_project
         PROJECT_NAME
         PACKAGE_SUBDIRECTORY
@@ -51,7 +53,7 @@ macro(define_project
     # Set the project of the current scope
     set_project_scope(${PROJECT_NAME})
 
-    cmake_parse_arguments(_DEFINE_PROJECT "" "CPU_LEVEL;FORWARDING_INCLUDES;BOOTSTRAPPER" "" ${ARGN})
+    cmake_parse_arguments(_DEFINE_PROJECT "" "CPU_LEVEL;FORWARDING_INCLUDES;BOOTSTRAPPER;LAYOUT;RESOURCES_DIR;CONFIG_DIR;DATA_DIR;CACHE_DIR" "" ${ARGN})
     if (_DEFINE_PROJECT_UNPARSED_ARGUMENTS)
         project_message(FATAL_ERROR "Unexpected arguments to define_project: ${_DEFINE_PROJECT_UNPARSED_ARGUMENTS}")
     endif ()
@@ -127,6 +129,14 @@ macro(define_project
             TESTS ""
             TESTING ${${MACRO_NAME}_TEST}
             FORWARDING_INCLUDES ${_DEFINE_PROJECT_FORWARDING_INCLUDES}
+    )
+
+    _define_project_layout(${PROJECT_NAME}
+            "${_DEFINE_PROJECT_LAYOUT}"
+            "${_DEFINE_PROJECT_RESOURCES_DIR}"
+            "${_DEFINE_PROJECT_CONFIG_DIR}"
+            "${_DEFINE_PROJECT_DATA_DIR}"
+            "${_DEFINE_PROJECT_CACHE_DIR}"
     )
 
     # Create empty library to link with children
