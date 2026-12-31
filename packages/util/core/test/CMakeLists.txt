@@ -17,4 +17,5 @@ add_package_test(SwapTest
 private_links(
         PROJECT cppns
         GROUP io
+        PACKAGE core
 )

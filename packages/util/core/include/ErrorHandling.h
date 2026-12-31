@@ -53,7 +53,13 @@ namespace Assert {
     template <typename TType, typename TOtherType>
     static void Equal(const TType& lhs, const TOtherType& rhs, const std::string_view inMessage = "Not Equal") {
         if (lhs != rhs)
-           throw Error::Runtime("Assertion Failure", std::format("Assertion failed. Reason: {}", inMessage));
+            throw Error::Runtime("Assertion Failure", std::format("Assertion failed. Reason: {}", inMessage));
+    }
+
+    template <typename TType, typename TOtherType>
+    static void NotEqual(const TType& lhs, const TOtherType& rhs, const std::string_view inMessage = "Not Equal") {
+        if (lhs == rhs)
+            throw Error::Runtime("Assertion Failure", std::format("Assertion failed. Reason: {}", inMessage));
     }
 
     static void True(const bool inAssertion, const std::string_view inMessage = "Is False") {
